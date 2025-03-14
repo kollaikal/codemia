@@ -113,7 +113,7 @@ const HeroSection = () => {
                 <div className="pt-4">
                   <Link to="/login">
                     <Button size="lg" className="rounded-lg">
-                      Join CodeSprint Today
+                      Join Codemia Today
                     </Button>
                   </Link>
                 </div>

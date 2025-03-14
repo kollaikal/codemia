@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -52,12 +51,11 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
           className="flex items-center space-x-2 transition-all-200 hover:opacity-80"
         >
           <div className="bg-primary text-primary-foreground w-8 h-8 rounded-md flex items-center justify-center font-bold">
-            CS
+            CM
           </div>
-          <span className="font-semibold text-lg md:text-xl">CodeSprint</span>
+          <span className="font-semibold text-lg md:text-xl">Codemia</span>
         </Link>
 
-        {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-1">
           {navLinks.map((link) => (
             <Link
@@ -97,7 +95,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
         <div className="flex md:hidden items-center space-x-2">
           <Button 
             variant="ghost" 
@@ -119,7 +116,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <div
         className={`md:hidden absolute w-full bg-card/95 backdrop-blur-md border-b border-border ${
           mobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"

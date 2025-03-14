@@ -63,9 +63,9 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         <div className="flex justify-center mb-6">
           <Link to="/" className="flex items-center space-x-2">
             <div className="bg-primary text-primary-foreground w-8 h-8 rounded-md flex items-center justify-center font-bold">
-              CS
+              CM
             </div>
-            <span className="font-semibold text-lg">CodeSprint</span>
+            <span className="font-semibold text-lg">Codemia</span>
           </Link>
         </div>
         

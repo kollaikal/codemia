@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { Github, Linkedin, Twitter } from "lucide-react";
 
@@ -45,9 +44,9 @@ const Footer = () => {
               className="flex items-center space-x-2 mb-4"
             >
               <div className="bg-primary text-primary-foreground w-8 h-8 rounded-md flex items-center justify-center font-bold">
-                CS
+                CM
               </div>
-              <span className="font-semibold text-lg">CodeSprint</span>
+              <span className="font-semibold text-lg">Codemia</span>
             </Link>
             
             <p className="text-muted-foreground mb-4 max-w-md">
@@ -107,7 +106,7 @@ const Footer = () => {
         
         <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-sm text-muted-foreground mb-4 md:mb-0">
-            © {currentYear} CodeSprint. All rights reserved.
+            © {currentYear} Codemia. All rights reserved.
           </p>
           
           <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
