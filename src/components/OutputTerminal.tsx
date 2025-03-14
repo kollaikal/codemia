@@ -6,7 +6,8 @@ interface OutputTerminalProps {
   isLoading: boolean;
   error?: boolean;
   height?: string;
-  errorType?: "runtime" | "syntax" | "type" | "general";
+  errorType?: "runtime" | "syntax" | "type" | "general" | "sql";
+  language?: "python" | "sql";
 }
 
 const OutputTerminal = ({ 
@@ -14,7 +15,8 @@ const OutputTerminal = ({
   isLoading, 
   error = false, 
   height = "200px",
-  errorType = "general"
+  errorType = "general",
+  language = "python"
 }: OutputTerminalProps) => {
   const getErrorPrefix = () => {
     switch (errorType) {
@@ -24,6 +26,8 @@ const OutputTerminal = ({
         return "TypeError: ";
       case "runtime":
         return "RuntimeError: ";
+      case "sql":
+        return "SQLError: ";
       default:
         return "Error: ";
     }
@@ -32,6 +36,54 @@ const OutputTerminal = ({
   const formatErrorOutput = () => {
     if (!error) return output;
     return `${getErrorPrefix()}${output}`;
+  };
+
+  const getOutputDisplay = () => {
+    if (language === "sql" && !error && output) {
+      try {
+        // Try to parse output as JSON for SQL table results
+        const results = JSON.parse(output);
+        if (Array.isArray(results) && results.length > 0) {
+          return (
+            <div className="overflow-x-auto">
+              <table className="min-w-full bg-gray-800 text-white border border-gray-700">
+                <thead>
+                  <tr>
+                    {Object.keys(results[0]).map((key) => (
+                      <th key={key} className="px-4 py-2 border-b border-gray-700 text-left">{key}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((row, rowIndex) => (
+                    <tr key={rowIndex} className={rowIndex % 2 === 0 ? "bg-gray-900" : "bg-gray-800"}>
+                      {Object.values(row).map((value: any, cellIndex) => (
+                        <td key={cellIndex} className="px-4 py-2 border-b border-gray-700">
+                          {value === null ? 'NULL' : String(value)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+      } catch (e) {
+        // If not valid JSON, display as text
+        return (
+          <pre className={`whitespace-pre-wrap text-green-500`}>
+            {output}
+          </pre>
+        );
+      }
+    }
+
+    return (
+      <pre className={`whitespace-pre-wrap ${error ? "text-red-500" : "text-green-500"}`}>
+        {error ? formatErrorOutput() : output}
+      </pre>
+    );
   };
 
   return (
@@ -45,11 +97,13 @@ const OutputTerminal = ({
           <span className="ml-2 text-muted-foreground">Executing code...</span>
         </div>
       ) : output ? (
-        <pre className={`whitespace-pre-wrap ${error ? "text-red-500" : "text-green-500"}`}>
-          {error ? formatErrorOutput() : output}
-        </pre>
+        getOutputDisplay()
       ) : (
-        <div className="text-muted-foreground italic">Output will appear here after running your code</div>
+        <div className="text-muted-foreground italic">
+          {language === "sql" 
+            ? "SQL query results will appear here" 
+            : "Output will appear here after running your code"}
+        </div>
       )}
     </div>
   );
