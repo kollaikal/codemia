@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,8 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Github, Mail } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { DarkModeProps } from "@/types/common";
 
-const Auth = () => {
+const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();

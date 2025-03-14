@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DarkModeProps } from "@/types/common";
 import {
   Card,
   CardContent,
@@ -167,7 +168,7 @@ const leaderboardData = [
   }
 ];
 
-const Leaderboard = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isDarkMode: boolean }) => {
+const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<string>("rank");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");

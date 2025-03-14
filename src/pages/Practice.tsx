@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,44 +9,33 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
 import OutputTerminal from "@/components/OutputTerminal";
+import { DarkModeProps } from "@/types/common";
 
-// Utility for safely executing code
 const createSandbox = () => {
-  // In a real app, this would be a secure sandbox
-  // For now, we'll just simulate an execution environment
   return {
-    // Function to run Python code
     runPython: (code: string): Promise<{ output: string; error: boolean }> => {
       return new Promise((resolve) => {
-        // Simulate processing time
         setTimeout(() => {
           try {
-            // Simple Python interpreter simulation
             let output = "";
             const lines = code.split("\n");
             
             for (const line of lines) {
-              // Handle print statements
               if (line.trim().startsWith("print(")) {
                 const match = line.match(/print\((.*)\)/);
                 if (match && match[1]) {
                   let content = match[1].trim();
                   
-                  // Handle string literals
                   if ((content.startsWith('"') && content.endsWith('"')) || 
                       (content.startsWith("'") && content.endsWith("'"))) {
                     output += content.substring(1, content.length - 1) + "\n";
                   } 
-                  // Handle basic expressions
                   else if (!isNaN(Number(content))) {
                     output += content + "\n";
                   }
-                  // Handle basic expressions like addition
                   else if (content.includes("+") || content.includes("-") || 
                            content.includes("*") || content.includes("/")) {
                     try {
-                      // Very unsafe - in a real app this would be properly sandboxed
-                      // eslint-disable-next-line no-eval
                       const result = eval(content);
                       output += result + "\n";
                     } catch (e) {
@@ -58,12 +46,9 @@ const createSandbox = () => {
                   }
                 }
               }
-              // Handle function definitions and calls
               else if (line.includes("def ") || line.includes("class ") || 
                        line.trim().startsWith("if ") || line.trim().startsWith("for ") || 
                        line.trim().startsWith("while ")) {
-                // We're just simulating, so don't actually execute
-                // Just acknowledge the structures
                 if (output.indexOf("[Code structure detected]") === -1) {
                   output += "[Code structure detected]\n";
                 }
@@ -85,16 +70,13 @@ const createSandbox = () => {
       });
     },
     
-    // Function to run SQL code
     runSQL: (query: string): Promise<{ output: string; error: boolean }> => {
       return new Promise((resolve) => {
-        // Simulate processing time
         setTimeout(() => {
           try {
             let output = "";
             const normalizedQuery = query.toLowerCase().trim();
             
-            // Handle SELECT queries
             if (normalizedQuery.startsWith("select")) {
               if (normalizedQuery.includes("from employees")) {
                 output = `
@@ -119,23 +101,18 @@ ID  | NAME          | LOCATION
                 output = "[Query executed - no results to display]";
               }
             } 
-            // Handle INSERT queries
             else if (normalizedQuery.startsWith("insert")) {
               output = "1 row(s) affected.";
             }
-            // Handle UPDATE queries
             else if (normalizedQuery.startsWith("update")) {
               output = "2 row(s) affected.";
             }
-            // Handle DELETE queries
             else if (normalizedQuery.startsWith("delete")) {
               output = "1 row(s) affected.";
             }
-            // Handle CREATE TABLE
             else if (normalizedQuery.includes("create table")) {
               output = "Table created successfully.";
             }
-            // Handle unsafe commands
             else if (normalizedQuery.includes("drop table") || 
                     normalizedQuery.includes("drop database") ||
                     normalizedQuery.includes("truncate table")) {
@@ -162,7 +139,6 @@ ID  | NAME          | LOCATION
   };
 };
 
-// Sample challenges data
 const challenges = {
   python: {
     easy: {
@@ -221,16 +197,7 @@ const challenges = {
   }
 };
 
-const Practice = () => {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  });
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => !prev);
-  };
-
+const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [language, setLanguage] = useState<"python" | "sql">("python");
   const [difficulty, setDifficulty] = useState<string>("easy");
   const [isRunning, setIsRunning] = useState(false);
@@ -243,7 +210,6 @@ const Practice = () => {
   const currentChallenge = challenges[language][difficulty as keyof typeof challenges.python];
 
   useEffect(() => {
-    // Initialize code when language or difficulty changes
     setCode(challenges[language][difficulty as keyof typeof challenges.python].initialCode);
     setOutput("");
   }, [language, difficulty]);
@@ -262,7 +228,6 @@ const Practice = () => {
     setHasError(false);
     
     try {
-      // Execute the code based on the selected language
       const result = language === "python" 
         ? await sandbox.runPython(code)
         : await sandbox.runSQL(code);
@@ -305,7 +270,6 @@ const Practice = () => {
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Sidebar */}
             <Card className="lg:col-span-1">
               <CardHeader>
                 <CardTitle>Challenge Settings</CardTitle>
@@ -375,7 +339,6 @@ const Practice = () => {
               </CardFooter>
             </Card>
             
-            {/* Editor and Output */}
             <div className="lg:col-span-3 space-y-6">
               <Card>
                 <CardHeader className="pb-3">

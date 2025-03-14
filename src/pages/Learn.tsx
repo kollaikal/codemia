@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,8 +12,9 @@ import CodeEditor from "@/components/CodeEditor";
 import OutputTerminal from "@/components/OutputTerminal";
 import { useToast } from "@/components/ui/use-toast";
 import { courses } from "@/data/courses";
+import { DarkModeProps } from "@/types/common";
 
-const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isDarkMode: boolean }) => {
+const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [activeTab, setActiveTab] = useState<"python" | "sql">("python");
   const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
   const [code, setCode] = useState("");
@@ -25,7 +25,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
   const navigate = useNavigate();
   const { courseId, lessonId } = useParams();
 
-  // If courseId is provided, set the active tab
   useState(() => {
     if (courseId) {
       setActiveTab(courseId as "python" | "sql");
@@ -42,10 +41,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
 
   const handleSelectLesson = (lessonIndex: number) => {
     setSelectedLesson(lessonIndex);
-    // Update URL without reloading
     navigate(`/learn/${activeTab}/${lessonIndex + 1}`, { replace: true });
-    
-    // Set initial code from the lesson
     const lesson = courses[activeTab].lessons[lessonIndex];
     setCode(lesson.initialCode || "");
     setOutput("");
@@ -59,7 +55,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
     setHasError(false);
     
     try {
-      // Execute the code based on the selected language
       const sandbox = createSandbox();
       const result = activeTab === "python" 
         ? await sandbox.runPython(code)
@@ -89,43 +84,31 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
     }
   };
 
-  // Utility for safely executing code
   const createSandbox = () => {
-    // In a real app, this would be a secure sandbox
-    // For now, we'll just simulate an execution environment
     return {
-      // Function to run Python code
       runPython: (code: string): Promise<{ output: string; error: boolean }> => {
         return new Promise((resolve) => {
-          // Simulate processing time
           setTimeout(() => {
             try {
-              // Simple Python interpreter simulation
               let output = "";
               const lines = code.split("\n");
               
               for (const line of lines) {
-                // Handle print statements
                 if (line.trim().startsWith("print(")) {
                   const match = line.match(/print\((.*)\)/);
                   if (match && match[1]) {
                     let content = match[1].trim();
                     
-                    // Handle string literals
                     if ((content.startsWith('"') && content.endsWith('"')) || 
                         (content.startsWith("'") && content.endsWith("'"))) {
                       output += content.substring(1, content.length - 1) + "\n";
                     } 
-                    // Handle basic expressions
                     else if (!isNaN(Number(content))) {
                       output += content + "\n";
                     }
-                    // Handle basic expressions like addition
                     else if (content.includes("+") || content.includes("-") || 
                              content.includes("*") || content.includes("/")) {
                       try {
-                        // Very unsafe - in a real app this would be properly sandboxed
-                        // eslint-disable-next-line no-eval
                         const result = eval(content);
                         output += result + "\n";
                       } catch (e) {
@@ -136,12 +119,9 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
                     }
                   }
                 }
-                // Handle function definitions and calls
                 else if (line.includes("def ") || line.includes("class ") || 
                          line.trim().startsWith("if ") || line.trim().startsWith("for ") || 
                          line.trim().startsWith("while ")) {
-                  // We're just simulating, so don't actually execute
-                  // Just acknowledge the structures
                   if (output.indexOf("[Code structure detected]") === -1) {
                     output += "[Code structure detected]\n";
                   }
@@ -163,16 +143,13 @@ const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isD
         });
       },
       
-      // Function to run SQL code
       runSQL: (query: string): Promise<{ output: string; error: boolean }> => {
         return new Promise((resolve) => {
-          // Simulate processing time
           setTimeout(() => {
             try {
               let output = "";
               const normalizedQuery = query.toLowerCase().trim();
               
-              // Handle SELECT queries
               if (normalizedQuery.startsWith("select")) {
                 if (normalizedQuery.includes("from employees")) {
                   output = `
@@ -197,23 +174,18 @@ ID  | NAME          | LOCATION
                   output = "[Query executed - no results to display]";
                 }
               } 
-              // Handle INSERT queries
               else if (normalizedQuery.startsWith("insert")) {
                 output = "1 row(s) affected.";
               }
-              // Handle UPDATE queries
               else if (normalizedQuery.startsWith("update")) {
                 output = "2 row(s) affected.";
               }
-              // Handle DELETE queries
               else if (normalizedQuery.startsWith("delete")) {
                 output = "1 row(s) affected.";
               }
-              // Handle CREATE TABLE
               else if (normalizedQuery.includes("create table")) {
                 output = "Table created successfully.";
               }
-              // Handle unsafe commands
               else if (normalizedQuery.includes("drop table") || 
                       normalizedQuery.includes("drop database") ||
                       normalizedQuery.includes("truncate table")) {
@@ -321,7 +293,6 @@ ID  | NAME          | LOCATION
           <p className="text-muted-foreground">{lesson.description}</p>
         </div>
 
-        {/* Lesson Content */}
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Explanation</h3>
           <div className="prose dark:prose-invert max-w-none">
@@ -329,7 +300,6 @@ ID  | NAME          | LOCATION
           </div>
         </div>
 
-        {/* Code Example */}
         {lesson.exampleCode && (
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Example</h3>
@@ -339,7 +309,6 @@ ID  | NAME          | LOCATION
           </div>
         )}
 
-        {/* Practice Question */}
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Practice Exercise</h3>
           <p>{lesson.practiceQuestion}</p>
