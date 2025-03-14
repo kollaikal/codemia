@@ -1,0 +1,26 @@
+
+import { Loader2 } from "lucide-react";
+
+interface OutputTerminalProps {
+  output: string;
+  isLoading: boolean;
+}
+
+const OutputTerminal = ({ output, isLoading }: OutputTerminalProps) => {
+  return (
+    <div className="bg-black text-green-500 font-mono text-sm p-4 rounded-md h-[200px] overflow-auto">
+      {isLoading ? (
+        <div className="flex items-center justify-center h-full">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <span className="ml-2 text-muted-foreground">Executing code...</span>
+        </div>
+      ) : output ? (
+        <pre className="whitespace-pre-wrap">{output}</pre>
+      ) : (
+        <div className="text-muted-foreground italic">Output will appear here after running your code</div>
+      )}
+    </div>
+  );
+};
+
+export default OutputTerminal;
