@@ -10,6 +10,7 @@ import Leaderboard from "./pages/Leaderboard";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
+import { DarkModeProps } from "./types/common";
 
 function App() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(
@@ -28,20 +29,25 @@ function App() {
     setIsDarkMode(prev => !prev);
   };
 
+  const darkModeProps: DarkModeProps = {
+    toggleDarkMode,
+    isDarkMode
+  };
+
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Index toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/dashboard" element={<Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/login" element={<Auth toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/signup" element={<Auth toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/practice/:id" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/learn" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/learn/:courseId" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/learn/:courseId/:lessonId" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/leaderboard" element={<Leaderboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/" element={<Index {...darkModeProps} />} />
+        <Route path="/dashboard" element={<Dashboard {...darkModeProps} />} />
+        <Route path="/login" element={<Auth {...darkModeProps} />} />
+        <Route path="/signup" element={<Auth {...darkModeProps} />} />
+        <Route path="/practice" element={<Practice {...darkModeProps} />} />
+        <Route path="/practice/:id" element={<Practice {...darkModeProps} />} />
+        <Route path="/learn" element={<Learn {...darkModeProps} />} />
+        <Route path="/learn/:courseId" element={<Learn {...darkModeProps} />} />
+        <Route path="/learn/:courseId/:lessonId" element={<Learn {...darkModeProps} />} />
+        <Route path="/leaderboard" element={<Leaderboard {...darkModeProps} />} />
+        <Route path="*" element={<NotFound {...darkModeProps} />} />
       </Routes>
       <Toaster />
     </Router>

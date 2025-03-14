@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,15 +9,6 @@ import Footer from "@/components/Footer";
 import { DarkModeProps } from "@/types/common";
 
 const Dashboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  });
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => !prev);
-  };
-
   const userStats = {
     name: "John Doe",
     level: 12,
@@ -133,7 +123,6 @@ const Dashboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       <main className="flex-1 py-16 pt-28">
         <div className="container px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* User Profile Card */}
             <Card className="lg:col-span-3 animate-fade-in">
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row md:items-center gap-6">
@@ -177,7 +166,6 @@ const Dashboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               </CardContent>
             </Card>
             
-            {/* Main Dashboard Content */}
             <div className="lg:col-span-2 space-y-6">
               <Tabs defaultValue="learning" className="w-full animate-fade-in">
                 <TabsList className="w-full grid grid-cols-2">
@@ -310,7 +298,6 @@ const Dashboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               </Card>
             </div>
             
-            {/* Sidebar */}
             <div className="space-y-6">
               <Card className="animate-fade-in">
                 <CardHeader>
