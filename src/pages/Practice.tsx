@@ -1,14 +1,17 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { Code, Database, BookOpen, Sparkles, Play } from "lucide-react";
+import { Code, Database, BookOpen, Sparkles, Play, Award } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
 import OutputTerminal from "@/components/OutputTerminal";
+import CertificateDialog from "@/components/CertificateDialog";
+import Logo from "@/components/Logo";
 import { DarkModeProps } from "@/types/common";
 
 const createSandbox = () => {
@@ -206,12 +209,15 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const { toast } = useToast();
   const [code, setCode] = useState("");
   const [sandbox] = useState(createSandbox());
+  const [showCertificate, setShowCertificate] = useState(false);
+  const [challengeCompleted, setChallengeCompleted] = useState(false);
 
   const currentChallenge = challenges[language][difficulty as keyof typeof challenges.python];
 
   useEffect(() => {
     setCode(challenges[language][difficulty as keyof typeof challenges.python].initialCode);
     setOutput("");
+    setChallengeCompleted(false);
   }, [language, difficulty]);
 
   const handleLanguageChange = (value: "python" | "sql") => {
@@ -220,6 +226,26 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   const handleDifficultyChange = (value: string) => {
     setDifficulty(value);
+  };
+
+  const checkTestCases = (output: string): boolean => {
+    if (!output) return false;
+    
+    const testCases = currentChallenge.testCases;
+    if (!testCases || testCases.length === 0) return true;
+    
+    // Simple check - just see if expected output is in the actual output
+    // In a real app, this would be more sophisticated
+    let allPassed = true;
+    
+    for (const testCase of testCases) {
+      if (!output.includes(testCase.expectedOutput)) {
+        allPassed = false;
+        break;
+      }
+    }
+    
+    return allPassed;
   };
 
   const runCode = async () => {
@@ -235,13 +261,28 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       setOutput(result.output);
       setHasError(result.error);
       
-      toast({
-        title: result.error ? "Execution completed with errors" : "Code executed successfully",
-        description: result.error 
-          ? "Your code ran but encountered errors." 
-          : "Your code has been executed successfully.",
-        variant: result.error ? "destructive" : "default",
-      });
+      // Check if all test cases pass
+      const allTestsPassed = !result.error && checkTestCases(result.output);
+      setChallengeCompleted(allTestsPassed);
+      
+      if (allTestsPassed) {
+        toast({
+          title: "Challenge completed! 🎉",
+          description: "Congratulations! You've successfully completed this challenge.",
+          variant: "default",
+        });
+        
+        // Show certificate
+        setShowCertificate(true);
+      } else {
+        toast({
+          title: result.error ? "Execution completed with errors" : "Code executed, but not all tests passed",
+          description: result.error 
+            ? "Your code ran but encountered errors." 
+            : "Your solution needs some work to pass all test cases.",
+          variant: result.error ? "destructive" : "default",
+        });
+      }
     } catch (error) {
       setOutput(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
       setHasError(true);
@@ -272,7 +313,10 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <Card className="lg:col-span-1">
               <CardHeader>
-                <CardTitle>Challenge Settings</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Logo size="sm" withText={false} />
+                  Challenge Settings
+                </CardTitle>
                 <CardDescription>
                   Select your preferred language and difficulty
                 </CardDescription>
@@ -336,6 +380,17 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     </>
                   )}
                 </Button>
+                
+                {challengeCompleted && (
+                  <Button 
+                    onClick={() => setShowCertificate(true)} 
+                    variant="outline" 
+                    className="w-full flex items-center gap-2"
+                  >
+                    <Award className="h-4 w-4 text-yellow-500" />
+                    View Certificate
+                  </Button>
+                )}
               </CardFooter>
             </Card>
             
@@ -379,6 +434,13 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           </div>
         </div>
       </main>
+      
+      <CertificateDialog 
+        isOpen={showCertificate}
+        onOpenChange={setShowCertificate}
+        courseName={`${language.toUpperCase()} Programming`}
+        difficulty={difficulty}
+      />
       
       <Footer />
     </div>
