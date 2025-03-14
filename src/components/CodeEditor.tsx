@@ -6,9 +6,10 @@ interface CodeEditorProps {
   language: "python" | "sql";
   code: string;
   onChange: (code: string) => void;
+  placeholder?: string;
 }
 
-const CodeEditor = ({ language, code, onChange }: CodeEditorProps) => {
+const CodeEditor = ({ language, code, onChange, placeholder }: CodeEditorProps) => {
   const [value, setValue] = useState(code);
 
   useEffect(() => {
@@ -21,6 +22,10 @@ const CodeEditor = ({ language, code, onChange }: CodeEditorProps) => {
     onChange(newValue);
   };
 
+  const defaultPlaceholder = language === "python" 
+    ? "# Write your Python code here" 
+    : "-- Write your SQL query here";
+
   return (
     <div className="relative rounded-md border">
       <div className="absolute top-0 right-0 bg-muted px-3 py-1 rounded-bl-md rounded-tr-md text-xs font-mono text-muted-foreground">
@@ -30,7 +35,7 @@ const CodeEditor = ({ language, code, onChange }: CodeEditorProps) => {
         value={value}
         onChange={handleChange}
         className="font-mono text-sm resize-none h-[400px] p-4 rounded-md focus-visible:ring-0"
-        placeholder={language === "python" ? "# Write your Python code here" : "-- Write your SQL query here"}
+        placeholder={placeholder || defaultPlaceholder}
       />
     </div>
   );

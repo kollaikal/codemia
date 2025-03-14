@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,216 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
 import OutputTerminal from "@/components/OutputTerminal";
+
+// Utility for safely executing code
+const createSandbox = () => {
+  // In a real app, this would be a secure sandbox
+  // For now, we'll just simulate an execution environment
+  return {
+    // Function to run Python code
+    runPython: (code: string): Promise<{ output: string; error: boolean }> => {
+      return new Promise((resolve) => {
+        // Simulate processing time
+        setTimeout(() => {
+          try {
+            // Simple Python interpreter simulation
+            let output = "";
+            const lines = code.split("\n");
+            
+            for (const line of lines) {
+              // Handle print statements
+              if (line.trim().startsWith("print(")) {
+                const match = line.match(/print\((.*)\)/);
+                if (match && match[1]) {
+                  let content = match[1].trim();
+                  
+                  // Handle string literals
+                  if ((content.startsWith('"') && content.endsWith('"')) || 
+                      (content.startsWith("'") && content.endsWith("'"))) {
+                    output += content.substring(1, content.length - 1) + "\n";
+                  } 
+                  // Handle basic expressions
+                  else if (!isNaN(Number(content))) {
+                    output += content + "\n";
+                  }
+                  // Handle basic expressions like addition
+                  else if (content.includes("+") || content.includes("-") || 
+                           content.includes("*") || content.includes("/")) {
+                    try {
+                      // Very unsafe - in a real app this would be properly sandboxed
+                      // eslint-disable-next-line no-eval
+                      const result = eval(content);
+                      output += result + "\n";
+                    } catch (e) {
+                      output += "Error evaluating expression\n";
+                    }
+                  } else {
+                    output += "[Variable or expression output]\n";
+                  }
+                }
+              }
+              // Handle function definitions and calls
+              else if (line.includes("def ") || line.includes("class ") || 
+                       line.trim().startsWith("if ") || line.trim().startsWith("for ") || 
+                       line.trim().startsWith("while ")) {
+                // We're just simulating, so don't actually execute
+                // Just acknowledge the structures
+                if (output.indexOf("[Code structure detected]") === -1) {
+                  output += "[Code structure detected]\n";
+                }
+              }
+            }
+
+            if (output.trim() === "") {
+              output = "[No output]";
+            }
+            
+            resolve({ output, error: false });
+          } catch (error) {
+            resolve({ 
+              output: `Error executing Python code: ${error instanceof Error ? error.message : String(error)}`, 
+              error: true 
+            });
+          }
+        }, 500);
+      });
+    },
+    
+    // Function to run SQL code
+    runSQL: (query: string): Promise<{ output: string; error: boolean }> => {
+      return new Promise((resolve) => {
+        // Simulate processing time
+        setTimeout(() => {
+          try {
+            let output = "";
+            const normalizedQuery = query.toLowerCase().trim();
+            
+            // Handle SELECT queries
+            if (normalizedQuery.startsWith("select")) {
+              if (normalizedQuery.includes("from employees")) {
+                output = `
+ID  | NAME      | POSITION      | SALARY
+-----------------------------------------
+1   | John Doe  | Developer     | 75000
+2   | Jane Smith| Designer      | 65000
+3   | Bob Jones | Manager       | 85000
+4   | Alice Wu  | Data Analyst  | 70000
+5   | Sam Lee   | Developer     | 72000
+                `;
+              } else if (normalizedQuery.includes("from departments")) {
+                output = `
+ID  | NAME          | LOCATION
+-----------------------------------------
+1   | Engineering   | Floor 3
+2   | Design        | Floor 2
+3   | Marketing     | Floor 1
+4   | HR            | Floor 1
+                `;
+              } else {
+                output = "[Query executed - no results to display]";
+              }
+            } 
+            // Handle INSERT queries
+            else if (normalizedQuery.startsWith("insert")) {
+              output = "1 row(s) affected.";
+            }
+            // Handle UPDATE queries
+            else if (normalizedQuery.startsWith("update")) {
+              output = "2 row(s) affected.";
+            }
+            // Handle DELETE queries
+            else if (normalizedQuery.startsWith("delete")) {
+              output = "1 row(s) affected.";
+            }
+            // Handle CREATE TABLE
+            else if (normalizedQuery.includes("create table")) {
+              output = "Table created successfully.";
+            }
+            // Handle unsafe commands
+            else if (normalizedQuery.includes("drop table") || 
+                    normalizedQuery.includes("drop database") ||
+                    normalizedQuery.includes("truncate table")) {
+              resolve({ 
+                output: "Error: Operation not permitted in practice environment",
+                error: true
+              });
+              return;
+            }
+            else {
+              output = "Query executed successfully.";
+            }
+            
+            resolve({ output, error: false });
+          } catch (error) {
+            resolve({ 
+              output: `Error executing SQL query: ${error instanceof Error ? error.message : String(error)}`, 
+              error: true 
+            });
+          }
+        }, 500);
+      });
+    }
+  };
+};
+
+// Sample challenges data
+const challenges = {
+  python: {
+    easy: {
+      title: "Print Hello World",
+      description: "Write a Python function that prints 'Hello, World!'",
+      initialCode: "def hello_world():\n    # Your code here\n    pass\n\n# Call your function\nhello_world()",
+      testCases: [
+        { input: "", expectedOutput: "Hello, World!" }
+      ]
+    },
+    medium: {
+      title: "Sum of Two Numbers",
+      description: "Write a Python function that takes two numbers and returns their sum.",
+      initialCode: "def sum_two_numbers(a, b):\n    # Your code here\n    pass\n\n# Test cases\nprint(sum_two_numbers(5, 3))\nprint(sum_two_numbers(-1, 1))",
+      testCases: [
+        { input: "5, 3", expectedOutput: "8" },
+        { input: "-1, 1", expectedOutput: "0" }
+      ]
+    },
+    hard: {
+      title: "Fibonacci Sequence",
+      description: "Write a Python function that returns the nth number in the Fibonacci sequence.",
+      initialCode: "def fibonacci(n):\n    # Your code here\n    pass\n\n# Test cases\nprint(fibonacci(1))\nprint(fibonacci(5))\nprint(fibonacci(10))",
+      testCases: [
+        { input: "1", expectedOutput: "1" },
+        { input: "5", expectedOutput: "5" },
+        { input: "10", expectedOutput: "55" }
+      ]
+    }
+  },
+  sql: {
+    easy: {
+      title: "Select All Employees",
+      description: "Write a SQL query to select all employees from the 'employees' table.",
+      initialCode: "-- Your code here",
+      testCases: [
+        { input: "", expectedOutput: "All employees selected" }
+      ]
+    },
+    medium: {
+      title: "Filter Employees by Salary",
+      description: "Write a SQL query to select employees with a salary greater than $50,000.",
+      initialCode: "-- Your code here",
+      testCases: [
+        { input: "", expectedOutput: "Filtered employees by salary" }
+      ]
+    },
+    hard: {
+      title: "Join Tables and Group Results",
+      description: "Write a SQL query to join the employees and departments tables, then group results by department and count employees in each.",
+      initialCode: "-- Your code here",
+      testCases: [
+        { input: "", expectedOutput: "Grouped results by department" }
+      ]
+    }
+  }
+};
 
 const Practice = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -25,182 +235,59 @@ const Practice = () => {
   const [difficulty, setDifficulty] = useState<string>("easy");
   const [isRunning, setIsRunning] = useState(false);
   const [output, setOutput] = useState("");
+  const [hasError, setHasError] = useState(false);
   const { toast } = useToast();
+  const [code, setCode] = useState("");
+  const [sandbox] = useState(createSandbox());
 
-  // Sample challenges
-  const challenges = {
-    python: {
-      easy: {
-        title: "Print Hello World",
-        description: "Write a Python function that prints 'Hello, World!'",
-        initialCode: "def hello_world():\n    # Your code here\n    pass\n\n# Call your function\nhello_world()",
-        testCases: [
-          { input: "", expectedOutput: "Hello, World!" }
-        ]
-      },
-      medium: {
-        title: "Sum of Two Numbers",
-        description: "Write a Python function that takes two numbers and returns their sum.",
-        initialCode: "def sum_two_numbers(a, b):\n    # Your code here\n    pass\n\n# Test cases\nprint(sum_two_numbers(5, 3))\nprint(sum_two_numbers(-1, 1))",
-        testCases: [
-          { input: "5, 3", expectedOutput: "8" },
-          { input: "-1, 1", expectedOutput: "0" }
-        ]
-      },
-      hard: {
-        title: "Fibonacci Sequence",
-        description: "Write a Python function that returns the nth number in the Fibonacci sequence.",
-        initialCode: "def fibonacci(n):\n    # Your code here\n    pass\n\n# Test cases\nprint(fibonacci(1))\nprint(fibonacci(5))\nprint(fibonacci(10))",
-        testCases: [
-          { input: "1", expectedOutput: "1" },
-          { input: "5", expectedOutput: "5" },
-          { input: "10", expectedOutput: "55" }
-        ]
-      }
-    },
-    sql: {
-      easy: {
-        title: "Select All Employees",
-        description: "Write a SQL query to select all employees from the 'employees' table.",
-        initialCode: "-- Your code here",
-        testCases: [
-          { input: "", expectedOutput: "All employees selected" }
-        ]
-      },
-      medium: {
-        title: "Filter Employees by Salary",
-        description: "Write a SQL query to select employees with a salary greater than $50,000.",
-        initialCode: "-- Your code here",
-        testCases: [
-          { input: "", expectedOutput: "Filtered employees by salary" }
-        ]
-      },
-      hard: {
-        title: "Join Tables and Group Results",
-        description: "Write a SQL query to join the employees and departments tables, then group results by department and count employees in each.",
-        initialCode: "-- Your code here",
-        testCases: [
-          { input: "", expectedOutput: "Grouped results by department" }
-        ]
-      }
-    }
-  };
-
-  const [code, setCode] = useState(challenges.python.easy.initialCode);
   const currentChallenge = challenges[language][difficulty as keyof typeof challenges.python];
+
+  useEffect(() => {
+    // Initialize code when language or difficulty changes
+    setCode(challenges[language][difficulty as keyof typeof challenges.python].initialCode);
+    setOutput("");
+  }, [language, difficulty]);
 
   const handleLanguageChange = (value: "python" | "sql") => {
     setLanguage(value);
-    setCode(challenges[value][difficulty as keyof typeof challenges.python].initialCode);
   };
 
   const handleDifficultyChange = (value: string) => {
     setDifficulty(value);
-    setCode(challenges[language][value as keyof typeof challenges.python].initialCode);
   };
 
-  const runCode = () => {
+  const runCode = async () => {
     setIsRunning(true);
     setOutput("");
+    setHasError(false);
     
-    // Simulating execution time
-    setTimeout(() => {
-      let result;
+    try {
+      // Execute the code based on the selected language
+      const result = language === "python" 
+        ? await sandbox.runPython(code)
+        : await sandbox.runSQL(code);
       
-      if (language === "python") {
-        result = executePythonCode(code);
-      } else {
-        result = executeSQLQuery(code);
-      }
-      
-      setOutput(result);
-      setIsRunning(false);
+      setOutput(result.output);
+      setHasError(result.error);
       
       toast({
-        title: "Code executed successfully",
-        description: "Your code has been executed.",
+        title: result.error ? "Execution completed with errors" : "Code executed successfully",
+        description: result.error 
+          ? "Your code ran but encountered errors." 
+          : "Your code has been executed successfully.",
+        variant: result.error ? "destructive" : "default",
       });
-    }, 1000);
-  };
-
-  // This is a simulation of Python code execution
-  // In a real app, this would be handled by a backend service
-  const executePythonCode = (code: string) => {
-    try {
-      // For demo purposes, we'll handle some simple cases
-      if (language === "python") {
-        if (difficulty === "easy") {
-          if (code.includes('print("Hello, World!")') || code.includes("print('Hello, World!')")) {
-            return "Hello, World!";
-          }
-        } else if (difficulty === "medium") {
-          if (code.includes("return a + b") || code.includes("return b + a")) {
-            return "8\n0";
-          }
-        } else if (difficulty === "hard") {
-          if (code.includes("return fibonacci(n-1) + fibonacci(n-2)")) {
-            return "1\n5\n55";
-          }
-        }
-      }
-      
-      return "Code executed, but didn't match expected output. Try again!";
     } catch (error) {
-      return `Error: ${error}`;
-    }
-  };
-
-  // This is a simulation of SQL query execution
-  // In a real app, this would be handled by a backend service
-  const executeSQLQuery = (query: string) => {
-    try {
-      // For demo purposes, we'll handle some simple cases
-      if (language === "sql") {
-        if (difficulty === "easy") {
-          if (query.toLowerCase().includes("select * from employees")) {
-            return `
-ID  | NAME      | POSITION      | SALARY
------------------------------------------
-1   | John Doe  | Developer     | 75000
-2   | Jane Smith| Designer      | 65000
-3   | Bob Jones | Manager       | 85000
-4   | Alice Wu  | Data Analyst  | 70000
-5   | Sam Lee   | Developer     | 72000
-            `;
-          }
-        } else if (difficulty === "medium") {
-          if (query.toLowerCase().includes("select") && 
-              query.toLowerCase().includes("from employees") && 
-              query.toLowerCase().includes("where salary > 50000")) {
-            return `
-ID  | NAME      | POSITION      | SALARY
------------------------------------------
-1   | John Doe  | Developer     | 75000
-2   | Jane Smith| Designer      | 65000
-3   | Bob Jones | Manager       | 85000
-4   | Alice Wu  | Data Analyst  | 70000
-5   | Sam Lee   | Developer     | 72000
-            `;
-          }
-        } else if (difficulty === "hard") {
-          if (query.toLowerCase().includes("join") && 
-              query.toLowerCase().includes("group by") && 
-              query.toLowerCase().includes("count")) {
-            return `
-DEPARTMENT       | EMPLOYEE_COUNT
----------------------------------
-Engineering      | 8
-Design           | 4
-Marketing        | 3
-HR               | 2
-            `;
-          }
-        }
-      }
+      setOutput(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+      setHasError(true);
       
-      return "Query executed, but didn't match expected output. Try again!";
-    } catch (error) {
-      return `Error: ${error}`;
+      toast({
+        title: "Execution failed",
+        description: "An unexpected error occurred while running your code.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRunning(false);
     }
   };
 
@@ -322,7 +409,7 @@ HR               | 2
                   <CardTitle>Output</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <OutputTerminal output={output} isLoading={isRunning} />
+                  <OutputTerminal output={output} isLoading={isRunning} error={hasError} />
                 </CardContent>
               </Card>
             </div>

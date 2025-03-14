@@ -4,9 +4,10 @@ import { Loader2 } from "lucide-react";
 interface OutputTerminalProps {
   output: string;
   isLoading: boolean;
+  error?: boolean;
 }
 
-const OutputTerminal = ({ output, isLoading }: OutputTerminalProps) => {
+const OutputTerminal = ({ output, isLoading, error = false }: OutputTerminalProps) => {
   return (
     <div className="bg-black text-green-500 font-mono text-sm p-4 rounded-md h-[200px] overflow-auto">
       {isLoading ? (
@@ -15,7 +16,7 @@ const OutputTerminal = ({ output, isLoading }: OutputTerminalProps) => {
           <span className="ml-2 text-muted-foreground">Executing code...</span>
         </div>
       ) : output ? (
-        <pre className="whitespace-pre-wrap">{output}</pre>
+        <pre className={`whitespace-pre-wrap ${error ? "text-red-500" : "text-green-500"}`}>{output}</pre>
       ) : (
         <div className="text-muted-foreground italic">Output will appear here after running your code</div>
       )}
