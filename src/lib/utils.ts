@@ -20,6 +20,94 @@ export function formatDate(date: Date | string, formatString: string = "PP"): st
 }
 
 export function getUsername(): string {
-  // In a real app, this would come from authentication
+  // Get from local storage if available
+  const storedUser = localStorage.getItem("codemia_user");
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      return user.name || "Student";
+    } catch (e) {
+      console.error("Error parsing user data:", e);
+    }
+  }
   return "Student";
+}
+
+export function isLoggedIn(): boolean {
+  const storedUser = localStorage.getItem("codemia_user");
+  return !!storedUser;
+}
+
+export function checkLoginRequired(): boolean {
+  if (!isLoggedIn()) {
+    // Redirect to login page if not logged in
+    window.location.href = "/login";
+    return false;
+  }
+  return true;
+}
+
+export function getUserXP(): number {
+  const storedUser = localStorage.getItem("codemia_user");
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      return user.xp || 0;
+    } catch (e) {
+      console.error("Error parsing user data:", e);
+    }
+  }
+  return 0;
+}
+
+export function addUserXP(amount: number): void {
+  const storedUser = localStorage.getItem("codemia_user");
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      user.xp = (user.xp || 0) + amount;
+      localStorage.setItem("codemia_user", JSON.stringify(user));
+    } catch (e) {
+      console.error("Error updating user XP:", e);
+    }
+  }
+}
+
+export function getUserSubscriptionStatus(): "free" | "premium" {
+  const storedUser = localStorage.getItem("codemia_user");
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      return user.subscription || "free";
+    } catch (e) {
+      console.error("Error parsing user data:", e);
+    }
+  }
+  return "free";
+}
+
+export function getLevelColor(level: string): string {
+  switch (level.toLowerCase()) {
+    case 'beginner':
+      return 'text-green-500';
+    case 'intermediate':
+      return 'text-yellow-500';
+    case 'advanced':
+      return 'text-red-500';
+    default:
+      return 'text-primary';
+  }
+}
+
+export function getLevelXP(level: string): number {
+  switch (level.toLowerCase()) {
+    case 'beginner':
+      return 50;
+    case 'intermediate':
+      return 100;
+    case 'advanced':
+      return 200;
+    default:
+      return 25;
+  }
 }

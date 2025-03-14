@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,17 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Check for redirect path
+  useEffect(() => {
+    const redirectPath = localStorage.getItem("redirect_after_login");
+    if (redirectPath) {
+      toast({
+        title: "Login Required",
+        description: `Please log in to access ${redirectPath}`,
+      });
+    }
+  }, [toast]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -29,6 +41,17 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 800));
+      
+      // Create a basic user object to store in localStorage
+      const user = {
+        name: activeTab === "login" ? "Student" : name,
+        email,
+        xp: 0,
+        subscription: "free" // Default to free subscription
+      };
+      
+      // Save to localStorage (in a real app, this would be handled by a backend)
+      localStorage.setItem("codemia_user", JSON.stringify(user));
       
       // Simulate successful login/signup
       if (activeTab === "login") {
@@ -43,7 +66,14 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         });
       }
       
-      navigate("/dashboard");
+      // Check if there's a redirect path
+      const redirectPath = localStorage.getItem("redirect_after_login");
+      if (redirectPath) {
+        localStorage.removeItem("redirect_after_login");
+        navigate(redirectPath);
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error) {
       toast({
         variant: "destructive",

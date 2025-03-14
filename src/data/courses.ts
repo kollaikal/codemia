@@ -1,4 +1,3 @@
-
 // Course type definitions
 export interface Lesson {
   id: number;
@@ -36,8 +35,8 @@ export const courses: CourseCollection = {
     title: "Python Programming",
     description: "Learn Python programming from the basics to advanced concepts",
     totalLessons: 30,
-    completedLessons: 5,
-    progress: 16.7, // (5/30) * 100
+    completedLessons: 0,
+    progress: 0,
     lessons: [
       {
         id: 1,
@@ -57,12 +56,22 @@ export const courses: CourseCollection = {
             <li>Supports multiple programming paradigms</li>
             <li>Interpreted language (no compilation needed)</li>
           </ul>
+          <h4>Use Cases for Python:</h4>
+          <ul>
+            <li>Web Development (Django, Flask)</li>
+            <li>Data Analysis and Visualization (Pandas, Matplotlib)</li>
+            <li>Machine Learning and AI (TensorFlow, PyTorch)</li>
+            <li>Automation and Scripting</li>
+            <li>Game Development</li>
+            <li>IoT Applications</li>
+          </ul>
+          <p>Python is widely used by companies like Google, NASA, Dropbox, Netflix, and Instagram, making it one of the most in-demand programming skills.</p>
         `,
         exampleCode: `# This is a simple Python program\nprint("Hello, World!")`,
         practiceQuestion: "Write a Python program that prints 'Hello, Python!' to the console.",
         initialCode: `# Write your code here\n`,
         expectedOutput: "Hello, Python!",
-        completed: true
+        completed: false
       },
       {
         id: 2,
@@ -80,12 +89,20 @@ export const courses: CourseCollection = {
             <li><strong>Booleans:</strong> True or False values</li>
           </ul>
           <p>Python uses dynamic typing, meaning you don't need to declare the type of a variable when you create it.</p>
+          <h4>When to use different data types:</h4>
+          <ul>
+            <li>Use integers for counting, indexing, or representing whole quantities</li>
+            <li>Use floats for mathematical operations requiring decimal precision</li>
+            <li>Use strings for text processing, displaying messages, or working with data that won't be calculated</li>
+            <li>Use booleans for conditional logic, flags, or control flow</li>
+          </ul>
+          <p>Choosing the right data type is important for memory efficiency and avoiding type errors in operations.</p>
         `,
         exampleCode: `# Integer variable\nage = 25\n\n# Float variable\nheight = 1.75\n\n# String variable\nname = "Alice"\n\n# Boolean variable\nis_student = True\n\n# Print all variables\nprint(f"Name: {name}, Age: {age}, Height: {height}m, Student: {is_student}")`,
         practiceQuestion: "Create variables for age (integer), name (string), and salary (float), then print them using an f-string.",
         initialCode: `# Create your variables here\n\n# Print them using an f-string`,
         expectedOutput: "Name: John, Age: 30, Salary: 50000.0",
-        completed: true
+        completed: false
       },
       {
         id: 3,
@@ -104,7 +121,7 @@ export const courses: CourseCollection = {
         practiceQuestion: "Create a list of three colors and a dictionary with keys for 'name', 'age', and 'occupation'. Then print the second color and the person's occupation.",
         initialCode: `# Create a list of colors\n\n# Create a dictionary for a person\n\n# Print the second color and the occupation`,
         expectedOutput: "Second color: green\nOccupation: Engineer",
-        completed: true
+        completed: false
       },
       {
         id: 4,
@@ -130,7 +147,7 @@ else:
         practiceQuestion: "Write a program that takes a temperature in Celsius and prints 'Freezing' if it's below 0, 'Cold' if it's between 0 and 10, 'Moderate' if it's between 10 and 25, and 'Hot' if it's above 25.",
         initialCode: `# Define the temperature\ntemperature = 15\n\n# Write your if-elif-else statement here`,
         expectedOutput: "Moderate",
-        completed: true
+        completed: false
       },
       {
         id: 5,
@@ -157,7 +174,7 @@ while condition:
         practiceQuestion: "Write a program that uses a for loop to print the first 5 square numbers (1, 4, 9, 16, 25).",
         initialCode: `# Write your code here to print the first 5 square numbers`,
         expectedOutput: "1\n4\n9\n16\n25",
-        completed: true
+        completed: false
       },
       {
         id: 6,
@@ -306,8 +323,8 @@ new_list = [expression for item in iterable if condition]
     title: "SQL Database Management",
     description: "Master SQL for database management and data analysis",
     totalLessons: 25,
-    completedLessons: 3,
-    progress: 12, // (3/25) * 100
+    completedLessons: 0,
+    progress: 0,
     lessons: [
       {
         id: 1,
@@ -329,7 +346,7 @@ new_list = [expression for item in iterable if condition]
         practiceQuestion: "Write a SQL query to select all columns from the employees table.",
         initialCode: `-- Write your query here\n`,
         expectedOutput: "Query executed successfully.",
-        completed: true
+        completed: false
       },
       {
         id: 2,
@@ -359,7 +376,7 @@ WHERE condition;
         practiceQuestion: "Write a SQL query to select the name and department columns from the employees table where the salary is greater than 60000, ordered by name in ascending order.",
         initialCode: `-- Write your query here\n`,
         expectedOutput: "Query executed successfully.",
-        completed: true
+        completed: false
       },
       {
         id: 3,
@@ -392,7 +409,7 @@ WHERE condition;
         practiceQuestion: "Write a SQL query to select all columns from the employees table where the department is 'Marketing' or the salary is greater than 65000.",
         initialCode: `-- Write your query here\n`,
         expectedOutput: "Query executed successfully.",
-        completed: true
+        completed: false
       },
       {
         id: 4,

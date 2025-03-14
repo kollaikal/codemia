@@ -1,5 +1,5 @@
 
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
@@ -7,10 +7,12 @@ import Auth from "./pages/Auth";
 import Practice from "./pages/Practice";
 import Learn from "./pages/Learn";
 import Leaderboard from "./pages/Leaderboard";
+import Challenges from "./pages/Challenges";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
 import { DarkModeProps } from "./types/common";
+import { isLoggedIn } from "./lib/utils";
 
 function App() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(
@@ -34,6 +36,17 @@ function App() {
     isDarkMode
   };
 
+  // Check for redirect after login
+  useEffect(() => {
+    if (isLoggedIn()) {
+      const redirectPath = localStorage.getItem("redirect_after_login");
+      if (redirectPath) {
+        localStorage.removeItem("redirect_after_login");
+        window.location.href = redirectPath;
+      }
+    }
+  }, []);
+
   return (
     <Router>
       <Routes>
@@ -46,6 +59,7 @@ function App() {
         <Route path="/learn" element={<Learn {...darkModeProps} />} />
         <Route path="/learn/:courseId" element={<Learn {...darkModeProps} />} />
         <Route path="/learn/:courseId/:lessonId" element={<Learn {...darkModeProps} />} />
+        <Route path="/challenges" element={<Challenges {...darkModeProps} />} />
         <Route path="/leaderboard" element={<Leaderboard {...darkModeProps} />} />
         <Route path="*" element={<NotFound {...darkModeProps} />} />
       </Routes>
