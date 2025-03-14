@@ -14,7 +14,7 @@ import OutputTerminal from "@/components/OutputTerminal";
 import { useToast } from "@/components/ui/use-toast";
 import { courses } from "@/data/courses";
 
-const Learn = () => {
+const Learn = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isDarkMode: boolean }) => {
   const [activeTab, setActiveTab] = useState<"python" | "sql">("python");
   const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
   const [code, setCode] = useState("");
@@ -378,7 +378,7 @@ ID  | NAME          | LOCATION
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       
       <main className="flex-1 py-16 pt-28">
         <div className="container px-4 md:px-6 max-w-7xl">

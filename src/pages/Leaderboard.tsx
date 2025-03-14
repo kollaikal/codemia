@@ -1,8 +1,7 @@
-
 import { useState } from "react";
 import { 
   Trophy, Search, ArrowUpDown, ChevronDown, MoreHorizontal, 
-  Users, Award, ArrowUp, User
+  Users, Award, ArrowUp, User, Code, Database
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -168,7 +167,7 @@ const leaderboardData = [
   }
 ];
 
-const Leaderboard = () => {
+const Leaderboard = ({ toggleDarkMode, isDarkMode }: { toggleDarkMode: () => void, isDarkMode: boolean }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<string>("rank");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -182,7 +181,6 @@ const Leaderboard = () => {
     }
   };
 
-  // Filter and sort the leaderboard data
   const filteredAndSortedData = [...leaderboardData]
     .filter((user) => 
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -207,7 +205,7 @@ const Leaderboard = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       
       <main className="flex-1 py-16 pt-28">
         <div className="container px-4 md:px-6 max-w-7xl">
@@ -271,7 +269,6 @@ const Leaderboard = () => {
             </Card>
           </div>
           
-          {/* Top 3 leaderboard highlight cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {leaderboardData.slice(0, 3).map((user, index) => (
               <Card key={user.id} className={`${
@@ -327,7 +324,6 @@ const Leaderboard = () => {
             ))}
           </div>
           
-          {/* Leaderboard table */}
           <Card className="mt-6 shadow-sm">
             <CardHeader>
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
