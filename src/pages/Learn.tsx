@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Code, Database, BookOpen, ChevronRight, Play, Trophy, CheckCircle } from "lucide-react";
+import { Code, Database, BookOpen, ChevronRight, Play, Trophy, CheckCircle, PlusCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
@@ -13,9 +13,10 @@ import OutputTerminal from "@/components/OutputTerminal";
 import { useToast } from "@/components/ui/use-toast";
 import { courses } from "@/data/courses";
 import { DarkModeProps } from "@/types/common";
+import CustomCurriculum from "@/components/CustomCurriculum";
 
 const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
-  const [activeTab, setActiveTab] = useState<"python" | "sql">("python");
+  const [activeTab, setActiveTab] = useState<"python" | "sql" | "custom">("python");
   const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
   const [code, setCode] = useState("");
   const [output, setOutput] = useState("");
@@ -27,7 +28,11 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   useState(() => {
     if (courseId) {
-      setActiveTab(courseId as "python" | "sql");
+      if (courseId === "custom") {
+        setActiveTab("custom");
+      } else {
+        setActiveTab(courseId as "python" | "sql");
+      }
     }
     if (lessonId) {
       setSelectedLesson(parseInt(lessonId));
@@ -35,14 +40,19 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   });
 
   const handleTabChange = (value: string) => {
-    setActiveTab(value as "python" | "sql");
+    setActiveTab(value as "python" | "sql" | "custom");
     setSelectedLesson(null);
+    if (value === "custom") {
+      navigate("/learn/custom", { replace: true });
+    } else {
+      navigate(`/learn/${value}`, { replace: true });
+    }
   };
 
   const handleSelectLesson = (lessonIndex: number) => {
     setSelectedLesson(lessonIndex);
     navigate(`/learn/${activeTab}/${lessonIndex + 1}`, { replace: true });
-    const lesson = courses[activeTab].lessons[lessonIndex];
+    const lesson = courses[activeTab as "python" | "sql"].lessons[lessonIndex];
     setCode(lesson.initialCode || "");
     setOutput("");
   };
@@ -213,7 +223,11 @@ ID  | NAME          | LOCATION
   };
 
   const renderLessonList = () => {
-    const currentCourse = courses[activeTab];
+    if (activeTab === "custom") {
+      return null;
+    }
+    
+    const currentCourse = courses[activeTab as "python" | "sql"];
     
     return (
       <div className="space-y-6">
@@ -269,6 +283,10 @@ ID  | NAME          | LOCATION
   };
 
   const renderLessonContent = () => {
+    if (activeTab === "custom") {
+      return <CustomCurriculum />;
+    }
+    
     if (selectedLesson === null) {
       return (
         <div className="flex flex-col items-center justify-center h-full min-h-[400px] space-y-4 text-center">
@@ -281,7 +299,7 @@ ID  | NAME          | LOCATION
       );
     }
 
-    const lesson = courses[activeTab].lessons[selectedLesson];
+    const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
 
     return (
       <div className="space-y-8">
@@ -359,7 +377,7 @@ ID  | NAME          | LOCATION
           </div>
           
           <Tabs defaultValue={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
+            <TabsList className="grid w-full grid-cols-3 mb-8">
               <TabsTrigger value="python" className="flex items-center gap-1">
                 <Code className="h-4 w-4" />
                 Python Course
@@ -367,6 +385,10 @@ ID  | NAME          | LOCATION
               <TabsTrigger value="sql" className="flex items-center gap-1">
                 <Database className="h-4 w-4" />
                 SQL Course
+              </TabsTrigger>
+              <TabsTrigger value="custom" className="flex items-center gap-1">
+                <PlusCircle className="h-4 w-4" />
+                Custom Curriculum
               </TabsTrigger>
             </TabsList>
             
@@ -389,6 +411,12 @@ ID  | NAME          | LOCATION
                 <div className="lg:col-span-8 xl:col-span-9">
                   {renderLessonContent()}
                 </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="custom" className="mt-0">
+              <div className="grid grid-cols-1 gap-8">
+                {renderLessonContent()}
               </div>
             </TabsContent>
           </Tabs>

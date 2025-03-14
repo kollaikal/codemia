@@ -37,7 +37,7 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Index {...darkModeProps} />} />
+        <Route path="/" element={<Index />} />
         <Route path="/dashboard" element={<Dashboard {...darkModeProps} />} />
         <Route path="/login" element={<Auth {...darkModeProps} />} />
         <Route path="/signup" element={<Auth {...darkModeProps} />} />

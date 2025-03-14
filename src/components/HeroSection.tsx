@@ -111,7 +111,7 @@ const HeroSection = () => {
                 </ul>
                 
                 <div className="pt-4">
-                  <Link to="/signup">
+                  <Link to="/login">
                     <Button size="lg" className="rounded-lg">
                       Join CodeSprint Today
                     </Button>
