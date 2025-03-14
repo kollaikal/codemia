@@ -7,9 +7,18 @@ interface CodeEditorProps {
   code: string;
   onChange: (code: string) => void;
   placeholder?: string;
+  height?: string;
+  readOnly?: boolean;
 }
 
-const CodeEditor = ({ language, code, onChange, placeholder }: CodeEditorProps) => {
+const CodeEditor = ({ 
+  language, 
+  code, 
+  onChange, 
+  placeholder,
+  height = "400px",
+  readOnly = false
+}: CodeEditorProps) => {
   const [value, setValue] = useState(code);
 
   useEffect(() => {
@@ -34,8 +43,10 @@ const CodeEditor = ({ language, code, onChange, placeholder }: CodeEditorProps) 
       <Textarea
         value={value}
         onChange={handleChange}
-        className="font-mono text-sm resize-none h-[400px] p-4 rounded-md focus-visible:ring-0"
+        className="font-mono text-sm resize-none p-4 rounded-md focus-visible:ring-0"
+        style={{ height }}
         placeholder={placeholder || defaultPlaceholder}
+        readOnly={readOnly}
       />
     </div>
   );
