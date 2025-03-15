@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,7 +17,7 @@ import { DarkModeProps } from "@/types/common";
 import CustomCurriculum from "@/components/CustomCurriculum";
 import AuthGuard from "@/components/AuthGuard";
 import { checkLoginRequired, addUserXP, getUserXP, getLevelXP } from "@/lib/utils";
-import CertificateDialog from "@/components/CertificateDialog";
+import CongratulationsDialog from "@/components/CertificateDialog";
 
 const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [activeTab, setActiveTab] = useState<"python" | "sql" | "custom">("python");
@@ -36,7 +35,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const { courseId, lessonId } = useParams();
 
   useEffect(() => {
-    // Check login
     if (!checkLoginRequired()) return;
     
     if (courseId) {
@@ -58,7 +56,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       }
     }
     
-    // Update user XP periodically
     const interval = setInterval(() => {
       setUserXP(getUserXP());
     }, 5000);
@@ -95,17 +92,14 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const checkCompletionCriteria = (result: { output: string; error: boolean }, lesson: any) => {
     if (result.error) return false;
     
-    // Basic completion check - whether output is not empty and no errors
     if (result.output && !result.output.includes("[No output]") && 
         activeTab === "python" && lesson.expectedOutput) {
-      // Compare with expected output (strip whitespace for flexibility)
       const normalizedOutput = result.output.trim().replace(/\s+/g, " ");
       const normalizedExpected = lesson.expectedOutput.trim().replace(/\s+/g, " ");
       
       return normalizedOutput.includes(normalizedExpected);
     }
     
-    // More sophisticated checks could be added here
     return !result.error && result.output && !result.output.includes("[No output]");
   };
 
@@ -128,25 +122,18 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       setHasError(result.error);
       
       if (!result.error) {
-        // Check if this completes the lesson
         const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
         const isComplete = checkCompletionCriteria(result, lesson);
         
         if (isComplete && !lesson.completed) {
-          // Mark lesson as completed in-memory
           lesson.completed = true;
-          
-          // Update completedLessons count
           courses[activeTab as "python" | "sql"].completedLessons += 1;
-          
-          // Calculate progress
           courses[activeTab as "python" | "sql"].progress = 
             (courses[activeTab as "python" | "sql"].completedLessons / 
              courses[activeTab as "python" | "sql"].totalLessons) * 100;
           
           setCompletedLesson(true);
           
-          // Award XP
           const xpAmount = getLevelXP(lesson.level);
           addUserXP(xpAmount);
           setUserXP(getUserXP());
@@ -157,7 +144,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             variant: "default",
           });
           
-          // Check if all lessons of this level are completed for certificate
           const levelLessons = courses[activeTab as "python" | "sql"].lessons.filter(
             l => l.level === lesson.level
           );
@@ -201,9 +187,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               let errorType: "runtime" | "syntax" | "type" | "general" = "general";
               const lines = code.split("\n");
               
-              // Check for syntax errors
               try {
-                // Very basic syntax checking
                 let openBrackets = 0;
                 let openParens = 0;
                 let openBraces = 0;
@@ -230,7 +214,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 return;
               }
               
-              // Basic type checking
               const variables: Record<string, string> = {};
               
               for (const line of lines) {
@@ -253,14 +236,12 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 }
               }
               
-              // Execute the code
               for (const line of lines) {
                 if (line.trim().startsWith("print(")) {
                   const match = line.match(/print\((.*)\)/);
                   if (match && match[1]) {
                     let content = match[1].trim();
                     
-                    // Type checking in print statements
                     if (variables[content]) {
                       if (variables[content] === "string") {
                         output += "[String variable output]\n";
@@ -284,11 +265,9 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     else if (content.includes("+") || content.includes("-") || 
                              content.includes("*") || content.includes("/")) {
                       try {
-                        // Check for type errors in expressions
                         if (content.includes("'") && (content.includes("+") || content.includes("-") || 
                             content.includes("*") || content.includes("/"))) {
                           if (content.includes("+")) {
-                            // String concatenation is allowed
                             const parts = content.split("+").map(p => p.trim());
                             let allStrings = true;
                             for (const part of parts) {
@@ -361,10 +340,8 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               let error = false;
               let errorType: "runtime" | "syntax" | "type" | "general" = "general";
               
-              // Basic SQL syntax validation
               const normalizedQuery = query.toLowerCase().trim();
               
-              // Check for unclosed quotes
               const singleQuotes = (query.match(/'/g) || []).length;
               const doubleQuotes = (query.match(/"/g) || []).length;
               
@@ -386,7 +363,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 return;
               }
               
-              // Check for basic SQL syntax
               if (normalizedQuery.startsWith("select")) {
                 if (!normalizedQuery.includes("from")) {
                   error = true;
@@ -479,7 +455,6 @@ ID  | NAME          | LOCATION
                 output = "[No query provided]";
               }
               else {
-                // Check if it's a valid SQL statement
                 const validPrefixes = ["select", "insert", "update", "delete", "create", "alter", "drop"];
                 const hasValidPrefix = validPrefixes.some(prefix => normalizedQuery.startsWith(prefix));
                 
@@ -577,6 +552,70 @@ ID  | NAME          | LOCATION
               </div>
             </div>
           ))}
+          
+          {activeTab === "python" && (
+            <div className="mt-8 border-t pt-6">
+              <h3 className="text-lg font-semibold mb-4">Specialized Modules</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Data Analysis with Pandas</CardTitle>
+                    <CardDescription>Learn to analyze and manipulate data</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Web Development with Flask</CardTitle>
+                    <CardDescription>Build web applications using Python</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Machine Learning Basics</CardTitle>
+                    <CardDescription>Introduction to ML algorithms</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Automation with Python</CardTitle>
+                    <CardDescription>Automate repetitive tasks</CardDescription>
+                  </CardHeader>
+                </Card>
+              </div>
+            </div>
+          )}
+          
+          {activeTab === "sql" && (
+            <div className="mt-8 border-t pt-6">
+              <h3 className="text-lg font-semibold mb-4">SQL Specialized Modules</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Database Design</CardTitle>
+                    <CardDescription>Create efficient database schemas</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">SQL for Data Analysis</CardTitle>
+                    <CardDescription>Advanced querying techniques</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Performance Optimization</CardTitle>
+                    <CardDescription>Improve query performance</CardDescription>
+                  </CardHeader>
+                </Card>
+                <Card className="cursor-pointer hover:border-primary/50 transition-all">
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base">Database Administration</CardTitle>
+                    <CardDescription>Security, backup and recovery</CardDescription>
+                  </CardHeader>
+                </Card>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -751,8 +790,7 @@ ID  | NAME          | LOCATION
         
         <Footer />
         
-        {/* Certificate Dialog */}
-        <CertificateDialog
+        <CongratulationsDialog
           isOpen={showCertificate}
           onOpenChange={setShowCertificate}
           courseName={activeTab === "python" ? "Python" : "SQL"}
