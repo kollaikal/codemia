@@ -5,11 +5,12 @@ import Footer from "@/components/Footer";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Linkedin } from "lucide-react";
+import { DarkModeProps } from "@/types/common";
 
-const About = () => {
+const About = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       <main className="flex-1 container px-4 md:px-6 py-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl md:text-4xl font-bold mb-6">About Us</h1>
@@ -22,7 +23,7 @@ const About = () => {
                 Codemia was born from a simple yet powerful realization: learning to code should be accessible, engaging, and effective for everyone. 
               </p>
               <p className="text-muted-foreground mb-4">
-                In 2020, during the global pandemic, our founder Kollaikal Rupesh was teaching programming to students remotely and noticed a significant gap between theoretical knowledge and practical application. Students were consuming content but struggling to apply it in real-world scenarios.
+                In 2020, during the global pandemic, our founder Kollaikal Rupesh was teaching programming to fellow students remotely and noticed a significant gap between theoretical knowledge and practical application. Students were consuming content but struggling to apply it in real-world scenarios.
               </p>
               <p className="text-muted-foreground mb-4">
                 This observation sparked the idea for a platform that would break down the barriers to learning SQL and Python programming through a unique combination of interactive challenges, immediate feedback, and a structured learning path designed to build confidence and competence.
@@ -70,7 +71,7 @@ const About = () => {
                     <div className="text-muted-foreground">Founder & CEO</div>
                   </div>
                   <p className="text-muted-foreground mb-4">
-                    Kollaikal brings over a decade of experience in programming education and software development. His passion for helping others master coding skills led him to create Codemia, with the vision of transforming how people learn and apply programming knowledge.
+                    As a passionate computer science student, Kollaikal founded Codemia with a vision to transform how people learn programming. Drawing from his own learning journey and experiences teaching fellow students, he created this platform to bridge the gap between theory and practical application in coding education.
                   </p>
                   <a 
                     href="https://www.linkedin.com/in/kollaikalrupesh" 
