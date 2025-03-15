@@ -21,8 +21,8 @@ export interface ChallengeCollection {
   };
 }
 
-// Generate 100 free challenges (40 easy, 30 medium, 30 hard)
-// and 400 premium challenges
+// Generate 50 free challenges (20 easy, 15 medium, 15 hard)
+// and 450 premium challenges
 export const challenges: ChallengeCollection = {
   python: {
     easy: [
@@ -80,7 +80,7 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 35 more easy Python challenges would be added here
+      // ... 15 more easy Python challenges would be added here
     ],
     medium: [
       {
@@ -117,7 +117,7 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 27 more medium Python challenges would be added here
+      // ... 12 more medium Python challenges would be added here
     ],
     hard: [
       {
@@ -153,7 +153,7 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 27 more hard Python challenges would be added here
+      // ... 12 more hard Python challenges would be added here
     ]
   },
   sql: {
@@ -178,7 +178,7 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 38 more easy SQL challenges would be added here
+      // ... 18 more easy SQL challenges would be added here
     ],
     medium: [
       {
@@ -201,7 +201,7 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 28 more medium SQL challenges would be added here
+      // ... 13 more medium SQL challenges would be added here
     ],
     hard: [
       {
@@ -224,13 +224,13 @@ export const challenges: ChallengeCollection = {
         ],
         isPremium: false
       },
-      // ... 28 more hard SQL challenges would be added here
+      // ... 13 more hard SQL challenges would be added here
     ]
   }
 };
 
 // Premium challenges would be defined here, with isPremium: true
-// This is just a sampling - in a real implementation, there would be 400 premium challenges
+// This is just a sampling - in a real implementation, there would be 450 premium challenges
 
 // Function to get a random challenge based on parameters
 export const getRandomChallenge = (
