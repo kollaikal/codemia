@@ -1,18 +1,14 @@
 
-import React, { useRef } from "react";
-import { Code, Sparkle, Download } from "lucide-react"; // Added Download icon
-import html2canvas from "html2canvas";
+import React from "react";
+import { Code, Sparkle } from "lucide-react"; // Using Code and Sparkle icons for a tech education look
 
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   withText?: boolean;
   className?: string;
-  downloadable?: boolean;
 }
 
-const Logo = ({ size = "md", withText = true, className = "", downloadable = false }: LogoProps) => {
-  const logoRef = useRef<HTMLDivElement>(null);
-  
+const Logo = ({ size = "md", withText = true, className = "" }: LogoProps) => {
   const sizeClasses = {
     sm: "w-8 h-8",
     md: "w-10 h-10",
@@ -34,32 +30,8 @@ const Logo = ({ size = "md", withText = true, className = "", downloadable = fal
     xl: 48
   };
 
-  const handleDownload = async () => {
-    if (logoRef.current) {
-      try {
-        const canvas = await html2canvas(logoRef.current, {
-          backgroundColor: null, // Transparent background
-          scale: 3 // Higher resolution
-        });
-
-        // Convert canvas to PNG data URL
-        const dataUrl = canvas.toDataURL("image/png");
-        
-        // Create download link
-        const link = document.createElement("a");
-        link.href = dataUrl;
-        link.download = "codemia-logo.png";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } catch (error) {
-        console.error("Error generating logo PNG:", error);
-      }
-    }
-  };
-
   return (
-    <div className={`flex items-center gap-3 ${className} ${downloadable ? "relative" : ""}`} ref={logoRef}>
+    <div className={`flex items-center gap-3 ${className}`}>
       <div className={`relative ${sizeClasses[size]} bg-gradient-to-br from-indigo-600 to-purple-700 rounded-lg flex items-center justify-center text-white font-bold overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-indigo-400/30`}>
         <div className="absolute inset-0 bg-white opacity-10 clip-diagonal"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-grid-white/10 bg-[size:6px_6px]"></div>
@@ -88,16 +60,6 @@ const Logo = ({ size = "md", withText = true, className = "", downloadable = fal
             <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Free & Open Source Learning</span>
           ) : null}
         </div>
-      )}
-
-      {downloadable && (
-        <button 
-          onClick={handleDownload}
-          className="ml-2 p-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          title="Download as PNG"
-        >
-          <Download size={iconSizes[size] < 24 ? 16 : 20} />
-        </button>
       )}
     </div>
   );

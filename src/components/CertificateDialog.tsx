@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Award, ArrowRight } from "lucide-react";
-import { addUserXP, getLevelXP } from "@/lib/utils";
+import Certificate from "./Certificate";
+import { getUsername, addUserXP, getLevelXP } from "@/lib/utils";
 import { useEffect } from "react";
 
-interface CongratulationsDialogProps {
+interface CertificateDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   courseName: string;
@@ -20,16 +21,16 @@ interface CongratulationsDialogProps {
   courseType?: "python" | "sql";
 }
 
-const CongratulationsDialog = ({
+const CertificateDialog = ({
   isOpen,
   onOpenChange,
   courseName,
   difficulty,
   courseType = "python",
-}: CongratulationsDialogProps) => {
+}: CertificateDialogProps) => {
   const navigate = useNavigate();
 
-  // Add XP when dialog is shown
+  // Add XP when certificate is shown
   useEffect(() => {
     if (isOpen) {
       const xpAmount = getLevelXP(difficulty);
@@ -44,7 +45,7 @@ const CongratulationsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle className="text-2xl flex items-center gap-2">
             <Award className="text-yellow-500" />
@@ -55,15 +56,13 @@ const CongratulationsDialog = ({
             You've earned {getLevelXP(difficulty)} XP!
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4 text-center">
-          <div className="bg-muted/30 rounded-lg p-6 mb-4">
-            <Award className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold">Achievement Unlocked!</h3>
-            <p className="text-muted-foreground">
-              You've mastered the {difficulty} level concepts in {courseName}.
-              Keep up the great work!
-            </p>
-          </div>
+        <div className="py-4">
+          <Certificate
+            userName={getUsername()}
+            courseName={courseName}
+            difficulty={difficulty}
+            completionDate={new Date()}
+          />
         </div>
         <div className="flex justify-end space-x-4 mt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -78,4 +77,4 @@ const CongratulationsDialog = ({
   );
 };
 
-export default CongratulationsDialog;
+export default CertificateDialog;

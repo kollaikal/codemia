@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -23,7 +24,7 @@ const PricingSection = () => {
         "Limited to 10 compiler runs per day",
         "Progress tracking",
       ],
-      limitations: ["Limited compiler usage", "No premium content"],
+      limitations: ["No certifications", "Limited compiler usage", "No premium content"],
       buttonText: "Get Started Free",
       buttonVariant: "outline",
       path: "/signup",
@@ -36,11 +37,13 @@ const PricingSection = () => {
       features: [
         "Access to 500+ coding challenges",
         "Unlimited compiler usage",
+        "Official certifications",
         "Advanced Python and SQL exercises",
         "Priority community support",
         "Personalized learning paths",
         "Interview preparation materials",
         "Premium content updates",
+        "Download certificates as PDF",
       ],
       buttonText: "Go Premium",
       buttonVariant: "default",
