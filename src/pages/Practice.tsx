@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
+import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CertificateDialog from "@/components/CertificateDialog";
@@ -16,6 +17,7 @@ import ChallengeCard from "@/components/practice/ChallengeCard";
 import OutputCard from "@/components/practice/OutputCard";
 
 const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const navigate = useNavigate();
   const [language, setLanguage] = useState<"python" | "sql">("python");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
   const [isRunning, setIsRunning] = useState(false);
@@ -34,6 +36,18 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     freeCount: 0,
     premiumCount: 0
   });
+
+  useEffect(() => {
+    const isAuthenticated = isLoggedInSync();
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to access the practice page.",
+        variant: "destructive",
+      });
+      navigate("/login");
+    }
+  }, [navigate, toast]);
 
   useEffect(() => {
     setIsPremiumUser(isLoggedInSync());

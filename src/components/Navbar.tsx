@@ -1,9 +1,11 @@
 
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, Menu, X, User } from "lucide-react";
-import { isLoggedIn } from "@/lib/utils";
+import { useToast } from "@/components/ui/use-toast";
+import { Sun, Moon, Menu, X, User, LogOut } from "lucide-react";
+import { isLoggedInSync } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 interface NavbarProps {
   toggleDarkMode: () => void;
@@ -13,8 +15,32 @@ interface NavbarProps {
 const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const location = useLocation();
-  const userLoggedIn = isLoggedIn();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  // Check authentication status on mount and when auth state changes
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsLoggedIn(!!data.session);
+    };
+    
+    checkAuth();
+    
+    // Set up auth listener
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoggedIn(!!session);
+    });
+    
+    return () => {
+      // Clean up the subscription
+      if (authListener && authListener.subscription) {
+        authListener.subscription.unsubscribe();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,12 +55,36 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      toast({
+        title: "Signed out successfully",
+        description: "You have been signed out of your account.",
+      });
+      navigate("/");
+    } catch (error) {
+      console.error("Error signing out:", error);
+      toast({
+        title: "Sign out failed",
+        description: "There was a problem signing you out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Learn", path: "/learn" },
-    { name: "Practice", path: "/practice" },
+    { name: "Practice", path: "/practice", requiresAuth: true },
     { name: "Leaderboard", path: "/leaderboard" },
   ];
+
+  const filteredNavLinks = navLinks.filter(link => {
+    // If link requires auth and user is not logged in, don't show it
+    if (link.requiresAuth && !isLoggedIn) return false;
+    return true;
+  });
 
   const activePath = (path: string) => {
     return location.pathname === path;
@@ -60,10 +110,10 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
         </Link>
 
         <div className="hidden md:flex items-center space-x-1">
-          {navLinks.map((link) => (
+          {filteredNavLinks.map((link) => (
             <Link
               key={link.path}
-              to={link.path}
+              to={isLoggedIn || !link.requiresAuth ? link.path : "/login"}
               className={`px-4 py-2 rounded-md font-medium text-sm transition-all-200 ${
                 activePath(link.path)
                   ? "text-primary bg-primary/10"
@@ -85,13 +135,24 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </Button>
           
-          {userLoggedIn ? (
-            <Link to="/profile">
-              <Button variant="outline" size="sm" className="rounded-md flex items-center gap-2">
-                <User size={16} />
-                Profile
+          {isLoggedIn ? (
+            <div className="flex items-center space-x-2">
+              <Link to="/profile">
+                <Button variant="outline" size="sm" className="rounded-md flex items-center gap-2">
+                  <User size={16} />
+                  Profile
+                </Button>
+              </Link>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleSignOut}
+                className="rounded-md flex items-center gap-2"
+              >
+                <LogOut size={16} />
+                Sign Out
               </Button>
-            </Link>
+            </div>
           ) : (
             <>
               <Link to="/login">
@@ -136,10 +197,10 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
         } transition-all duration-300 ease-in-out`}
       >
         <div className="container px-4 py-4 flex flex-col space-y-3">
-          {navLinks.map((link) => (
+          {filteredNavLinks.map((link) => (
             <Link
               key={link.path}
-              to={link.path}
+              to={isLoggedIn || !link.requiresAuth ? link.path : "/login"}
               className={`px-4 py-3 rounded-md font-medium text-sm ${
                 activePath(link.path)
                   ? "text-primary bg-primary/10"
@@ -151,13 +212,25 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             </Link>
           ))}
           <div className="flex flex-col pt-2 border-t border-border space-y-2">
-            {userLoggedIn ? (
-              <Link to="/profile" className="w-full" onClick={() => setMobileMenuOpen(false)}>
-                <Button className="w-full rounded-md flex items-center justify-center gap-2">
-                  <User size={16} />
-                  Profile
+            {isLoggedIn ? (
+              <>
+                <Link to="/profile" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full rounded-md flex items-center justify-center gap-2">
+                    <User size={16} />
+                    Profile
+                  </Button>
+                </Link>
+                <Button 
+                  className="w-full rounded-md flex items-center justify-center gap-2"
+                  onClick={() => {
+                    handleSignOut();
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <LogOut size={16} />
+                  Sign Out
                 </Button>
-              </Link>
+              </>
             ) : (
               <>
                 <Link to="/login" className="w-full" onClick={() => setMobileMenuOpen(false)}>

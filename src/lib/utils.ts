@@ -53,7 +53,7 @@ export function getUsername(): string {
 }
 
 export function checkLoginRequired(): boolean {
-  if (!isLoggedIn()) {
+  if (!isLoggedInSync()) {
     // Redirect to login page if not logged in
     window.location.href = "/login";
     return false;
