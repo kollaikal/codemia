@@ -2,8 +2,34 @@
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Code, Database, Trophy, Check } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const HeroSection = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  useEffect(() => {
+    // Check if user is logged in
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsLoggedIn(!!data.session);
+    };
+    
+    checkAuth();
+    
+    // Set up auth listener
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoggedIn(!!session);
+    });
+    
+    return () => {
+      // Clean up the subscription
+      if (authListener && authListener.subscription) {
+        authListener.subscription.unsubscribe();
+      }
+    };
+  }, []);
+
   return (
     <div className="relative overflow-hidden pt-24 md:pt-32">
       <div className="absolute inset-0 bg-grid-black/[0.02] -z-10"></div>
@@ -33,7 +59,7 @@ const HeroSection = () => {
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 animate-fade-in">
-            <Link to="/signup">
+            <Link to={isLoggedIn ? "/practice" : "/signup"}>
               <Button size="lg" className="rounded-lg h-12 px-6">
                 Start Practicing Now
                 <ChevronRight className="ml-1 h-4 w-4" />
@@ -111,7 +137,7 @@ const HeroSection = () => {
                 </ul>
                 
                 <div className="pt-4">
-                  <Link to="/login">
+                  <Link to={isLoggedIn ? "/practice" : "/login"}>
                     <Button size="lg" className="rounded-lg">
                       Join Codemia Today
                     </Button>

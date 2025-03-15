@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import CertificateDialog from "@/components/CertificateDialog";
 import { DarkModeProps } from "@/types/common";
 import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
-import { isLoggedIn } from "@/lib/utils";
+import { isLoggedInSync } from "@/lib/utils";
 import { createSandbox } from "@/utils/codeSandbox";
 
 // Import custom components
@@ -36,7 +36,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   });
 
   useEffect(() => {
-    setIsPremiumUser(isLoggedIn());
+    setIsPremiumUser(isLoggedInSync());
     setStats(getChallengeStats(isPremiumUser));
   }, [isPremiumUser]);
 

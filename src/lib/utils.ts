@@ -26,6 +26,13 @@ export async function isLoggedIn(): Promise<boolean> {
   return !!data.session;
 }
 
+// Add a synchronous version of isLoggedIn that doesn't use await
+export function isLoggedInSync(): boolean {
+  // Get from local storage if available
+  const storedSession = localStorage.getItem("sb-wcpcfqqdaeaifnaylidg-auth-token");
+  return !!storedSession;
+}
+
 export async function getCurrentSession(): Promise<Session | null> {
   const { data } = await supabase.auth.getSession();
   return data.session;
