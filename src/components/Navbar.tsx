@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ interface NavbarProps {
 const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(isLoggedInSync());
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -99,7 +100,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
           to="/" 
           className="flex items-center transition-all-200 hover:opacity-80"
         >
-          <Logo size="sm" />
+          <Logo size="md" />
         </Link>
 
         <div className="hidden md:flex items-center space-x-1">
@@ -124,6 +125,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             size="icon" 
             onClick={toggleDarkMode}
             className="rounded-full"
+            aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </Button>
@@ -169,6 +171,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             size="icon" 
             onClick={toggleDarkMode}
             className="rounded-full"
+            aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </Button>
@@ -178,6 +181,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             size="icon" 
             onClick={toggleMobileMenu}
             className="rounded-full"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </Button>

@@ -1,3 +1,4 @@
+
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import OutputTerminal from "@/components/OutputTerminal";
 import { Info } from "lucide-react";
@@ -16,7 +17,7 @@ const OutputCard = ({ output, isRunning, hasError, language }: OutputCardProps) 
     output;
 
   return (
-    <Card>
+    <Card className="h-full flex flex-col">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between">
           <span>Output</span>
@@ -28,8 +29,12 @@ const OutputCard = ({ output, isRunning, hasError, language }: OutputCardProps) 
           )}
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <OutputTerminal output={formattedOutput} isLoading={isRunning} error={hasError} />
+      <CardContent className="flex-grow">
+        <OutputTerminal 
+          output={formattedOutput || "Run your code to see output here..."} 
+          isLoading={isRunning} 
+          error={hasError} 
+        />
       </CardContent>
     </Card>
   );
@@ -37,6 +42,7 @@ const OutputCard = ({ output, isRunning, hasError, language }: OutputCardProps) 
 
 // Helper function to format SQL output as a table
 const formatSQLOutput = (output: string): string => {
+  if (!output) return "No results returned.";
   if (!output.includes("|")) return output;
   
   const lines = output.trim().split("\n");

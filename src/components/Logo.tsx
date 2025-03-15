@@ -5,32 +5,33 @@ import { Code, Sparkle } from "lucide-react"; // Using Code and Sparkle icons fo
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   withText?: boolean;
+  className?: string;
 }
 
-const Logo = ({ size = "md", withText = true }: LogoProps) => {
+const Logo = ({ size = "md", withText = true, className = "" }: LogoProps) => {
   const sizeClasses = {
-    sm: "w-6 h-6",
-    md: "w-8 h-8",
-    lg: "w-10 h-10",
-    xl: "w-16 h-16"
+    sm: "w-7 h-7",
+    md: "w-9 h-9",
+    lg: "w-12 h-12",
+    xl: "w-20 h-20"
   };
 
   const textSizeClasses = {
-    sm: "text-sm",
-    md: "text-lg",
-    lg: "text-xl",
-    xl: "text-2xl"
+    sm: "text-base",
+    md: "text-xl",
+    lg: "text-2xl",
+    xl: "text-3xl"
   };
 
   const iconSizes = {
-    sm: 12,
-    md: 16,
-    lg: 20,
-    xl: 32
+    sm: 14,
+    md: 18,
+    lg: 24,
+    xl: 40
   };
 
   return (
-    <div className="flex items-center space-x-2">
+    <div className={`flex items-center space-x-2 ${className}`}>
       <div className={`relative ${sizeClasses[size]} bg-gradient-to-br from-blue-600 to-violet-700 rounded-lg flex items-center justify-center text-white font-bold overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-indigo-400/30`}>
         <div className="absolute inset-0 bg-white opacity-10 clip-diagonal"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-grid-white/10 bg-[size:6px_6px]"></div>

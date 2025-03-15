@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { Github, Linkedin, Twitter } from "lucide-react";
 import Logo from "./Logo";
@@ -44,7 +45,7 @@ const Footer = () => {
               to="/" 
               className="flex items-center mb-4"
             >
-              <Logo size="sm" />
+              <Logo size="md" />
             </Link>
             
             <p className="text-muted-foreground mb-4 max-w-md">
@@ -54,7 +55,7 @@ const Footer = () => {
             
             <div className="flex space-x-4">
               <a
-                href="https://twitter.com"
+                href="https://twitter.com/codemia"
                 target="_blank"
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-primary transition-colors"
@@ -63,7 +64,7 @@ const Footer = () => {
                 <Twitter className="h-5 w-5" />
               </a>
               <a
-                href="https://github.com"
+                href="https://github.com/codemia"
                 target="_blank"
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-primary transition-colors"
@@ -72,7 +73,7 @@ const Footer = () => {
                 <Github className="h-5 w-5" />
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://linkedin.com/company/codemia"
                 target="_blank"
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-primary transition-colors"

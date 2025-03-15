@@ -10,8 +10,11 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    
     const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return savedTheme === "dark" || 
+      (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
   });
 
   useEffect(() => {
@@ -26,7 +29,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
-      <main>
+      <main className="flex-grow">
         <HeroSection />
         <FeaturesSection />
         <TestimonialsSection />
