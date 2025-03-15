@@ -22,6 +22,7 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [emailError, setEmailError] = useState("");
 
   // Check for redirect path
   useEffect(() => {
@@ -34,32 +35,81 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }
   }, [toast]);
 
+  // Function to check if email exists in database
+  const checkEmailExists = (email: string): boolean => {
+    // Get all users from localStorage (in a real app, this would be a DB query)
+    const allUsers = localStorage.getItem("codemia_users");
+    if (!allUsers) return false;
+    
+    try {
+      const users = JSON.parse(allUsers);
+      return users.some((user: any) => user.email.toLowerCase() === email.toLowerCase());
+    } catch (e) {
+      console.error("Error checking email:", e);
+      return false;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setEmailError("");
     
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 800));
       
-      // Create a basic user object to store in localStorage
-      const user = {
-        name: activeTab === "login" ? "Student" : name,
-        email,
-        xp: 0,
-        subscription: "free" // Default to free subscription
-      };
-      
-      // Save to localStorage (in a real app, this would be handled by a backend)
-      localStorage.setItem("codemia_user", JSON.stringify(user));
-      
-      // Simulate successful login/signup
       if (activeTab === "login") {
+        // Check if the email exists for login
+        if (!checkEmailExists(email)) {
+          setEmailError("Email not found. Please register instead.");
+          setIsLoading(false);
+          return;
+        }
+        
+        // In a real app, you would validate the password here
+        // For simplicity, we'll just simulate a successful login
+        
+        // Get existing user info
+        const allUsers = localStorage.getItem("codemia_users") || "[]";
+        const users = JSON.parse(allUsers);
+        const user = users.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
+        
+        // Set current logged in user
+        localStorage.setItem("codemia_user", JSON.stringify(user));
+        
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
         });
       } else {
+        // For sign up, check if email already exists
+        if (checkEmailExists(email)) {
+          setEmailError("Email already registered. Please log in instead.");
+          setIsLoading(false);
+          return;
+        }
+        
+        // Create a new user object
+        const newUser = {
+          name,
+          email,
+          xp: 0,
+          subscription: "free", // Default to free subscription
+          createdAt: new Date().toISOString()
+        };
+        
+        // Get existing users or create empty array
+        const allUsers = localStorage.getItem("codemia_users") || "[]";
+        const users = JSON.parse(allUsers);
+        
+        // Add new user to the array
+        users.push(newUser);
+        
+        // Save back to localStorage
+        localStorage.setItem("codemia_users", JSON.stringify(users));
+        localStorage.setItem("codemia_user", JSON.stringify(newUser));
+        
         toast({
           title: "Account created!",
           description: "Your account has been successfully created.",
@@ -116,9 +166,16 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                       type="email"
                       placeholder="johndoe@example.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setEmailError("");
+                      }}
                       required
+                      className={emailError ? "border-red-500" : ""}
                     />
+                    {emailError && (
+                      <p className="text-xs text-red-500 mt-1">{emailError}</p>
+                    )}
                   </div>
                   
                   <div className="space-y-2">
@@ -168,9 +225,16 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                       type="email"
                       placeholder="johndoe@example.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setEmailError("");
+                      }}
                       required
+                      className={emailError ? "border-red-500" : ""}
                     />
+                    {emailError && (
+                      <p className="text-xs text-red-500 mt-1">{emailError}</p>
+                    )}
                   </div>
                   
                   <div className="space-y-2">
