@@ -173,7 +173,7 @@ const databases = {
       }
     }
   }
-};
+} as const;
 
 // Define types for our database structure
 interface TableData {
@@ -294,6 +294,7 @@ export const createSandbox = () => {
             
             if (normalizedQuery.startsWith("select")) {
               if (database && table) {
+                // Type assertion to help TypeScript understand the structure
                 const db = databases[database as keyof typeof databases];
                 const tableData = db.tables[table as keyof typeof db.tables];
                 
