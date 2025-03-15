@@ -13,12 +13,14 @@ import NotFound from "./pages/NotFound";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
 import { DarkModeProps } from "./types/common";
-import { isLoggedIn } from "./lib/utils";
+import { supabase } from "./integrations/supabase/client";
 
 function App() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
+  const [session, setSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -26,6 +28,21 @@ function App() {
     
     darkModeMediaQuery.addEventListener('change', handleChange);
     return () => darkModeMediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  // Set up auth listener
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const toggleDarkMode = () => {
@@ -39,14 +56,14 @@ function App() {
 
   // Check for redirect after login
   useEffect(() => {
-    if (isLoggedIn()) {
+    if (session) {
       const redirectPath = localStorage.getItem("redirect_after_login");
       if (redirectPath) {
         localStorage.removeItem("redirect_after_login");
         window.location.href = redirectPath;
       }
     }
-  }, []);
+  }, [session]);
 
   return (
     <Router>

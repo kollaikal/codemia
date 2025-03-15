@@ -2,6 +2,8 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { format, parseISO } from "date-fns"
+import { supabase } from "@/integrations/supabase/client";
+import { Session } from "@supabase/supabase-js";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -19,6 +21,16 @@ export function formatDate(date: Date | string, formatString: string = "PP"): st
   }
 }
 
+export async function isLoggedIn(): Promise<boolean> {
+  const { data } = await supabase.auth.getSession();
+  return !!data.session;
+}
+
+export async function getCurrentSession(): Promise<Session | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session;
+}
+
 export function getUsername(): string {
   // Get from local storage if available
   const storedUser = localStorage.getItem("codemia_user");
@@ -31,11 +43,6 @@ export function getUsername(): string {
     }
   }
   return "Student";
-}
-
-export function isLoggedIn(): boolean {
-  const storedUser = localStorage.getItem("codemia_user");
-  return !!storedUser;
 }
 
 export function checkLoginRequired(): boolean {

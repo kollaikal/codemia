@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Github, Mail } from "lucide-react";
+import { Github, Mail, Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { DarkModeProps } from "@/types/common";
+import { supabase } from "@/integrations/supabase/client";
 
 const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
@@ -35,18 +36,31 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }
   }, [toast]);
 
-  // Function to check if email exists in database
-  const checkEmailExists = (email: string): boolean => {
-    // Get all users from localStorage (in a real app, this would be a DB query)
-    const allUsers = localStorage.getItem("codemia_users");
-    if (!allUsers) return false;
+  // Listen for auth state changes
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        // Handle successful login
+        handleSuccessfulAuth();
+      }
+    });
     
-    try {
-      const users = JSON.parse(allUsers);
-      return users.some((user: any) => user.email.toLowerCase() === email.toLowerCase());
-    } catch (e) {
-      console.error("Error checking email:", e);
-      return false;
+    return () => {
+      // Clean up subscription
+      if (authListener && authListener.subscription) {
+        authListener.subscription.unsubscribe();
+      }
+    };
+  }, []);
+
+  const handleSuccessfulAuth = () => {
+    // Check if there's a redirect path
+    const redirectPath = localStorage.getItem("redirect_after_login");
+    if (redirectPath) {
+      localStorage.removeItem("redirect_after_login");
+      navigate(redirectPath);
+    } else {
+      navigate("/dashboard");
     }
   };
 
@@ -56,81 +70,84 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     setEmailError("");
     
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      
       if (activeTab === "login") {
-        // Check if the email exists for login
-        if (!checkEmailExists(email)) {
-          setEmailError("Email not found. Please register instead.");
-          setIsLoading(false);
-          return;
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        
+        if (error) {
+          throw error;
         }
-        
-        // In a real app, you would validate the password here
-        // For simplicity, we'll just simulate a successful login
-        
-        // Get existing user info
-        const allUsers = localStorage.getItem("codemia_users") || "[]";
-        const users = JSON.parse(allUsers);
-        const user = users.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
-        
-        // Set current logged in user
-        localStorage.setItem("codemia_user", JSON.stringify(user));
         
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
         });
+        
+        // Auth listener will handle redirect
       } else {
-        // For sign up, check if email already exists
-        if (checkEmailExists(email)) {
-          setEmailError("Email already registered. Please log in instead.");
-          setIsLoading(false);
-          return;
-        }
-        
-        // Create a new user object
-        const newUser = {
-          name,
+        // For signup
+        const { error: signUpError } = await supabase.auth.signUp({
           email,
-          xp: 0,
-          subscription: "free", // Default to free subscription
-          createdAt: new Date().toISOString()
-        };
+          password,
+          options: {
+            data: {
+              username: name,
+            },
+          },
+        });
         
-        // Get existing users or create empty array
-        const allUsers = localStorage.getItem("codemia_users") || "[]";
-        const users = JSON.parse(allUsers);
-        
-        // Add new user to the array
-        users.push(newUser);
-        
-        // Save back to localStorage
-        localStorage.setItem("codemia_users", JSON.stringify(users));
-        localStorage.setItem("codemia_user", JSON.stringify(newUser));
+        if (signUpError) {
+          throw signUpError;
+        }
         
         toast({
           title: "Account created!",
-          description: "Your account has been successfully created.",
+          description: "Your account has been successfully created. Please verify your email if required.",
+        });
+        
+        // Auth listener will handle redirect if auto-signed in
+      }
+    } catch (error: any) {
+      console.error("Auth error:", error);
+      
+      // Handle specific error cases
+      if (error.message.includes("email")) {
+        setEmailError(error.message);
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Authentication failed",
+          description: error.message || "Please check your credentials and try again.",
         });
       }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleOAuthSignIn = async (provider: 'github' | 'google') => {
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin + '/dashboard',
+        },
+      });
       
-      // Check if there's a redirect path
-      const redirectPath = localStorage.getItem("redirect_after_login");
-      if (redirectPath) {
-        localStorage.removeItem("redirect_after_login");
-        navigate(redirectPath);
-      } else {
-        navigate("/dashboard");
+      if (error) {
+        throw error;
       }
-    } catch (error) {
+      
+      // The redirect will happen automatically
+    } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "An error occurred",
-        description: "Please try again later.",
+        title: `${provider} login failed`,
+        description: error.message || "Please try again later.",
       });
-    } finally {
       setIsLoading(false);
     }
   };
@@ -199,7 +216,14 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                   </div>
                   
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Logging in..." : "Login"}
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Logging in...
+                      </>
+                    ) : (
+                      "Login"
+                    )}
                   </Button>
                 </form>
               </TabsContent>
@@ -253,7 +277,14 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                   </div>
                   
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Creating account..." : "Create Account"}
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating account...
+                      </>
+                    ) : (
+                      "Create Account"
+                    )}
                   </Button>
                 </form>
               </TabsContent>
@@ -271,11 +302,21 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             </div>
             
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <Button variant="outline" className="w-full">
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => handleOAuthSignIn('github')}
+                disabled={isLoading}
+              >
                 <Github className="mr-2 h-4 w-4" />
                 GitHub
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => handleOAuthSignIn('google')}
+                disabled={isLoading}
+              >
                 <Mail className="mr-2 h-4 w-4" />
                 Google
               </Button>
