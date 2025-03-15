@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Lightbulb, CheckCircle, ThumbsUp } from "lucide-react";
+import { Lightbulb, CheckCircle, ThumbsUp, Sparkles, AlertCircle } from "lucide-react";
 
 interface AIFeedbackProps {
   code: string;
@@ -114,39 +115,68 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
     return "Your code runs without errors but may not be producing the expected output. Check your logic.";
   };
 
+  // Choose icon based on feedback type
+  const getFeedbackIcon = () => {
+    switch (feedbackType) {
+      case "error":
+        return <AlertCircle className="h-5 w-5 mr-2 text-red-500" />;
+      case "improvement":
+        return <Lightbulb className="h-5 w-5 mr-2 text-blue-500" />;
+      case "success":
+        return <CheckCircle className="h-5 w-5 mr-2 text-green-500" />;
+      default:
+        return <Sparkles className="h-5 w-5 mr-2 text-yellow-500" />;
+    }
+  };
+
   // If there's no feedback yet, or if we're generating it, show a loading state
   if (!feedback || isGenerating) {
     return (
-      <Card className="mt-4">
+      <Card className="mt-4 border-l-4 border-l-blue-500 animate-fade-in">
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center">
-            <Lightbulb className="h-5 w-5 mr-2 text-yellow-500" />
+            <Lightbulb className="h-5 w-5 mr-2 text-blue-500" />
             AI Feedback
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {isGenerating ? "Analyzing your code..." : "Run your code to get AI feedback"}
-          </p>
+          <div className="text-sm text-muted-foreground flex items-center gap-2">
+            {isGenerating ? (
+              <>
+                <div className="animate-pulse h-3 w-3 bg-blue-500 rounded-full"></div>
+                Analyzing your code...
+              </>
+            ) : (
+              "Run your code to get AI feedback"
+            )}
+          </div>
         </CardContent>
       </Card>
     );
   }
 
+  // Border color based on feedback type
+  const getBorderColor = () => {
+    switch (feedbackType) {
+      case "error": return "border-l-red-500";
+      case "improvement": return "border-l-blue-500";
+      case "success": return "border-l-green-500";
+      default: return "border-l-blue-500";
+    }
+  };
+
   return (
-    <Card className="mt-4">
+    <Card className={`mt-4 border-l-4 ${getBorderColor()} animate-fade-in`}>
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center">
-          {feedbackType === "error" && <Lightbulb className="h-5 w-5 mr-2 text-yellow-500" />}
-          {feedbackType === "improvement" && <Lightbulb className="h-5 w-5 mr-2 text-blue-500" />}
-          {feedbackType === "success" && <CheckCircle className="h-5 w-5 mr-2 text-green-500" />}
+          {getFeedbackIcon()}
           AI Feedback
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm">
+        <div className="text-sm leading-relaxed p-2 rounded-md bg-muted/50">
           {feedback}
-        </p>
+        </div>
       </CardContent>
     </Card>
   );

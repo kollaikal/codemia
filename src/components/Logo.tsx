@@ -10,29 +10,29 @@ interface LogoProps {
 
 const Logo = ({ size = "md", withText = true, className = "" }: LogoProps) => {
   const sizeClasses = {
-    sm: "w-7 h-7",
-    md: "w-9 h-9",
-    lg: "w-12 h-12",
-    xl: "w-20 h-20"
+    sm: "w-8 h-8",
+    md: "w-10 h-10",
+    lg: "w-14 h-14",
+    xl: "w-24 h-24"
   };
 
   const textSizeClasses = {
-    sm: "text-base",
-    md: "text-xl",
-    lg: "text-2xl",
-    xl: "text-3xl"
+    sm: "text-lg",
+    md: "text-2xl",
+    lg: "text-3xl",
+    xl: "text-4xl"
   };
 
   const iconSizes = {
-    sm: 14,
-    md: 18,
-    lg: 24,
-    xl: 40
+    sm: 16,
+    md: 20,
+    lg: 28,
+    xl: 48
   };
 
   return (
-    <div className={`flex items-center space-x-2 ${className}`}>
-      <div className={`relative ${sizeClasses[size]} bg-gradient-to-br from-blue-600 to-violet-700 rounded-lg flex items-center justify-center text-white font-bold overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-indigo-400/30`}>
+    <div className={`flex items-center gap-3 ${className}`}>
+      <div className={`relative ${sizeClasses[size]} bg-gradient-to-br from-indigo-600 to-purple-700 rounded-lg flex items-center justify-center text-white font-bold overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-indigo-400/30`}>
         <div className="absolute inset-0 bg-white opacity-10 clip-diagonal"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-grid-white/10 bg-[size:6px_6px]"></div>
         
@@ -53,11 +53,11 @@ const Logo = ({ size = "md", withText = true, className = "" }: LogoProps) => {
       
       {withText && (
         <div className="flex flex-col">
-          <span className={`font-bold ${textSizeClasses[size]} bg-gradient-to-r from-blue-600 to-violet-700 text-transparent bg-clip-text`}>
+          <span className={`font-bold ${textSizeClasses[size]} bg-gradient-to-r from-indigo-600 to-purple-700 text-transparent bg-clip-text tracking-tight`}>
             Codemia
           </span>
           {size === "lg" || size === "xl" ? (
-            <span className="text-xs text-gray-500 dark:text-gray-400">Learn. Code. Conquer.</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Free & Open Source Learning</span>
           ) : null}
         </div>
       )}

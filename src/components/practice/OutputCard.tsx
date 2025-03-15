@@ -1,7 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import OutputTerminal from "@/components/OutputTerminal";
-import { Info } from "lucide-react";
+import { Info, Terminal } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface OutputCardProps {
@@ -17,11 +17,22 @@ const OutputCard = ({ output, isRunning, hasError, language }: OutputCardProps) 
     formatSQLOutput(output) : 
     output;
 
+  // Choose border color based on status
+  const getBorderColor = () => {
+    if (isRunning) return "border-t-blue-500";
+    if (hasError) return "border-t-red-500";
+    if (output) return "border-t-green-500";
+    return "border-t-gray-300";
+  };
+
   return (
-    <Card className="h-full flex flex-col overflow-hidden">
+    <Card className={`h-full flex flex-col overflow-hidden border-t-4 animate-fade-in ${getBorderColor()}`}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between text-lg">
-          <span>Output</span>
+          <div className="flex items-center gap-2">
+            <Terminal className="h-4 w-4" />
+            <span>Output</span>
+          </div>
           {language === "sql" && output && !hasError && !isRunning && (
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               <Info className="h-3 w-3" />

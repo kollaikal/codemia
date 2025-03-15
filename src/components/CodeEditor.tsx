@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { checkLoginRequired } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import { Play, Sparkles, BookOpen, Code as CodeIcon, Info } from "lucide-react";
 
 interface CodeEditorProps {
   language: "python" | "sql";
@@ -31,6 +31,7 @@ const CodeEditor = ({
   const [value, setValue] = useState(code);
   const [lastRunValue, setLastRunValue] = useState(code);
   const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [showHints, setShowHints] = useState(false);
 
   useEffect(() => {
     setValue(code);
@@ -100,39 +101,78 @@ const CodeEditor = ({
     ? "# Write your Python code here" 
     : "-- Write your SQL query here";
 
-  // SQL syntax hints
-  const sqlHints = language === "sql" ? (
-    <div className="text-xs text-muted-foreground mt-2 flex flex-wrap gap-2">
-      <span className="bg-muted px-2 py-1 rounded">SELECT * FROM table</span>
-      <span className="bg-muted px-2 py-1 rounded">WHERE column = value</span>
-      <span className="bg-muted px-2 py-1 rounded">JOIN table ON conditions</span>
-      <span className="bg-muted px-2 py-1 rounded">GROUP BY column</span>
-      <span className="bg-muted px-2 py-1 rounded">ORDER BY column</span>
-    </div>
-  ) : null;
+  const toggleHints = () => setShowHints(!showHints);
+
+  // Language specific hints
+  const renderHints = () => {
+    if (language === "python") {
+      return (
+        <div className="text-xs text-muted-foreground mt-2 flex flex-wrap gap-2">
+          <span className="bg-muted px-2 py-1 rounded">print(value)</span>
+          <span className="bg-muted px-2 py-1 rounded">for i in range(n)</span>
+          <span className="bg-muted px-2 py-1 rounded">if condition:</span>
+          <span className="bg-muted px-2 py-1 rounded">def function(params)</span>
+          <span className="bg-muted px-2 py-1 rounded">list.append(item)</span>
+        </div>
+      );
+    } else { // SQL
+      return (
+        <div className="text-xs text-muted-foreground mt-2 flex flex-wrap gap-2">
+          <span className="bg-muted px-2 py-1 rounded">SELECT * FROM table</span>
+          <span className="bg-muted px-2 py-1 rounded">WHERE column = value</span>
+          <span className="bg-muted px-2 py-1 rounded">JOIN table ON conditions</span>
+          <span className="bg-muted px-2 py-1 rounded">GROUP BY column</span>
+          <span className="bg-muted px-2 py-1 rounded">ORDER BY column</span>
+        </div>
+      );
+    }
+  };
 
   return (
-    <div className="space-y-2">
-      <div className="relative rounded-md border">
-        <div className="absolute top-0 right-0 bg-muted px-3 py-1 rounded-bl-md rounded-tr-md text-xs font-mono text-muted-foreground">
-          {language === "python" ? "Python" : "SQL"}
-          {premium && <span className="ml-2 bg-yellow-500 text-black px-1 rounded text-xs">PRO</span>}
+    <div className="space-y-2 animate-fade-in">
+      <div className="relative rounded-md border overflow-hidden shadow-sm">
+        <div className="absolute top-0 left-0 right-0 flex justify-between items-center p-1 bg-muted/80 backdrop-blur-sm border-b z-10">
+          <div className="flex items-center gap-1 px-2">
+            {language === "python" ? (
+              <CodeIcon className="h-4 w-4 text-blue-500" />
+            ) : (
+              <CodeIcon className="h-4 w-4 text-orange-500" />
+            )}
+            <span className="text-xs font-mono font-medium">
+              {language === "python" ? "Python" : "SQL"}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button
+              onClick={toggleHints}
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+            >
+              <Info className="h-3 w-3" />
+            </Button>
+          </div>
         </div>
         <Textarea
           value={value}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          className="font-mono text-sm resize-none p-4 rounded-md focus-visible:ring-0"
+          className="font-mono text-sm resize-none p-4 pt-10 rounded-md focus-visible:ring-1 focus-visible:ring-primary min-h-[150px]"
           style={{ height }}
           placeholder={placeholder || defaultPlaceholder}
           readOnly={readOnly}
         />
       </div>
       
-      {sqlHints}
+      {showHints && renderHints()}
       
       {onRun && (
-        <div className="flex justify-end">
+        <div className="flex justify-between items-center">
+          <div className="text-xs text-muted-foreground">
+            <span className="bg-muted px-2 py-1 rounded-full inline-flex items-center">
+              <BookOpen className="h-3 w-3 mr-1" /> Tip: Ctrl+Enter to run
+            </span>
+          </div>
           <Button 
             onClick={handleRunClick} 
             size="sm" 
