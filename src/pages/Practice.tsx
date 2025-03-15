@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +16,7 @@ import ChallengeInstructions from "@/components/practice/ChallengeInstructions";
 import ChallengeStatus from "@/components/practice/ChallengeStatus";
 import ChallengeCard from "@/components/practice/ChallengeCard";
 import OutputCard from "@/components/practice/OutputCard";
+import AIFeedback from "@/components/practice/AIFeedback";
 
 const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
@@ -189,6 +191,15 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 isRunning={isRunning}
                 hasError={hasError}
                 language={language}
+              />
+              
+              <AIFeedback
+                code={code}
+                language={language}
+                output={output}
+                hasError={hasError}
+                isRunning={isRunning}
+                testsPassed={challengeCompleted}
               />
             </div>
           </div>
