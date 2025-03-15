@@ -10,6 +10,11 @@ import Leaderboard from "./pages/Leaderboard";
 import Challenges from "./pages/Challenges";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import About from "./pages/About";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Cookies from "./pages/Cookies";
+import Contact from "./pages/Contact";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
 import { DarkModeProps } from "./types/common";
@@ -80,6 +85,11 @@ function App() {
         <Route path="/learn/:courseId/:lessonId" element={<Learn {...darkModeProps} />} />
         <Route path="/challenges" element={<Challenges {...darkModeProps} />} />
         <Route path="/leaderboard" element={<Leaderboard {...darkModeProps} />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<NotFound {...darkModeProps} />} />
       </Routes>
       <Toaster />
