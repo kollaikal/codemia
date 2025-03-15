@@ -71,7 +71,7 @@ const About = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     <div className="text-muted-foreground">Founder & CEO</div>
                   </div>
                   <p className="text-muted-foreground mb-4">
-                    As a passionate computer science student, Kollaikal founded Codemia with a vision to transform how people learn programming. Drawing from his own learning journey and experiences teaching fellow students, he created this platform to bridge the gap between theory and practical application in coding education.
+                    Fun fact: Can solve a Rubik's cube in under a minute and believes that debugging code and solving puzzles require the same patient, methodical approach!
                   </p>
                   <a 
                     href="https://www.linkedin.com/in/kollaikalrupesh" 
