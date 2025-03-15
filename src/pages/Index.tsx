@@ -27,9 +27,9 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
       <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
-      <main className="flex-grow">
+      <main className="flex-grow w-full">
         <HeroSection />
         <FeaturesSection />
         <TestimonialsSection />
