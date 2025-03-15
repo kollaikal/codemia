@@ -1,4 +1,3 @@
-
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Index from "./pages/Index";
@@ -85,11 +84,11 @@ function App() {
         <Route path="/learn/:courseId/:lessonId" element={<Learn {...darkModeProps} />} />
         <Route path="/challenges" element={<Challenges {...darkModeProps} />} />
         <Route path="/leaderboard" element={<Leaderboard {...darkModeProps} />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/cookies" element={<Cookies />} />
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/about" element={<About {...darkModeProps} />} />
+        <Route path="/privacy" element={<Privacy {...darkModeProps} />} />
+        <Route path="/terms" element={<Terms {...darkModeProps} />} />
+        <Route path="/cookies" element={<Cookies {...darkModeProps} />} />
+        <Route path="/contact" element={<Contact {...darkModeProps} />} />
         <Route path="*" element={<NotFound {...darkModeProps} />} />
       </Routes>
       <Toaster />

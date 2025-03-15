@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, MessageSquare, Send } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { DarkModeProps } from "@/types/common";
 
-const Contact = () => {
+const Contact = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     name: "",
@@ -50,7 +51,7 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       <main className="flex-1 container px-4 md:px-6 py-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl md:text-4xl font-bold mb-6">Contact Us</h1>

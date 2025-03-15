@@ -3,11 +3,12 @@ import React from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Separator } from "@/components/ui/separator";
+import { DarkModeProps } from "@/types/common";
 
-const Privacy = () => {
+const Privacy = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       <main className="flex-1 container px-4 md:px-6 py-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl md:text-4xl font-bold mb-6">Privacy Policy</h1>
