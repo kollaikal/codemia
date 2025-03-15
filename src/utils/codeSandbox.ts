@@ -175,6 +175,24 @@ const databases = {
   }
 };
 
+// Define types for our database structure
+interface TableData {
+  count: number;
+  sample: Record<string, any>[];
+}
+
+interface DatabaseTables {
+  [tableName: string]: TableData;
+}
+
+interface DatabaseStructure {
+  tables: DatabaseTables;
+}
+
+type Databases = {
+  [dbName: string]: DatabaseStructure;
+}
+
 // Parse SQL query to determine which tables it's trying to access
 const parseQuery = (query: string) => {
   const normalizedQuery = query.toLowerCase().trim();
@@ -275,7 +293,7 @@ export const createSandbox = () => {
             const { database, table } = parseQuery(query);
             
             if (normalizedQuery.startsWith("select")) {
-              if (table) {
+              if (database && table) {
                 const db = databases[database as keyof typeof databases];
                 const tableData = db.tables[table as keyof typeof db.tables];
                 
