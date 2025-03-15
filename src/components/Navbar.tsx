@@ -1,12 +1,11 @@
 
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Sun, Moon, Menu, X } from "lucide-react";
 import Logo from "./Logo";
-import NavLinks from "./navigation/NavLinks";
-import NavActions from "./navigation/NavActions";
 import MobileMenu from "./navigation/MobileMenu";
 import { useNavbar } from "@/hooks/useNavbar";
+import NavbarContainer from "./navigation/NavbarContainer";
+import DesktopNavigation from "./navigation/DesktopNavigation";
+import MobileNavigation from "./navigation/MobileNavigation";
 
 interface NavbarProps {
   toggleDarkMode: () => void;
@@ -24,14 +23,8 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   } = useNavbar();
 
   return (
-    <nav
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        isScrolled
-          ? "py-3 glass shadow-sm"
-          : "py-5 bg-transparent"
-      }`}
-    >
-      <div className="container px-4 md:px-6 flex items-center justify-between">
+    <>
+      <NavbarContainer isScrolled={isScrolled}>
         <Link 
           to="/" 
           className="flex items-center transition-all-200 hover:opacity-80"
@@ -39,50 +32,20 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
           <Logo size="md" />
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <NavLinks 
+        <DesktopNavigation 
+          isDarkMode={isDarkMode}
+          toggleDarkMode={toggleDarkMode}
           isLoggedIn={isLoggedIn}
-          className="hidden md:flex items-center space-x-1"
+          handleSignOut={handleSignOut}
         />
 
-        {/* Desktop Action Buttons */}
-        <div className="hidden md:flex items-center space-x-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={toggleDarkMode}
-            className="rounded-full"
-            aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </Button>
-          
-          <NavActions isLoggedIn={isLoggedIn} handleSignOut={handleSignOut} />
-        </div>
-
-        {/* Mobile Header Controls */}
-        <div className="flex md:hidden items-center space-x-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={toggleDarkMode}
-            className="rounded-full"
-            aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </Button>
-          
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={toggleMobileMenu}
-            className="rounded-full"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </Button>
-        </div>
-      </div>
+        <MobileNavigation 
+          isDarkMode={isDarkMode}
+          toggleDarkMode={toggleDarkMode}
+          mobileMenuOpen={mobileMenuOpen}
+          toggleMobileMenu={toggleMobileMenu}
+        />
+      </NavbarContainer>
 
       {/* Mobile Menu */}
       <MobileMenu 
@@ -91,7 +54,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
         handleSignOut={handleSignOut}
         handleClose={closeMobileMenu}
       />
-    </nav>
+    </>
   );
 };
 
