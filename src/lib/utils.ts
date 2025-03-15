@@ -38,6 +38,11 @@ export async function getCurrentSession(): Promise<Session | null> {
   return data.session;
 }
 
+export async function getCurrentUser() {
+  const { data } = await supabase.auth.getUser();
+  return data?.user;
+}
+
 export function getUsername(): string {
   // Get from local storage if available
   const storedUser = localStorage.getItem("codemia_user");
@@ -50,6 +55,20 @@ export function getUsername(): string {
     }
   }
   return "Student";
+}
+
+export function getUserEmail(): string {
+  // Get from local storage if available
+  const storedUser = localStorage.getItem("codemia_user");
+  if (storedUser) {
+    try {
+      const user = JSON.parse(storedUser);
+      return user.email || "";
+    } catch (e) {
+      console.error("Error parsing user data:", e);
+    }
+  }
+  return "";
 }
 
 export function checkLoginRequired(): boolean {

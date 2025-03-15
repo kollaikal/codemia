@@ -38,10 +38,30 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   // Listen for auth state changes
   useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        // Handle successful login
-        handleSuccessfulAuth();
+        // Store user info in localStorage for easy access
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          
+          // Get user metadata or set defaults
+          const userData = {
+            id: user?.id,
+            name: user?.user_metadata?.username || name || "Student",
+            email: user?.email || email,
+            xp: 0,
+            subscription: "free"
+          };
+          
+          // Save to localStorage
+          localStorage.setItem("codemia_user", JSON.stringify(userData));
+          
+          // Handle successful login
+          handleSuccessfulAuth();
+        } catch (error) {
+          console.error("Error setting user data:", error);
+          handleSuccessfulAuth(); // Still redirect even if there's an error
+        }
       }
     });
     
@@ -94,6 +114,7 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           options: {
             data: {
               username: name,
+              email: email
             },
           },
         });
