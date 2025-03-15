@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -13,8 +12,9 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { User, Mail, Phone, Lock, LogOut, Save } from "lucide-react";
 import { DarkModeProps } from "@/types/common";
-import { isLoggedIn } from "@/lib/utils";
+import { isLoggedIn, getCurrentUser } from "@/lib/utils";
 import AuthGuard from "@/components/AuthGuard";
+import { supabase } from "@/integrations/supabase/client";
 
 const profileSchema = z.object({
   username: z.string().min(3, { message: "Username must be at least 3 characters" }),
@@ -30,6 +30,7 @@ const Profile = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"profile" | "security">("profile");
+  const [userId, setUserId] = useState<string | null>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -42,74 +43,117 @@ const Profile = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   });
 
   useEffect(() => {
-    // Get user data from localStorage
-    const storedUser = localStorage.getItem("codemia_user");
-    if (storedUser) {
-      try {
-        const userData = JSON.parse(storedUser);
-        form.reset({
-          username: userData.name || "",
-          email: userData.email || "",
-          phone: userData.phone || "",
-          bio: userData.bio || "",
-        });
-      } catch (error) {
-        console.error("Error parsing user data:", error);
+    const fetchUserData = async () => {
+      const storedUser = localStorage.getItem("codemia_user");
+      if (storedUser) {
+        try {
+          const userData = JSON.parse(storedUser);
+          form.reset({
+            username: userData.name || "",
+            email: userData.email || "",
+            phone: userData.phone || "",
+            bio: userData.bio || "",
+          });
+        } catch (error) {
+          console.error("Error parsing user data:", error);
+        }
       }
-    }
+      
+      const user = await getCurrentUser();
+      if (user) {
+        setUserId(user.id);
+        
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .single();
+          
+        if (error) {
+          console.error("Error fetching profile:", error);
+          return;
+        }
+        
+        if (data) {
+          form.reset({
+            username: data.username || form.getValues().username,
+            email: user.email || form.getValues().email,
+            phone: data.phone || form.getValues().phone,
+            bio: data.bio || form.getValues().bio,
+          });
+          
+          const userData = storedUser ? JSON.parse(storedUser) : {};
+          userData.name = data.username || userData.name;
+          userData.email = user.email || userData.email;
+          userData.phone = data.phone || userData.phone;
+          userData.bio = data.bio || userData.bio;
+          localStorage.setItem("codemia_user", JSON.stringify(userData));
+        }
+      }
+    };
+    
+    fetchUserData();
   }, [form]);
 
-  const handleLogout = () => {
-    // Remove user data from localStorage
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     localStorage.removeItem("codemia_user");
-    
-    // Show toast notification
     toast({
       title: "Logged out successfully",
       description: "You have been logged out of your account.",
     });
-    
-    // Redirect to home page
     navigate("/");
   };
 
-  const onSubmit = (values: ProfileFormValues) => {
+  const onSubmit = async (values: ProfileFormValues) => {
     setIsLoading(true);
     
-    // Simulate API call with a delay
-    setTimeout(() => {
-      try {
-        // Get existing user data
-        const storedUser = localStorage.getItem("codemia_user");
-        let userData = storedUser ? JSON.parse(storedUser) : {};
-        
-        // Update with new values
-        userData = {
-          ...userData,
-          name: values.username,
-          email: values.email,
-          phone: values.phone,
-          bio: values.bio,
-        };
-        
-        // Save back to localStorage
-        localStorage.setItem("codemia_user", JSON.stringify(userData));
-        
-        // Show success toast
-        toast({
-          title: "Profile updated",
-          description: "Your profile information has been updated successfully.",
-        });
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Error updating profile",
-          description: "There was a problem updating your profile. Please try again.",
-        });
-      } finally {
-        setIsLoading(false);
+    try {
+      if (!userId) {
+        throw new Error("User ID not found");
       }
-    }, 800);
+      
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          username: values.username,
+          phone: values.phone || null,
+          bio: values.bio || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+        
+      if (error) {
+        throw error;
+      }
+      
+      const storedUser = localStorage.getItem("codemia_user");
+      let userData = storedUser ? JSON.parse(storedUser) : {};
+      
+      userData = {
+        ...userData,
+        name: values.username,
+        email: values.email,
+        phone: values.phone,
+        bio: values.bio,
+      };
+      
+      localStorage.setItem("codemia_user", JSON.stringify(userData));
+      
+      toast({
+        title: "Profile updated",
+        description: "Your profile information has been updated successfully.",
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast({
+        variant: "destructive",
+        title: "Error updating profile",
+        description: "There was a problem updating your profile. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -223,9 +267,11 @@ const Profile = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                                       placeholder="your.email@example.com"
                                       className="pl-10"
                                       {...field}
+                                      disabled={true}
                                     />
                                   </div>
                                 </FormControl>
+                                <p className="text-xs text-muted-foreground mt-1">Email cannot be changed directly.</p>
                                 <FormMessage />
                               </FormItem>
                             )}
