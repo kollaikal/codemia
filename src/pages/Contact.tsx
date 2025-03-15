@@ -7,9 +7,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, MessageSquare, Send } from "lucide-react";
+import { Mail, MessageSquare, Send, AlertCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { DarkModeProps } from "@/types/common";
+import { supabase } from "@/integrations/supabase/client";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const Contact = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const { toast } = useToast();
@@ -20,6 +22,7 @@ const Contact = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -29,24 +32,43 @@ const Contact = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
     
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-contact-email', {
+        body: formData,
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Failed to send message. Please try again later.');
+      }
+
+      // Reset form on success
       setFormData({
         name: "",
         email: "",
         subject: "",
         message: "",
       });
+
       toast({
         title: "Message sent",
         description: "We've received your message and will get back to you soon.",
       });
-    }, 1500);
+    } catch (err) {
+      console.error('Contact form submission error:', err);
+      setError(err.message || 'Failed to send message. Please try again later.');
+      toast({
+        title: "Error",
+        description: "There was a problem sending your message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -98,6 +120,13 @@ const Contact = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             </div>
             
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <Alert variant="destructive" className="mb-4">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="name" className="text-sm font-medium">
