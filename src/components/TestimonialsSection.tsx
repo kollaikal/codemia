@@ -5,39 +5,35 @@ import { Button } from "@/components/ui/button";
 
 const testimonials = [
   {
-    name: "Alex Johnson",
+    name: "Alex",
     role: "Software Engineer",
-    company: "TechCorp",
     image: "https://randomuser.me/api/portraits/men/32.jpg",
     testimonial:
-      "CodeSprint transformed the way I approach SQL learning. The interactive challenges and real-time feedback helped me secure my first dev role!",
+      "Codemia transformed the way I approach SQL learning. The interactive challenges and real-time feedback helped me secure my first dev role!",
     rating: 5,
   },
   {
-    name: "Emma Rodriguez",
+    name: "Emma",
     role: "Data Analyst",
-    company: "DataViz Inc",
     image: "https://randomuser.me/api/portraits/women/44.jpg",
     testimonial:
-      "As someone transitioning to data science, the Python training on CodeSprint gave me the confidence to work with complex datasets and algorithms.",
+      "As someone transitioning to data science, the Python training on Codemia gave me the confidence to work with complex datasets and algorithms.",
     rating: 5,
   },
   {
-    name: "David Kim",
+    name: "David",
     role: "CS Student",
-    company: "University of Technology",
     image: "https://randomuser.me/api/portraits/men/22.jpg",
     testimonial:
       "The structured learning paths helped me excel in my database course. The hands-on practice is so much better than just reading textbooks.",
     rating: 4,
   },
   {
-    name: "Sarah Chen",
+    name: "Sarah",
     role: "Product Manager",
-    company: "InnovateTech",
     image: "https://randomuser.me/api/portraits/women/29.jpg",
     testimonial:
-      "Even as a non-technical PM, I needed to understand SQL. CodeSprint made learning accessible and practical for my daily work with our data team.",
+      "Even as a non-technical PM, I needed to understand SQL. Codemia made learning accessible and practical for my daily work with our data team.",
     rating: 5,
   },
 ];
@@ -85,7 +81,7 @@ const TestimonialsSection = () => {
             What Our Users Say
           </h2>
           <p className="text-muted-foreground md:text-lg max-w-2xl mx-auto">
-            Join thousands of satisfied learners who've accelerated their coding careers with CodeSprint.
+            Join thousands of satisfied learners who've accelerated their coding careers with Codemia.
           </p>
         </div>
 
@@ -131,7 +127,7 @@ const TestimonialsSection = () => {
                     <div>
                       <p className="font-semibold">{testimonial.name}</p>
                       <p className="text-sm text-muted-foreground">
-                        {testimonial.role}, {testimonial.company}
+                        {testimonial.role}
                       </p>
                     </div>
                   </div>

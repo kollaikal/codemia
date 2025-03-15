@@ -8,6 +8,7 @@ import Practice from "./pages/Practice";
 import Learn from "./pages/Learn";
 import Leaderboard from "./pages/Leaderboard";
 import Challenges from "./pages/Challenges";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
@@ -54,6 +55,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard {...darkModeProps} />} />
         <Route path="/login" element={<Auth {...darkModeProps} />} />
         <Route path="/signup" element={<Auth {...darkModeProps} />} />
+        <Route path="/profile" element={<Profile {...darkModeProps} />} />
         <Route path="/practice" element={<Practice {...darkModeProps} />} />
         <Route path="/practice/:id" element={<Practice {...darkModeProps} />} />
         <Route path="/learn" element={<Learn {...darkModeProps} />} />

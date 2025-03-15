@@ -1,7 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, Menu, X } from "lucide-react";
+import { Sun, Moon, Menu, X, User } from "lucide-react";
+import { isLoggedIn } from "@/lib/utils";
 
 interface NavbarProps {
   toggleDarkMode: () => void;
@@ -12,6 +14,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const userLoggedIn = isLoggedIn();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -82,17 +85,28 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </Button>
           
-          <Link to="/login">
-            <Button variant="outline" size="sm" className="rounded-md">
-              Sign In
-            </Button>
-          </Link>
-          
-          <Link to="/signup">
-            <Button size="sm" className="rounded-md">
-              Sign Up
-            </Button>
-          </Link>
+          {userLoggedIn ? (
+            <Link to="/profile">
+              <Button variant="outline" size="sm" className="rounded-md flex items-center gap-2">
+                <User size={16} />
+                Profile
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="outline" size="sm" className="rounded-md">
+                  Sign In
+                </Button>
+              </Link>
+              
+              <Link to="/signup">
+                <Button size="sm" className="rounded-md">
+                  Sign Up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="flex md:hidden items-center space-x-2">
@@ -137,16 +151,27 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
             </Link>
           ))}
           <div className="flex flex-col pt-2 border-t border-border space-y-2">
-            <Link to="/login" className="w-full" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="outline" className="w-full rounded-md">
-                Sign In
-              </Button>
-            </Link>
-            <Link to="/signup" className="w-full" onClick={() => setMobileMenuOpen(false)}>
-              <Button className="w-full rounded-md">
-                Sign Up
-              </Button>
-            </Link>
+            {userLoggedIn ? (
+              <Link to="/profile" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                <Button className="w-full rounded-md flex items-center justify-center gap-2">
+                  <User size={16} />
+                  Profile
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full rounded-md">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/signup" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                  <Button className="w-full rounded-md">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
