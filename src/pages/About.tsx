@@ -1,4 +1,3 @@
-
 import React from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -71,7 +70,7 @@ const About = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     <div className="text-muted-foreground">Founder & CEO</div>
                   </div>
                   <p className="text-muted-foreground mb-4">
-                    Fun fact: Can solve a Rubik's cube in under a minute and believes that debugging code and solving puzzles require the same patient, methodical approach!
+                    Fun fact: Believes that the best code is written after midnight with a cup of hot chocolate and lo-fi beats playing in the background!
                   </p>
                   <a 
                     href="https://www.linkedin.com/in/kollaikalrupesh" 
