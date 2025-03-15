@@ -34,7 +34,7 @@ export const courses: CourseCollection = {
     id: "python",
     title: "Python Programming",
     description: "Learn Python programming from the basics to advanced concepts",
-    totalLessons: 30,
+    totalLessons: 35,
     completedLessons: 0,
     progress: 0,
     lessons: [
@@ -316,6 +316,206 @@ new_list = [expression for item in iterable if condition]
         expectedOutput: "[1, 27, 125, 343, 729]",
         completed: false
       },
+      {
+        id: 11,
+        title: "Decorators",
+        shortDescription: "Enhance function behavior with decorators",
+        description: "Learn how to create and use decorators to modify function behavior",
+        level: "advanced",
+        explanation: `
+          <p>Decorators are a powerful feature in Python that allow you to modify the behavior of functions or methods without changing their code.</p>
+          <p>A decorator is a function that takes another function as an argument, adds some functionality, and returns the modified function.</p>
+          <h4>Key Concepts:</h4>
+          <ul>
+            <li>Decorators are applied using the <code>@decorator_name</code> syntax above a function definition</li>
+            <li>They allow for aspect-oriented programming, where you can separate cross-cutting concerns</li>
+            <li>Common uses include timing functions, logging, access control, and caching</li>
+          </ul>
+          <p>Understanding decorators is essential for working with many Python frameworks, like Flask and Django, which use them extensively.</p>
+        `,
+        exampleCode: `# Define a decorator function\ndef my_decorator(func):\n    def wrapper():\n        print("Something is happening before the function is called.")\n        func()\n        print("Something is happening after the function is called.")\n    return wrapper\n\n# Apply the decorator\n@my_decorator\ndef say_hello():\n    print("Hello!")\n\n# Call the decorated function\nsay_hello()`,
+        practiceQuestion: "Create a timing decorator that measures and prints how long a function takes to execute. Then apply it to a function that calculates the sum of the first n numbers.",
+        initialCode: `# Define your decorator here\n\n\n# Define a function that calculates the sum of the first n numbers\n# and apply your decorator to it\n\n\n# Call your function with n=1000000`,
+        expectedOutput: "Function took",
+        completed: false
+      },
+      {
+        id: 12,
+        title: "Context Managers",
+        shortDescription: "Manage resources with context managers",
+        description: "Learn how to create and use context managers for resource management",
+        level: "advanced",
+        explanation: `
+          <p>Context managers are a powerful Python feature for managing resources like file operations, database connections, and locks.</p>
+          <p>They use the <code>with</code> statement to ensure resources are properly acquired and released, regardless of whether an exception occurs.</p>
+          <h4>Key Benefits:</h4>
+          <ul>
+            <li>Automatic cleanup of resources (files close, connections terminate, locks release)</li>
+            <li>Simplified error handling with cleaner code</li>
+            <li>Reduced risk of resource leaks</li>
+          </ul>
+          <p>There are two ways to create context managers:</p>
+          <ol>
+            <li>Using a class with <code>__enter__</code> and <code>__exit__</code> methods</li>
+            <li>Using the <code>contextlib.contextmanager</code> decorator with generator functions</li>
+          </ol>
+        `,
+        exampleCode: `# Class-based context manager\nclass MyContextManager:\n    def __init__(self, name):\n        self.name = name\n    \n    def __enter__(self):\n        print(f"Entering {self.name} context")\n        return self  # The object returned by __enter__ is assigned to the variable after 'as'\n    \n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(f"Exiting {self.name} context")\n        # Return False to propagate exceptions, True to suppress them\n        return False\n\n# Using the context manager\nwith MyContextManager("example") as cm:\n    print("Inside the context")\n\n# Using contextlib for a function-based context manager\nfrom contextlib import contextmanager\n\n@contextmanager\ndef my_context(name):\n    print(f"Entering {name} context")\n    try:\n        yield\n    finally:\n        print(f"Exiting {name} context")\n\nwith my_context("function-based"):\n    print("Inside the function-based context")`,
+        practiceQuestion: "Create a context manager called 'Timer' that measures the time spent inside the context and prints it when exiting. Use it to time a loop that sleeps briefly 10 times.",
+        initialCode: `import time\n\n# Create your Timer context manager here\n\n\n# Use your Timer to time a loop that sleeps briefly 10 times\n`,
+        expectedOutput: "seconds",
+        completed: false
+      },
+      {
+        id: 13,
+        title: "Generators and Iterators",
+        shortDescription: "Efficient sequence generation",
+        description: "Learn how to use generators and iterators for memory-efficient sequence processing",
+        level: "advanced",
+        explanation: `
+          <p>Generators and iterators are essential tools for memory-efficient sequence processing in Python, especially when working with large datasets.</p>
+          <h4>Iterators:</h4>
+          <ul>
+            <li>Objects that implement the iterator protocol with <code>__iter__</code> and <code>__next__</code> methods</li>
+            <li>Allow traversing a collection one item at a time</li>
+            <li>Raise <code>StopIteration</code> when there are no more items</li>
+          </ul>
+          <h4>Generators:</h4>
+          <ul>
+            <li>Special functions that use <code>yield</code> instead of <code>return</code></li>
+            <li>Automatically implement the iterator protocol</li>
+            <li>Maintain their state between calls</li>
+            <li>Generate values on-the-fly without storing the entire sequence in memory</li>
+          </ul>
+          <p>Generator expressions are similar to list comprehensions but use parentheses instead of square brackets and generate items one at a time.</p>
+        `,
+        exampleCode: `# Simple generator function\ndef count_up_to(max):\n    count = 1\n    while count <= max:\n        yield count\n        count += 1\n\n# Using the generator\nfor number in count_up_to(5):\n    print(number)\n\n# Generator expression\nsquares = (x**2 for x in range(1, 6))\nfor square in squares:\n    print(square)\n\n# Custom iterator class\nclass Countdown:\n    def __init__(self, start):\n        self.start = start\n        \n    def __iter__(self):\n        return self\n        \n    def __next__(self):\n        if self.start <= 0:\n            raise StopIteration\n        self.start -= 1\n        return self.start + 1\n\n# Using the iterator\nfor num in Countdown(3):\n    print(num)`,
+        practiceQuestion: "Create a generator function called 'fibonacci' that yields Fibonacci numbers up to a specified limit. Then use it to print the Fibonacci sequence up to 100.",
+        initialCode: `# Write your fibonacci generator function here\n\n\n# Use your generator to print Fibonacci numbers up to 100\n`,
+        expectedOutput: "1\n1\n2\n3\n5\n8\n13\n21\n34\n55\n89",
+        completed: false
+      },
+      {
+        id: 14,
+        title: "Metaclasses",
+        shortDescription: "Classes that create classes",
+        description: "Explore the advanced concept of metaclasses in Python",
+        level: "advanced",
+        explanation: `
+          <p>Metaclasses are one of Python's most advanced features, often described as "the classes that define classes."</p>
+          <p>In Python, classes are themselves objects, and every class has a metaclass that defines how the class behaves. The default metaclass is <code>type</code>.</p>
+          <h4>Key Concepts:</h4>
+          <ul>
+            <li>Metaclasses are used to control how classes are created</li>
+            <li>They can modify class attributes, methods, and behavior</li>
+            <li>Common use cases include API creation, registry patterns, and framework development</li>
+            <li>Metaclasses are executed during class definition, not instance creation</li>
+          </ul>
+          <p>While powerful, metaclasses are rarely needed in everyday coding. As Tim Peters (creator of Python's sorting algorithm) said: "Metaclasses are deeper magic than 99% of users should ever worry about."</p>
+        `,
+        exampleCode: `# Basic metaclass example\nclass Meta(type):\n    def __new__(mcs, name, bases, attrs):\n        # Add a new method to the class\n        attrs['added_method'] = lambda self: f"This method was added to {self.__class__.__name__}"\n        # Print some debug info\n        print(f"Creating class {name} with metaclass {mcs.__name__}")\n        return super().__new__(mcs, name, bases, attrs)\n\n# Use the metaclass\nclass MyClass(metaclass=Meta):\n    def __init__(self, value):\n        self.value = value\n        \n    def original_method(self):\n        return f"Original method with value: {self.value}"\n\n# Create an instance\nobj = MyClass(42)\nprint(obj.original_method())\nprint(obj.added_method())\n\n# Another example: Singleton metaclass\nclass Singleton(type):\n    _instances = {}\n    \n    def __call__(cls, *args, **kwargs):\n        if cls not in cls._instances:\n            cls._instances[cls] = super().__call__(*args, **kwargs)\n        return cls._instances[cls]\n\nclass Database(metaclass=Singleton):\n    def __init__(self, connection_string):\n        self.connection_string = connection_string\n        print(f"Initializing database with {connection_string}")\n\n# Both variables refer to the same instance\ndb1 = Database("first connection")\ndb2 = Database("second connection")  # This won't create a new instance\nprint(db1 is db2)  # True`,
+        practiceQuestion: "Create a metaclass called 'ValidationMeta' that checks if all method names in a class start with a specified prefix. If they don't, raise a TypeError. Then create a class using this metaclass where all methods must start with 'validate_'.",
+        initialCode: `# Define your ValidationMeta metaclass here\n\n\n# Create a class using your metaclass\n# where all methods must start with 'validate_'\n\n\n# Create an instance and call a method`,
+        expectedOutput: "method",
+        completed: false
+      },
+      {
+        id: 15,
+        title: "Multithreading and Multiprocessing",
+        shortDescription: "Parallel execution in Python",
+        description: "Learn how to use threads and processes for concurrent execution",
+        level: "advanced",
+        explanation: `
+          <p>Python offers several ways to achieve concurrent execution through multithreading and multiprocessing.</p>
+          <h4>Threading:</h4>
+          <ul>
+            <li>Good for I/O-bound tasks (network, file operations)</li>
+            <li>Limited by Global Interpreter Lock (GIL) for CPU-bound tasks</li>
+            <li>Threads share memory space</li>
+            <li>Used with the <code>threading</code> module</li>
+          </ul>
+          <h4>Multiprocessing:</h4>
+          <ul>
+            <li>Good for CPU-bound tasks</li>
+            <li>Each process has its own Python interpreter and memory space</li>
+            <li>Bypasses the GIL limitation</li>
+            <li>Used with the <code>multiprocessing</code> module</li>
+          </ul>
+          <h4>Concurrent Execution Models:</h4>
+          <ul>
+            <li><strong>Thread Pool:</strong> Reuse a fixed number of threads to execute tasks</li>
+            <li><strong>Process Pool:</strong> Similar to thread pool but with processes</li>
+            <li><strong>Async I/O:</strong> Single-threaded concurrency with <code>asyncio</code></li>
+          </ul>
+          <p>The choice between threading and multiprocessing depends on your specific use case and the nature of your workload.</p>
+        `,
+        exampleCode: `import threading
+import multiprocessing
+import time
+import concurrent.futures
+
+# Simple threading example
+def thread_task(name, delay):
+    print(f"Thread {name} starting")
+    time.sleep(delay)
+    print(f"Thread {name} finished after {delay} seconds")
+
+# Create and start threads
+threads = []
+for i in range(3):
+    t = threading.Thread(target=thread_task, args=(i, i+1))
+    threads.append(t)
+    t.start()
+
+# Wait for all threads to complete
+for t in threads:
+    t.join()
+
+# Simple multiprocessing example
+def process_task(name):
+    print(f"Process {name} starting")
+    time.sleep(2)
+    return f"Process {name} result"
+
+# Using a process pool
+if __name__ == "__main__":  # Required for Windows
+    with concurrent.futures.ProcessPoolExecutor(max_workers=3) as executor:
+        futures = {executor.submit(process_task, i): i for i in range(3)}
+        for future in concurrent.futures.as_completed(futures):
+            idx = futures[future]
+            print(f"Result from process {idx}: {future.result()}")`,
+        practiceQuestion: "Create a program that uses both a ThreadPoolExecutor and a ProcessPoolExecutor to demonstrate their differences. Use the ThreadPoolExecutor for a simulated I/O-bound task (sleeping) and the ProcessPoolExecutor for a CPU-bound task (calculating prime numbers up to a given limit).",
+        initialCode: `import concurrent.futures
+import time
+import math
+
+# Function for I/O-bound task (simulated with sleep)
+def io_bound_task(sec):
+    # Implement this function
+    pass
+
+# Function for CPU-bound task (calculating primes)
+def is_prime(n):
+    # Implement this function
+    pass
+
+def cpu_bound_task(limit):
+    # Implement this function
+    pass
+
+# Main function to compare thread and process pools
+def main():
+    # Use ThreadPoolExecutor for I/O-bound tasks
+    
+    # Use ProcessPoolExecutor for CPU-bound tasks
+    
+    pass
+
+if __name__ == "__main__":
+    main()`,
+        expectedOutput: "ThreadPoolExecutor",
+        completed: false
+      }
     ]
   },
   sql: {
@@ -595,7 +795,7 @@ WHERE condition;
         initialCode: `-- Write your CREATE INDEX queries\n\n-- Write a SELECT query that would benefit from the index\n`,
         expectedOutput: "Indexes created successfully.",
         completed: false
-      },
+      }
     ]
   }
 };
