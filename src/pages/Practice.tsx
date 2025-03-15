@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { Code, Database, BookOpen, Sparkles, Play, Award } from "lucide-react";
+import { Code, Database, BookOpen, Sparkles, Play, Award, Lock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
@@ -13,6 +12,8 @@ import OutputTerminal from "@/components/OutputTerminal";
 import CertificateDialog from "@/components/CertificateDialog";
 import Logo from "@/components/Logo";
 import { DarkModeProps } from "@/types/common";
+import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
+import { isLoggedIn } from "@/lib/utils";
 
 const createSandbox = () => {
   return {
@@ -142,67 +143,9 @@ ID  | NAME          | LOCATION
   };
 };
 
-const challenges = {
-  python: {
-    easy: {
-      title: "Print Hello World",
-      description: "Write a Python function that prints 'Hello, World!'",
-      initialCode: "def hello_world():\n    # Your code here\n    pass\n\n# Call your function\nhello_world()",
-      testCases: [
-        { input: "", expectedOutput: "Hello, World!" }
-      ]
-    },
-    medium: {
-      title: "Sum of Two Numbers",
-      description: "Write a Python function that takes two numbers and returns their sum.",
-      initialCode: "def sum_two_numbers(a, b):\n    # Your code here\n    pass\n\n# Test cases\nprint(sum_two_numbers(5, 3))\nprint(sum_two_numbers(-1, 1))",
-      testCases: [
-        { input: "5, 3", expectedOutput: "8" },
-        { input: "-1, 1", expectedOutput: "0" }
-      ]
-    },
-    hard: {
-      title: "Fibonacci Sequence",
-      description: "Write a Python function that returns the nth number in the Fibonacci sequence.",
-      initialCode: "def fibonacci(n):\n    # Your code here\n    pass\n\n# Test cases\nprint(fibonacci(1))\nprint(fibonacci(5))\nprint(fibonacci(10))",
-      testCases: [
-        { input: "1", expectedOutput: "1" },
-        { input: "5", expectedOutput: "5" },
-        { input: "10", expectedOutput: "55" }
-      ]
-    }
-  },
-  sql: {
-    easy: {
-      title: "Select All Employees",
-      description: "Write a SQL query to select all employees from the 'employees' table.",
-      initialCode: "-- Your code here",
-      testCases: [
-        { input: "", expectedOutput: "All employees selected" }
-      ]
-    },
-    medium: {
-      title: "Filter Employees by Salary",
-      description: "Write a SQL query to select employees with a salary greater than $50,000.",
-      initialCode: "-- Your code here",
-      testCases: [
-        { input: "", expectedOutput: "Filtered employees by salary" }
-      ]
-    },
-    hard: {
-      title: "Join Tables and Group Results",
-      description: "Write a SQL query to join the employees and departments tables, then group results by department and count employees in each.",
-      initialCode: "-- Your code here",
-      testCases: [
-        { input: "", expectedOutput: "Grouped results by department" }
-      ]
-    }
-  }
-};
-
 const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [language, setLanguage] = useState<"python" | "sql">("python");
-  const [difficulty, setDifficulty] = useState<string>("easy");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
   const [isRunning, setIsRunning] = useState(false);
   const [output, setOutput] = useState("");
   const [hasError, setHasError] = useState(false);
@@ -211,31 +154,46 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [sandbox] = useState(createSandbox());
   const [showCertificate, setShowCertificate] = useState(false);
   const [challengeCompleted, setChallengeCompleted] = useState(false);
-
-  const currentChallenge = challenges[language][difficulty as keyof typeof challenges.python];
+  const [currentChallenge, setCurrentChallenge] = useState<any>(null);
+  const [isPremiumUser, setIsPremiumUser] = useState(false);
+  const [stats, setStats] = useState({
+    availableCount: 0,
+    totalCount: 0,
+    freeCount: 0,
+    premiumCount: 0
+  });
 
   useEffect(() => {
-    setCode(challenges[language][difficulty as keyof typeof challenges.python].initialCode);
+    setIsPremiumUser(isLoggedIn());
+    setStats(getChallengeStats(isPremiumUser));
+  }, [isPremiumUser]);
+
+  useEffect(() => {
+    loadRandomChallenge();
+  }, [language, difficulty, isPremiumUser]);
+
+  const loadRandomChallenge = () => {
+    const challenge = getRandomChallenge(language, difficulty, isPremiumUser);
+    setCurrentChallenge(challenge);
+    setCode(challenge.initialCode);
     setOutput("");
     setChallengeCompleted(false);
-  }, [language, difficulty]);
+  };
 
   const handleLanguageChange = (value: "python" | "sql") => {
     setLanguage(value);
   };
 
-  const handleDifficultyChange = (value: string) => {
+  const handleDifficultyChange = (value: "easy" | "medium" | "hard") => {
     setDifficulty(value);
   };
 
   const checkTestCases = (output: string): boolean => {
-    if (!output) return false;
+    if (!output || !currentChallenge) return false;
     
     const testCases = currentChallenge.testCases;
     if (!testCases || testCases.length === 0) return true;
     
-    // Simple check - just see if expected output is in the actual output
-    // In a real app, this would be more sophisticated
     let allPassed = true;
     
     for (const testCase of testCases) {
@@ -261,7 +219,6 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       setOutput(result.output);
       setHasError(result.error);
       
-      // Check if all test cases pass
       const allTestsPassed = !result.error && checkTestCases(result.output);
       setChallengeCompleted(allTestsPassed);
       
@@ -272,7 +229,6 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           variant: "default",
         });
         
-        // Show certificate
         setShowCertificate(true);
       } else {
         toast({
@@ -297,6 +253,10 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }
   };
 
+  if (!currentChallenge) {
+    return <div>Loading challenges...</div>;
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
@@ -308,6 +268,22 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             <p className="text-muted-foreground">
               Enhance your coding skills by solving SQL and Python challenges.
             </p>
+            <div className="flex flex-wrap gap-2 items-center">
+              <span className="text-sm">Access to:</span>
+              <span className="text-sm bg-green-100 text-green-800 px-2 py-0.5 rounded-full">
+                {stats.freeCount} Free Challenges
+              </span>
+              {isPremiumUser ? (
+                <span className="text-sm bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">
+                  {stats.premiumCount} Premium Challenges
+                </span>
+              ) : (
+                <span className="text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full flex items-center">
+                  <Lock className="h-3 w-3 mr-1" />
+                  {stats.premiumCount} Premium Challenges
+                </span>
+              )}
+            </div>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -366,6 +342,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     </pre>
                   </div>
                 </div>
+                
                 <Button 
                   onClick={runCode} 
                   className="w-full" 
@@ -379,6 +356,14 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                       Run Code
                     </>
                   )}
+                </Button>
+                
+                <Button 
+                  onClick={loadRandomChallenge}
+                  variant="outline" 
+                  className="w-full"
+                >
+                  Load New Challenge
                 </Button>
                 
                 {challengeCompleted && (
@@ -401,6 +386,11 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     <span className="flex items-center gap-2">
                       <Sparkles className="h-5 w-5" />
                       {currentChallenge.title}
+                      {currentChallenge.isPremium && (
+                        <span className="bg-purple-100 text-purple-800 text-xs px-2 py-0.5 rounded-full">
+                          Premium
+                        </span>
+                      )}
                     </span>
                     <span className={`text-xs rounded-full px-2 py-0.5 ${
                       difficulty === "easy" 
