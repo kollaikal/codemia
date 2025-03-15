@@ -31,7 +31,8 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Missing required fields");
     }
 
-    console.log("Sending contact email from:", name, email);
+    console.log("RESEND_API_KEY exists:", !!Deno.env.get("RESEND_API_KEY"));
+    console.log("Attempting to send contact email from:", name, email);
 
     // Email to the site owner
     const emailToOwner = await resend.emails.send({
@@ -47,6 +48,8 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
+    console.log("Email to owner response:", JSON.stringify(emailToOwner));
+
     // Optional: confirmation email to the user
     const confirmationEmail = await resend.emails.send({
       from: "Codemia <onboarding@resend.dev>",
@@ -59,12 +62,14 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Email sent successfully:", emailToOwner);
+    console.log("Confirmation email response:", JSON.stringify(confirmationEmail));
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: "Email sent successfully" 
+        message: "Email sent successfully",
+        ownerEmail: emailToOwner,
+        confirmationEmail: confirmationEmail
       }),
       {
         status: 200,
@@ -76,10 +81,16 @@ const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error) {
     console.error("Error sending email:", error);
+    console.error("Error details:", error.message);
+    if (error.response) {
+      console.error("API Error Response:", JSON.stringify(error.response));
+    }
+    
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: error.message 
+        error: error.message,
+        details: error.response || null
       }),
       {
         status: 500,
