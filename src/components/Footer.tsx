@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Github, Linkedin, Twitter } from "lucide-react";
+import Logo from "./Logo";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -41,12 +42,9 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <Link 
               to="/" 
-              className="flex items-center space-x-2 mb-4"
+              className="flex items-center mb-4"
             >
-              <div className="bg-primary text-primary-foreground w-8 h-8 rounded-md flex items-center justify-center font-bold">
-                CM
-              </div>
-              <span className="font-semibold text-lg">Codemia</span>
+              <Logo size="sm" />
             </Link>
             
             <p className="text-muted-foreground mb-4 max-w-md">

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,6 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Sun, Moon, Menu, X, User, LogOut } from "lucide-react";
 import { isLoggedInSync } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import Logo from "./Logo";
 
 interface NavbarProps {
   toggleDarkMode: () => void;
@@ -20,7 +20,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  // Check authentication status on mount and when auth state changes
   useEffect(() => {
     const checkAuth = async () => {
       const { data } = await supabase.auth.getSession();
@@ -29,13 +28,11 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
     
     checkAuth();
     
-    // Set up auth listener
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       setIsLoggedIn(!!session);
     });
     
     return () => {
-      // Clean up the subscription
       if (authListener && authListener.subscription) {
         authListener.subscription.unsubscribe();
       }
@@ -81,7 +78,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
   ];
 
   const filteredNavLinks = navLinks.filter(link => {
-    // If link requires auth and user is not logged in, don't show it
     if (link.requiresAuth && !isLoggedIn) return false;
     return true;
   });
@@ -101,12 +97,9 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
       <div className="container px-4 md:px-6 flex items-center justify-between">
         <Link 
           to="/" 
-          className="flex items-center space-x-2 transition-all-200 hover:opacity-80"
+          className="flex items-center transition-all-200 hover:opacity-80"
         >
-          <div className="bg-primary text-primary-foreground w-8 h-8 rounded-md flex items-center justify-center font-bold">
-            CM
-          </div>
-          <span className="font-semibold text-lg md:text-xl">Codemia</span>
+          <Logo size="sm" />
         </Link>
 
         <div className="hidden md:flex items-center space-x-1">
