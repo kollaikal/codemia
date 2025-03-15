@@ -14,6 +14,7 @@ interface CodeEditorProps {
   readOnly?: boolean;
   premium?: boolean;
   onRun?: () => void;
+  autoRun?: boolean;
 }
 
 const CodeEditor = ({ 
@@ -24,13 +25,34 @@ const CodeEditor = ({
   height = "400px",
   readOnly = false,
   premium = false,
-  onRun
+  onRun,
+  autoRun = false
 }: CodeEditorProps) => {
   const [value, setValue] = useState(code);
+  const [lastRunValue, setLastRunValue] = useState(code);
+  const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     setValue(code);
   }, [code]);
+
+  useEffect(() => {
+    // Auto-run functionality: Run code after user stops typing for 1.5 seconds
+    if (autoRun && onRun && value !== lastRunValue) {
+      if (typingTimeout) clearTimeout(typingTimeout);
+      
+      const timeout = setTimeout(() => {
+        setLastRunValue(value);
+        onRun();
+      }, 1500);
+      
+      setTypingTimeout(timeout);
+    }
+    
+    return () => {
+      if (typingTimeout) clearTimeout(typingTimeout);
+    };
+  }, [value, autoRun, onRun, lastRunValue]);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     // Check if user is logged in before allowing changes
@@ -62,6 +84,14 @@ const CodeEditor = ({
     // Execute code on Ctrl+Enter or Cmd+Enter
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && onRun) {
       e.preventDefault();
+      setLastRunValue(value);
+      onRun();
+    }
+  };
+
+  const handleRunClick = () => {
+    if (onRun) {
+      setLastRunValue(value);
       onRun();
     }
   };
@@ -104,7 +134,7 @@ const CodeEditor = ({
       {onRun && (
         <div className="flex justify-end">
           <Button 
-            onClick={onRun} 
+            onClick={handleRunClick} 
             size="sm" 
             className="gap-1"
           >

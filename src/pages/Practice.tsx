@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -8,9 +7,8 @@ import CertificateDialog from "@/components/CertificateDialog";
 import { DarkModeProps } from "@/types/common";
 import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
 import { isLoggedInSync } from "@/lib/utils";
-import { createSandbox } from "@/utils/codeSandbox";
+import { runPythonCode, runSQLQuery } from "@/utils/codeSandbox";
 
-// Import custom components
 import ChallengeSettings from "@/components/practice/ChallengeSettings";
 import ChallengeInstructions from "@/components/practice/ChallengeInstructions";
 import ChallengeStatus from "@/components/practice/ChallengeStatus";
@@ -27,7 +25,6 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [hasError, setHasError] = useState(false);
   const { toast } = useToast();
   const [code, setCode] = useState("");
-  const [sandbox] = useState(createSandbox());
   const [showCertificate, setShowCertificate] = useState(false);
   const [challengeCompleted, setChallengeCompleted] = useState(false);
   const [currentChallenge, setCurrentChallenge] = useState<any>(null);
@@ -101,8 +98,8 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     
     try {
       const result = language === "python" 
-        ? await sandbox.runPython(code)
-        : await sandbox.runSQL(code);
+        ? await runPythonCode(code)
+        : await runSQLQuery(code);
       
       setOutput(result.output);
       setHasError(result.error);
@@ -118,24 +115,10 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         });
         
         setShowCertificate(true);
-      } else {
-        toast({
-          title: result.error ? "Execution completed with errors" : "Code executed, but not all tests passed",
-          description: result.error 
-            ? "Your code ran but encountered errors." 
-            : "Your solution needs some work to pass all test cases.",
-          variant: result.error ? "destructive" : "default",
-        });
       }
     } catch (error) {
       setOutput(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
       setHasError(true);
-      
-      toast({
-        title: "Execution failed",
-        description: "An unexpected error occurred while running your code.",
-        variant: "destructive",
-      });
     } finally {
       setIsRunning(false);
     }
@@ -184,6 +167,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 language={language}
                 code={code}
                 onCodeChange={setCode}
+                onRun={runCode}
               />
               
               <OutputCard 

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Lightbulb, CheckCircle, ThumbsUp } from "lucide-react";
@@ -16,11 +15,14 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
   const [feedback, setFeedback] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [feedbackType, setFeedbackType] = useState<"error" | "improvement" | "success">("improvement");
+  const [lastAnalyzedCode, setLastAnalyzedCode] = useState<string>("");
 
   useEffect(() => {
-    // Only generate feedback when code has run and is not currently running
-    if (output && !isRunning && code) {
+    // Only generate feedback when code has run, is not currently running,
+    // and the code has changed since the last analysis
+    if (output && !isRunning && code && code !== lastAnalyzedCode) {
       generateFeedback();
+      setLastAnalyzedCode(code);
     }
   }, [output, isRunning, code, hasError, testsPassed]);
 

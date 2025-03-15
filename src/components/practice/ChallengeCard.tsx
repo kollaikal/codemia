@@ -1,62 +1,57 @@
 
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Sparkles, Database } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import CodeEditor from "@/components/CodeEditor";
-import SQLSchema from "@/components/SQLSchema";
+import { Code } from "lucide-react";
 
 interface ChallengeCardProps {
   challenge: any;
-  difficulty: string;
+  difficulty: "easy" | "medium" | "hard";
   language: "python" | "sql";
   code: string;
   onCodeChange: (code: string) => void;
+  onRun?: () => void;
 }
 
-const ChallengeCard = ({
-  challenge,
-  difficulty,
-  language,
-  code,
+const ChallengeCard = ({ 
+  challenge, 
+  difficulty, 
+  language, 
+  code, 
   onCodeChange,
+  onRun
 }: ChallengeCardProps) => {
-  if (!challenge) return null;
+  const difficultyColor = {
+    easy: "bg-green-500",
+    medium: "bg-yellow-500",
+    hard: "bg-red-500",
+  };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              {language === "sql" ? <Database className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
-              {challenge.title}
-              {challenge.isPremium && (
-                <span className="bg-purple-100 text-purple-800 text-xs px-2 py-0.5 rounded-full">
-                  Premium
-                </span>
-              )}
-            </span>
-            <span className={`text-xs rounded-full px-2 py-0.5 ${
-              difficulty === "easy" 
-                ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
-                : difficulty === "medium"
-                ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300"
-                : "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300"
-            }`}>
-              {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
-            </span>
+    <Card className="shadow-md">
+      <CardHeader className="pb-2">
+        <div className="flex justify-between items-center">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Code className="h-5 w-5" />
+            {challenge.title}
           </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CodeEditor 
-            language={language} 
-            code={code} 
-            onChange={onCodeChange} 
-          />
-        </CardContent>
-      </Card>
-      
-      {language === "sql" && <SQLSchema />}
-    </div>
+          <Badge className={`${difficultyColor[difficulty]} hover:${difficultyColor[difficulty]}`}>
+            {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <CodeEditor 
+          language={language}
+          code={code}
+          onChange={onCodeChange}
+          height="300px"
+          premium={challenge.isPremium}
+          onRun={onRun}
+          autoRun={true}
+        />
+      </CardContent>
+    </Card>
   );
 };
 
