@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import Navbar from "@/components/Navbar";
@@ -175,6 +174,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 output={output}
                 isRunning={isRunning}
                 hasError={hasError}
+                language={language}
               />
             </div>
           </div>
