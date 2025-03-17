@@ -81,6 +81,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   // Update URL when language or difficulty changes
   const handleLanguageChange = (value: "python" | "sql") => {
+    console.log(`Practice component: Language changed to ${value}`);
     const params = new URLSearchParams(location.search);
     params.set('language', value);
     navigate(`/practice?${params.toString()}`);
@@ -88,6 +89,7 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   };
 
   const handleDifficultyChange = (value: "easy" | "medium" | "hard") => {
+    console.log(`Practice component: Difficulty changed to ${value}`);
     const params = new URLSearchParams(location.search);
     params.set('difficulty', value);
     navigate(`/practice?${params.toString()}`);

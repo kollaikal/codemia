@@ -19,6 +19,17 @@ const ChallengeSettings = ({
   onLanguageChange,
   onDifficultyChange,
 }: ChallengeSettingsProps) => {
+  // Log when settings change
+  const handleLanguageChange = (value: "python" | "sql") => {
+    console.log(`Changing language to: ${value}`);
+    onLanguageChange(value);
+  };
+
+  const handleDifficultyChange = (value: "easy" | "medium" | "hard") => {
+    console.log(`Changing difficulty to: ${value}`);
+    onDifficultyChange(value);
+  };
+
   return (
     <Card className="lg:col-span-1 shadow-lg border-t-4 border-t-indigo-600 animate-fade-in">
       <CardHeader className="pb-3">
@@ -33,7 +44,7 @@ const ChallengeSettings = ({
       <CardContent className="space-y-5">
         <div className="space-y-3">
           <label className="text-sm font-medium">Programming Language</label>
-          <Tabs defaultValue={language} onValueChange={(value) => onLanguageChange(value as "python" | "sql")} className="w-full">
+          <Tabs defaultValue={language} onValueChange={(value) => handleLanguageChange(value as "python" | "sql")} className="w-full">
             <TabsList className="grid grid-cols-2 w-full">
               <TabsTrigger value="python" className="flex items-center gap-1 transition-all">
                 <Code className="h-4 w-4" />
@@ -49,7 +60,7 @@ const ChallengeSettings = ({
         
         <div className="space-y-3">
           <label className="text-sm font-medium">Difficulty Level</label>
-          <Select value={difficulty} onValueChange={onDifficultyChange}>
+          <Select value={difficulty} onValueChange={handleDifficultyChange}>
             <SelectTrigger className="transition-all">
               <SelectValue placeholder="Select difficulty" />
             </SelectTrigger>

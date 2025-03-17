@@ -36,6 +36,7 @@ export const useChallenge = (
 
   // Load a random challenge based on language and difficulty
   const loadRandomChallenge = () => {
+    console.log(`Loading random challenge: language=${language}, difficulty=${difficulty}, isPremium=${isPremiumUser}`);
     const challenge = getRandomChallenge(language, difficulty, isPremiumUser);
     setCurrentChallenge(challenge);
     setCode(challenge.initialCode);
@@ -44,7 +45,15 @@ export const useChallenge = (
 
   // Load challenge when language or difficulty changes
   useEffect(() => {
-    loadRandomChallenge();
+    // Only load a new challenge if we're not looking for a specific challenge ID
+    if (!challengeId) {
+      loadRandomChallenge();
+    } else {
+      // TODO: Implement loading specific challenge by ID if needed
+      console.log(`Loading specific challenge with ID: ${challengeId}`);
+      // For now, just load a random challenge
+      loadRandomChallenge();
+    }
   }, [language, difficulty, isPremiumUser, challengeId]);
 
   return {
