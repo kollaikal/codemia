@@ -1,3 +1,4 @@
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Index from "./pages/Index";
@@ -14,6 +15,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Cookies from "./pages/Cookies";
 import Contact from "./pages/Contact";
+import LogoPage from "./pages/LogoPage";
 import "./App.css";
 import { Toaster } from "./components/ui/toaster";
 import { DarkModeProps } from "./types/common";
@@ -89,6 +91,7 @@ function App() {
         <Route path="/terms" element={<Terms {...darkModeProps} />} />
         <Route path="/cookies" element={<Cookies {...darkModeProps} />} />
         <Route path="/contact" element={<Contact {...darkModeProps} />} />
+        <Route path="/logo" element={<LogoPage {...darkModeProps} />} />
         <Route path="*" element={<NotFound {...darkModeProps} />} />
       </Routes>
       <Toaster />

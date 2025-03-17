@@ -46,7 +46,7 @@ const getInitials = (name: string) => {
     .toUpperCase();
 };
 
-// Realistic leaderboard data with diverse users including Indian and Chinese representation
+// Updated leaderboard data with ethnically appropriate avatars
 const initialLeaderboardData = [
   { 
     id: 1, 
