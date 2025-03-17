@@ -59,7 +59,7 @@ const initialLeaderboardData = [
     sqlLevel: "intermediate",
     badge: "Python Master",
     streak: 15,
-    avatarUrl: "https://randomuser.me/api/portraits/men/32.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/70.jpg" // Indian male
   },
   { 
     id: 2, 
@@ -72,7 +72,7 @@ const initialLeaderboardData = [
     sqlLevel: "advanced",
     badge: "Full Stack Coder",
     streak: 20,
-    avatarUrl: "https://randomuser.me/api/portraits/men/45.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/41.jpg" // Asian male
   },
   { 
     id: 3, 
@@ -85,7 +85,7 @@ const initialLeaderboardData = [
     sqlLevel: "advanced",
     badge: "SQL Expert",
     streak: 7,
-    avatarUrl: "https://randomuser.me/api/portraits/women/68.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/women/68.jpg" // Hispanic female
   },
   { 
     id: 4, 
@@ -98,7 +98,7 @@ const initialLeaderboardData = [
     sqlLevel: "intermediate",
     badge: "Consistent Learner",
     streak: 30,
-    avatarUrl: "https://randomuser.me/api/portraits/men/22.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/63.jpg" // Indian male
   },
   { 
     id: 5, 
@@ -111,7 +111,7 @@ const initialLeaderboardData = [
     sqlLevel: "beginner",
     badge: "Python Expert",
     streak: 10,
-    avatarUrl: "https://randomuser.me/api/portraits/women/49.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/women/52.jpg" // Asian female
   },
   { 
     id: 6, 
@@ -124,7 +124,7 @@ const initialLeaderboardData = [
     sqlLevel: "advanced",
     badge: "Database Wizard",
     streak: 5,
-    avatarUrl: "https://randomuser.me/api/portraits/men/36.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/36.jpg" // Asian male
   },
   { 
     id: 7, 
@@ -137,7 +137,7 @@ const initialLeaderboardData = [
     sqlLevel: "intermediate",
     badge: "Rising Star",
     streak: 12,
-    avatarUrl: "https://randomuser.me/api/portraits/women/29.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/women/57.jpg" // Indian female
   },
   { 
     id: 8, 
@@ -150,7 +150,7 @@ const initialLeaderboardData = [
     sqlLevel: "beginner",
     badge: "Quick Learner",
     streak: 3,
-    avatarUrl: "https://randomuser.me/api/portraits/men/61.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/42.jpg" // Asian male
   },
   { 
     id: 9, 
@@ -163,7 +163,7 @@ const initialLeaderboardData = [
     sqlLevel: "beginner",
     badge: "Python Explorer",
     streak: 8,
-    avatarUrl: "https://randomuser.me/api/portraits/women/17.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/women/40.jpg" // Indian female
   },
   { 
     id: 10, 
@@ -176,7 +176,7 @@ const initialLeaderboardData = [
     sqlLevel: "intermediate",
     badge: "SQL Explorer",
     streak: 4,
-    avatarUrl: "https://randomuser.me/api/portraits/men/77.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/94.jpg" // Asian male
   }
 ];
 
