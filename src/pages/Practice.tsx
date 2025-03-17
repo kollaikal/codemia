@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CertificateDialog from "@/components/CertificateDialog";
@@ -18,6 +19,7 @@ import AIFeedback from "@/components/practice/AIFeedback";
 
 const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [language, setLanguage] = useState<"python" | "sql">("python");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
   const [isRunning, setIsRunning] = useState(false);
@@ -29,12 +31,33 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [challengeCompleted, setChallengeCompleted] = useState(false);
   const [currentChallenge, setCurrentChallenge] = useState<any>(null);
   const [isPremiumUser, setIsPremiumUser] = useState(false);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
   const [stats, setStats] = useState({
     availableCount: 0,
     totalCount: 0,
     freeCount: 0,
     premiumCount: 0
   });
+
+  // Extract URL parameters when component mounts
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const langParam = params.get('language');
+    const diffParam = params.get('difficulty');
+    const idParam = params.get('challengeId');
+    
+    if (langParam && (langParam === 'python' || langParam === 'sql')) {
+      setLanguage(langParam);
+    }
+    
+    if (diffParam && (diffParam === 'easy' || diffParam === 'medium' || diffParam === 'hard')) {
+      setDifficulty(diffParam);
+    }
+    
+    if (idParam) {
+      setChallengeId(idParam);
+    }
+  }, [location]);
 
   useEffect(() => {
     const isAuthenticated = isLoggedInSync();
@@ -54,10 +77,13 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   }, [isPremiumUser]);
 
   useEffect(() => {
+    // Reset challenge state when language or difficulty changes
     loadRandomChallenge();
-  }, [language, difficulty, isPremiumUser]);
+  }, [language, difficulty, isPremiumUser, challengeId]);
 
   const loadRandomChallenge = () => {
+    // If we have a specific challengeId, we could use it to load a specific challenge
+    // Currently just using the random challenge generator with the selected language and difficulty
     const challenge = getRandomChallenge(language, difficulty, isPremiumUser);
     setCurrentChallenge(challenge);
     setCode(challenge.initialCode);
@@ -66,10 +92,18 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   };
 
   const handleLanguageChange = (value: "python" | "sql") => {
+    // Update URL when language changes
+    const params = new URLSearchParams(location.search);
+    params.set('language', value);
+    navigate(`/practice?${params.toString()}`);
     setLanguage(value);
   };
 
   const handleDifficultyChange = (value: "easy" | "medium" | "hard") => {
+    // Update URL when difficulty changes
+    const params = new URLSearchParams(location.search);
+    params.set('difficulty', value);
+    navigate(`/practice?${params.toString()}`);
     setDifficulty(value);
   };
 

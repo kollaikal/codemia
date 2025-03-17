@@ -27,6 +27,16 @@ interface Challenge {
   xpReward: number;
 }
 
+// Map the challenge difficulty levels to Practice page difficulty levels
+const mapDifficultyToPractice = (level: "beginner" | "intermediate" | "advanced"): "easy" | "medium" | "hard" => {
+  switch (level) {
+    case "beginner": return "easy";
+    case "intermediate": return "medium";
+    case "advanced": return "hard";
+    default: return "easy";
+  }
+};
+
 const generateMockChallenges = (language: "python" | "sql", count: number): Challenge[] => {
   const challenges: Challenge[] = [];
   const levels = ["beginner", "intermediate", "advanced"];
@@ -121,8 +131,9 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       return;
     }
     
-    // Navigate to the challenge page
-    navigate(`/practice/${challenge.id}?language=${challenge.language}`);
+    // Navigate to the practice page with proper difficulty and language params
+    const practiceDifficulty = mapDifficultyToPractice(challenge.level);
+    navigate(`/practice?language=${challenge.language}&difficulty=${practiceDifficulty}&challengeId=${challenge.id}`);
   };
   
   return (
