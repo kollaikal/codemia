@@ -3,13 +3,68 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useToast } from "@/components/ui/use-toast";
+import { isLoggedInSync, updateUserSubscription, createSubscriptionRecord } from "@/lib/utils";
 
 const PricingSection = () => {
   const [isAnnual, setIsAnnual] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   const toggle = () => {
     setIsAnnual(!isAnnual);
+  };
+
+  const handleSubscription = async (planType: "free" | "premium") => {
+    if (!isLoggedInSync()) {
+      // Store plan selection for after login
+      localStorage.setItem("selected_plan", planType);
+      navigate("/login?redirect=pricing");
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      // In a real app, this would go to a payment processor like Stripe
+      // For demo purposes, we'll just update the user's subscription status
+      
+      if (planType === "premium") {
+        const amount = isAnnual ? 99.99 : 9.99;
+        
+        // Create subscription record
+        await createSubscriptionRecord("premium", amount);
+        
+        // Update user profile
+        const success = await updateUserSubscription("premium");
+        
+        if (success) {
+          toast({
+            title: "Premium Plan Activated!",
+            description: `You now have access to all premium features. ${isAnnual ? 'Annual' : 'Monthly'} subscription activated.`,
+            duration: 5000,
+          });
+          navigate("/dashboard");
+        } else {
+          throw new Error("Failed to update subscription");
+        }
+      } else {
+        // For free plan
+        await updateUserSubscription("free");
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      console.error("Subscription error:", error);
+      toast({
+        variant: "destructive",
+        title: "Subscription Failed",
+        description: "There was an error processing your subscription. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const plans = [
@@ -27,7 +82,7 @@ const PricingSection = () => {
       limitations: ["No certifications", "Limited compiler usage", "No premium content"],
       buttonText: "Get Started Free",
       buttonVariant: "outline",
-      path: "/signup",
+      planType: "free" as const,
     },
     {
       name: "Premium",
@@ -47,7 +102,7 @@ const PricingSection = () => {
       ],
       buttonText: "Go Premium",
       buttonVariant: "default",
-      path: "/signup?plan=premium",
+      planType: "premium" as const,
       highlight: true,
     },
   ];
@@ -97,17 +152,17 @@ const PricingSection = () => {
                   {plan.cycle && <span className="text-muted-foreground">{plan.cycle}</span>}
                 </div>
                 
-                <Link to={plan.path}>
-                  <Button
-                    variant={plan.buttonVariant as any}
-                    size="lg"
-                    className={`w-full rounded-md mb-6 ${
-                      plan.highlight ? "bg-primary text-primary-foreground" : ""
-                    }`}
-                  >
-                    {plan.buttonText}
-                  </Button>
-                </Link>
+                <Button
+                  variant={plan.buttonVariant as any}
+                  size="lg"
+                  className={`w-full rounded-md mb-6 ${
+                    plan.highlight ? "bg-primary text-primary-foreground" : ""
+                  }`}
+                  onClick={() => handleSubscription(plan.planType)}
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Processing..." : plan.buttonText}
+                </Button>
                 
                 <div className="space-y-3">
                   {plan.features.map((feature, i) => (

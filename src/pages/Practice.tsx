@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import CertificateDialog from "@/components/CertificateDialog";
 import { DarkModeProps } from "@/types/common";
 import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
-import { isLoggedInSync } from "@/lib/utils";
+import { isLoggedInSync, getUserSubscriptionStatus } from "@/lib/utils";
 import { runPythonCode, runSQLQuery } from "@/utils/codeSandbox";
 
 import ChallengeSettings from "@/components/practice/ChallengeSettings";
@@ -72,9 +72,11 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   }, [navigate, toast]);
 
   useEffect(() => {
-    setIsPremiumUser(isLoggedInSync());
-    setStats(getChallengeStats(isPremiumUser));
-  }, [isPremiumUser]);
+    // Check if user is premium from their subscription status
+    const subscription = getUserSubscriptionStatus();
+    setIsPremiumUser(subscription === "premium");
+    setStats(getChallengeStats(subscription === "premium"));
+  }, []);
 
   useEffect(() => {
     // Reset challenge state when language or difficulty changes

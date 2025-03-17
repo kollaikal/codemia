@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -55,13 +54,20 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         try {
           const { data: { user } } = await supabase.auth.getUser();
           
+          // Get user profile from database to check subscription status
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('subscription_status')
+            .eq('id', user?.id)
+            .single();
+          
           // Get user metadata or set defaults
           const userData = {
             id: user?.id,
             name: user?.user_metadata?.username || user?.user_metadata?.name || user?.user_metadata?.full_name || name || "Student",
             email: user?.email || email,
             xp: 0,
-            subscription: "free"
+            subscription: profileData?.subscription_status || "free"
           };
           
           // Save to localStorage
@@ -85,13 +91,29 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   }, []);
 
   const handleSuccessfulAuth = () => {
+    // Check if there's a plan selection that needs to be processed
+    const selectedPlan = localStorage.getItem("selected_plan");
+    if (selectedPlan === "premium") {
+      localStorage.removeItem("selected_plan");
+      navigate("/pricing");
+      return;
+    }
+    
     // Check if there's a redirect path
     const redirectPath = localStorage.getItem("redirect_after_login");
     if (redirectPath) {
       localStorage.removeItem("redirect_after_login");
       navigate(redirectPath);
     } else {
-      navigate("/dashboard");
+      // Check if redirected from pricing
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromPricing = urlParams.get('redirect') === 'pricing';
+      
+      if (fromPricing) {
+        navigate("/pricing");
+      } else {
+        navigate("/dashboard");
+      }
     }
   };
 

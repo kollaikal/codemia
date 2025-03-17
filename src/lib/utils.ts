@@ -119,6 +119,69 @@ export function getUserSubscriptionStatus(): "free" | "premium" {
   return "free";
 }
 
+export async function updateUserSubscription(status: "free" | "premium"): Promise<boolean> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return false;
+    
+    // Update in database
+    const { error } = await supabase
+      .from('profiles')
+      .update({ subscription_status: status })
+      .eq('id', user.id);
+    
+    if (error) {
+      console.error("Error updating subscription:", error);
+      return false;
+    }
+    
+    // Update in local storage
+    const storedUser = localStorage.getItem("codemia_user");
+    if (storedUser) {
+      try {
+        const userData = JSON.parse(storedUser);
+        userData.subscription = status;
+        localStorage.setItem("codemia_user", JSON.stringify(userData));
+      } catch (e) {
+        console.error("Error updating user subscription in local storage:", e);
+      }
+    }
+    
+    return true;
+  } catch (error) {
+    console.error("Error in updateUserSubscription:", error);
+    return false;
+  }
+}
+
+export async function createSubscriptionRecord(planType: "free" | "premium", amount: number): Promise<boolean> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return false;
+    
+    const { error } = await supabase
+      .from('subscriptions')
+      .insert({
+        user_id: user.id,
+        plan_type: planType,
+        amount: amount,
+        status: 'active',
+        start_date: new Date().toISOString(),
+        end_date: planType === 'premium' ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() : null
+      });
+      
+    if (error) {
+      console.error("Error creating subscription record:", error);
+      return false;
+    }
+    
+    return true;
+  } catch (error) {
+    console.error("Error in createSubscriptionRecord:", error);
+    return false;
+  }
+}
+
 export function getLevelColor(level: string): string {
   switch (level.toLowerCase()) {
     case 'beginner':

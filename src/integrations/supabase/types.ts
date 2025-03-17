@@ -40,6 +40,7 @@ export type Database = {
           created_at: string | null
           id: string
           phone: string | null
+          subscription_status: string
           updated_at: string | null
           username: string | null
         }
@@ -49,6 +50,7 @@ export type Database = {
           created_at?: string | null
           id: string
           phone?: string | null
+          subscription_status?: string
           updated_at?: string | null
           username?: string | null
         }
@@ -58,8 +60,45 @@ export type Database = {
           created_at?: string | null
           id?: string
           phone?: string | null
+          subscription_status?: string
           updated_at?: string | null
           username?: string | null
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          amount: number | null
+          created_at: string
+          end_date: string | null
+          id: string
+          plan_type: string
+          start_date: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          plan_type: string
+          start_date?: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          plan_type?: string
+          start_date?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

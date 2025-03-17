@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
+import PricingSection from "@/components/PricingSection";
 import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
 import { DarkModeProps } from "@/types/common";
@@ -38,6 +39,7 @@ const Index = () => {
         <HeroSection />
         <FeaturesSection />
         <TestimonialsSection />
+        <PricingSection />
         <CallToActionSection />
       </main>
       <Footer />
