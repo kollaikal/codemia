@@ -2,18 +2,14 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Sun, Moon, Menu, X, User, LogOut } from "lucide-react";
 import { isLoggedInSync } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import Logo from "./Logo";
+import { DarkModeProps } from "@/types/common";
 
-interface NavbarProps {
-  toggleDarkMode: () => void;
-  isDarkMode: boolean;
-}
-
-const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
+const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(isLoggedInSync());
@@ -75,7 +71,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
     { name: "Home", path: "/" },
     { name: "Learn", path: "/learn" },
     { name: "Practice", path: "/practice", requiresAuth: true },
-    { name: "Leaderboard", path: "/leaderboard" },
+    { name: "Challenges", path: "/challenges" },
   ];
 
   const filteredNavLinks = navLinks.filter(link => {
@@ -247,6 +243,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: NavbarProps) => {
       </div>
     </nav>
   );
-};
+}
 
 export default Navbar;

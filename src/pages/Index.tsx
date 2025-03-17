@@ -6,6 +6,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
+import { DarkModeProps } from "@/types/common";
 
 const Index = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -25,9 +26,14 @@ const Index = () => {
     setIsDarkMode((prev) => !prev);
   };
 
+  const darkModeProps: DarkModeProps = {
+    toggleDarkMode,
+    isDarkMode
+  };
+
   return (
     <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
-      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+      <Navbar {...darkModeProps} />
       <main className="flex-grow w-full">
         <HeroSection />
         <FeaturesSection />
