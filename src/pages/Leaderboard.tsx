@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { 
   Trophy, Search, ArrowUpDown, ChevronDown, MoreHorizontal, 
   Users, Award, ArrowUp, User, Code, Database
@@ -33,13 +34,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getUserXP, getUsername } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-// Sample leaderboard data
-const leaderboardData = [
+// Generate initials from name
+const getInitials = (name: string) => {
+  return name
+    .split(' ')
+    .map(part => part.charAt(0))
+    .join('')
+    .toUpperCase();
+};
+
+// Realistic leaderboard data
+const initialLeaderboardData = [
   { 
     id: 1, 
-    name: "Sarah Johnson",
-    username: "sarah_j",
+    name: "Olivia Johnson",
+    username: "olivia_j",
     rank: 1, 
     xp: 12500, 
     completedLessons: 42,
@@ -47,12 +59,12 @@ const leaderboardData = [
     sqlLevel: "intermediate",
     badge: "Python Master",
     streak: 15,
-    avatarUrl: "https://i.pravatar.cc/150?img=1"
+    avatarUrl: "https://randomuser.me/api/portraits/women/32.jpg"
   },
   { 
     id: 2, 
-    name: "Michael Chen",
-    username: "mike_chen",
+    name: "Ethan Rodriguez",
+    username: "ethan_r",
     rank: 2, 
     xp: 11200, 
     completedLessons: 38,
@@ -60,12 +72,12 @@ const leaderboardData = [
     sqlLevel: "advanced",
     badge: "Full Stack Coder",
     streak: 20,
-    avatarUrl: "https://i.pravatar.cc/150?img=8"
+    avatarUrl: "https://randomuser.me/api/portraits/men/45.jpg"
   },
   { 
     id: 3, 
-    name: "Emily Wilson",
-    username: "em_wilson",
+    name: "Sophia Patel",
+    username: "sophia_p",
     rank: 3, 
     xp: 10800, 
     completedLessons: 35,
@@ -73,12 +85,12 @@ const leaderboardData = [
     sqlLevel: "advanced",
     badge: "SQL Expert",
     streak: 7,
-    avatarUrl: "https://i.pravatar.cc/150?img=5"
+    avatarUrl: "https://randomuser.me/api/portraits/women/68.jpg"
   },
   { 
     id: 4, 
-    name: "David Rodriguez",
-    username: "d_rodriguez",
+    name: "Noah Williams",
+    username: "noah_w",
     rank: 4, 
     xp: 9300, 
     completedLessons: 32,
@@ -86,12 +98,12 @@ const leaderboardData = [
     sqlLevel: "intermediate",
     badge: "Consistent Learner",
     streak: 30,
-    avatarUrl: "https://i.pravatar.cc/150?img=12"
+    avatarUrl: "https://randomuser.me/api/portraits/men/22.jpg"
   },
   { 
     id: 5, 
-    name: "Lisa Kim",
-    username: "lisa_k",
+    name: "Amelia Chen",
+    username: "amelia_c",
     rank: 5, 
     xp: 8750, 
     completedLessons: 30,
@@ -99,12 +111,12 @@ const leaderboardData = [
     sqlLevel: "beginner",
     badge: "Python Expert",
     streak: 10,
-    avatarUrl: "https://i.pravatar.cc/150?img=10"
+    avatarUrl: "https://randomuser.me/api/portraits/women/49.jpg"
   },
   { 
     id: 6, 
-    name: "James Smith",
-    username: "j_smith",
+    name: "Jacob Kim",
+    username: "jacob_k",
     rank: 6, 
     xp: 7900, 
     completedLessons: 27,
@@ -112,12 +124,12 @@ const leaderboardData = [
     sqlLevel: "advanced",
     badge: "Database Wizard",
     streak: 5,
-    avatarUrl: "https://i.pravatar.cc/150?img=14"
+    avatarUrl: "https://randomuser.me/api/portraits/men/36.jpg"
   },
   { 
     id: 7, 
-    name: "Alex Johnson",
-    username: "alex_j",
+    name: "Isabella Martinez",
+    username: "bella_m",
     rank: 7, 
     xp: 7400, 
     completedLessons: 25,
@@ -125,12 +137,12 @@ const leaderboardData = [
     sqlLevel: "intermediate",
     badge: "Rising Star",
     streak: 12,
-    avatarUrl: "https://i.pravatar.cc/150?img=20"
+    avatarUrl: "https://randomuser.me/api/portraits/women/29.jpg"
   },
   { 
     id: 8, 
-    name: "Taylor Swift",
-    username: "t_swift",
+    name: "Liam Thompson",
+    username: "liam_t",
     rank: 8, 
     xp: 6800, 
     completedLessons: 23,
@@ -138,12 +150,12 @@ const leaderboardData = [
     sqlLevel: "beginner",
     badge: "Quick Learner",
     streak: 3,
-    avatarUrl: "https://i.pravatar.cc/150?img=19"
+    avatarUrl: "https://randomuser.me/api/portraits/men/61.jpg"
   },
   { 
     id: 9, 
-    name: "Mohammed Ali",
-    username: "m_ali",
+    name: "Emily Nguyen",
+    username: "emily_n",
     rank: 9, 
     xp: 6300, 
     completedLessons: 21,
@@ -151,12 +163,12 @@ const leaderboardData = [
     sqlLevel: "beginner",
     badge: "Python Explorer",
     streak: 8,
-    avatarUrl: "https://i.pravatar.cc/150?img=16"
+    avatarUrl: "https://randomuser.me/api/portraits/women/17.jpg"
   },
   { 
     id: 10, 
-    name: "Emma Watson",
-    username: "emma_w",
+    name: "Benjamin Davis",
+    username: "ben_d",
     rank: 10, 
     xp: 5900, 
     completedLessons: 20,
@@ -164,7 +176,7 @@ const leaderboardData = [
     sqlLevel: "intermediate",
     badge: "SQL Explorer",
     streak: 4,
-    avatarUrl: "https://i.pravatar.cc/150?img=9"
+    avatarUrl: "https://randomuser.me/api/portraits/men/77.jpg"
   }
 ];
 
@@ -172,6 +184,51 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<string>("rank");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [leaderboardData, setLeaderboardData] = useState(initialLeaderboardData);
+
+  // Check if current user should be on leaderboard
+  useEffect(() => {
+    const currentUserXP = getUserXP();
+    const username = getUsername();
+
+    if (currentUserXP > 0) {
+      // Create user entry
+      const userEntry = {
+        id: 999, // Temporary ID
+        name: username,
+        username: username.toLowerCase().replace(/\s+/g, '_'),
+        xp: currentUserXP,
+        completedLessons: Math.floor(currentUserXP / 300), // Estimate based on XP
+        pythonLevel: currentUserXP > 10000 ? "advanced" : currentUserXP > 5000 ? "intermediate" : "beginner",
+        sqlLevel: currentUserXP > 8000 ? "advanced" : currentUserXP > 4000 ? "intermediate" : "beginner",
+        badge: currentUserXP > 10000 ? "Coding Champion" : "Learner",
+        streak: Math.floor(currentUserXP / 1000) + 1,
+        avatarUrl: "" // Will use initials fallback
+      };
+
+      // Check if user should be on leaderboard
+      const lowestXpOnBoard = Math.min(...leaderboardData.map(user => user.xp));
+      if (currentUserXP > lowestXpOnBoard || leaderboardData.length < 10) {
+        // Remove user if already on leaderboard (prevents duplicates)
+        const filteredLeaderboard = leaderboardData.filter(entry => 
+          entry.name !== username && entry.username !== userEntry.username
+        );
+        
+        // Add user and sort by XP
+        const newLeaderboard = [...filteredLeaderboard, userEntry]
+          .sort((a, b) => b.xp - a.xp)
+          .slice(0, 10); // Keep only top 10
+        
+        // Update ranks
+        const rankedLeaderboard = newLeaderboard.map((user, index) => ({
+          ...user,
+          rank: index + 1
+        }));
+        
+        setLeaderboardData(rankedLeaderboard);
+      }
+    }
+  }, []);
 
   const handleSort = (column: string) => {
     if (sortBy === column) {
@@ -271,7 +328,7 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {leaderboardData.slice(0, 3).map((user, index) => (
+            {filteredAndSortedData.slice(0, 3).map((user, index) => (
               <Card key={user.id} className={`${
                 index === 0 
                   ? 'border-yellow-500 bg-yellow-500/5' 
@@ -299,11 +356,10 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 <CardContent>
                   <div className="flex items-center gap-4">
                     <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-background">
-                      <img 
-                        src={user.avatarUrl} 
-                        alt={user.name} 
-                        className="object-cover w-full h-full"
-                      />
+                      <Avatar className="h-16 w-16">
+                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                        <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                      </Avatar>
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -397,13 +453,10 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <span className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-full">
-                              <img
-                                className="aspect-square h-full w-full"
-                                src={user.avatarUrl}
-                                alt={user.name}
-                              />
-                            </span>
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={user.avatarUrl} alt={user.name} />
+                              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                            </Avatar>
                             <div className="flex flex-col">
                               <span className="font-medium">{user.name}</span>
                               <span className="text-xs text-muted-foreground">@{user.username}</span>
