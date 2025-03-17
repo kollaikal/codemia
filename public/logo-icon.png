@@ -1,3 +1,4 @@
 
-// This is a binary file that needs to be generated from the Logo component
-// We'll create a reference to this file, but it needs to be generated separately
+// This is a binary file that will be generated from our Logo component
+// The LogoIcon component we created will update the favicon dynamically
+// For a production app, we would want to pre-generate this file
