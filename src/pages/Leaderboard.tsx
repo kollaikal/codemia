@@ -46,12 +46,12 @@ const getInitials = (name: string) => {
     .toUpperCase();
 };
 
-// Realistic leaderboard data
+// Realistic leaderboard data with diverse users including Indian and Chinese representation
 const initialLeaderboardData = [
   { 
     id: 1, 
-    name: "Olivia Johnson",
-    username: "olivia_j",
+    name: "Arjun Patel",
+    username: "arjun_p",
     rank: 1, 
     xp: 12500, 
     completedLessons: 42,
@@ -59,12 +59,12 @@ const initialLeaderboardData = [
     sqlLevel: "intermediate",
     badge: "Python Master",
     streak: 15,
-    avatarUrl: "https://randomuser.me/api/portraits/women/32.jpg"
+    avatarUrl: "https://randomuser.me/api/portraits/men/32.jpg"
   },
   { 
     id: 2, 
-    name: "Ethan Rodriguez",
-    username: "ethan_r",
+    name: "Wei Zhang",
+    username: "wei_z",
     rank: 2, 
     xp: 11200, 
     completedLessons: 38,
@@ -76,8 +76,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 3, 
-    name: "Sophia Patel",
-    username: "sophia_p",
+    name: "Sophia Rodriguez",
+    username: "sophia_r",
     rank: 3, 
     xp: 10800, 
     completedLessons: 35,
@@ -89,8 +89,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 4, 
-    name: "Noah Williams",
-    username: "noah_w",
+    name: "Raj Malhotra",
+    username: "raj_m",
     rank: 4, 
     xp: 9300, 
     completedLessons: 32,
@@ -102,8 +102,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 5, 
-    name: "Amelia Chen",
-    username: "amelia_c",
+    name: "Li Na Chen",
+    username: "lina_c",
     rank: 5, 
     xp: 8750, 
     completedLessons: 30,
@@ -128,8 +128,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 7, 
-    name: "Isabella Martinez",
-    username: "bella_m",
+    name: "Priya Sharma",
+    username: "priya_s",
     rank: 7, 
     xp: 7400, 
     completedLessons: 25,
@@ -141,8 +141,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 8, 
-    name: "Liam Thompson",
-    username: "liam_t",
+    name: "Xiao Wang",
+    username: "xiao_w",
     rank: 8, 
     xp: 6800, 
     completedLessons: 23,
@@ -154,8 +154,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 9, 
-    name: "Emily Nguyen",
-    username: "emily_n",
+    name: "Aisha Kapoor",
+    username: "aisha_k",
     rank: 9, 
     xp: 6300, 
     completedLessons: 21,
@@ -167,8 +167,8 @@ const initialLeaderboardData = [
   },
   { 
     id: 10, 
-    name: "Benjamin Davis",
-    username: "ben_d",
+    name: "Jun Liu",
+    username: "jun_l",
     rank: 10, 
     xp: 5900, 
     completedLessons: 20,
@@ -285,7 +285,7 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               <CardContent>
                 <div className="flex items-center">
                   <Users className="h-5 w-5 text-muted-foreground mr-2" />
-                  <span className="text-2xl font-bold">10,428</span>
+                  <span className="text-2xl font-bold">384</span>
                 </div>
               </CardContent>
             </Card>
@@ -297,7 +297,7 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               <CardContent>
                 <div className="flex items-center">
                   <Code className="h-5 w-5 text-muted-foreground mr-2" />
-                  <span className="text-2xl font-bold">1,246</span>
+                  <span className="text-2xl font-bold">126</span>
                 </div>
               </CardContent>
             </Card>
@@ -309,7 +309,7 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               <CardContent>
                 <div className="flex items-center">
                   <Database className="h-5 w-5 text-muted-foreground mr-2" />
-                  <span className="text-2xl font-bold">892</span>
+                  <span className="text-2xl font-bold">89</span>
                 </div>
               </CardContent>
             </Card>
@@ -321,7 +321,7 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               <CardContent>
                 <div className="flex items-center">
                   <Award className="h-5 w-5 text-muted-foreground mr-2" />
-                  <span className="text-2xl font-bold">324</span>
+                  <span className="text-2xl font-bold">42</span>
                 </div>
               </CardContent>
             </Card>
