@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Github, Mail, Loader2 } from "lucide-react";
+import { Github, Mail, Loader2, AlertCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { DarkModeProps } from "@/types/common";
 import { supabase } from "@/integrations/supabase/client";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const [oauthError, setOauthError] = useState("");
 
   // Check for redirect path
   useEffect(() => {
@@ -33,6 +35,15 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         title: "Login Required",
         description: `Please log in to access ${redirectPath}`,
       });
+    }
+    
+    // Check for OAuth errors in URL (will show if OAuth fails)
+    const urlParams = new URLSearchParams(window.location.search);
+    const error = urlParams.get('error');
+    const errorDescription = urlParams.get('error_description');
+    
+    if (error && errorDescription) {
+      setOauthError(decodeURIComponent(errorDescription));
     }
   }, [toast]);
 
@@ -47,7 +58,7 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           // Get user metadata or set defaults
           const userData = {
             id: user?.id,
-            name: user?.user_metadata?.username || name || "Student",
+            name: user?.user_metadata?.username || user?.user_metadata?.name || user?.user_metadata?.full_name || name || "Student",
             email: user?.email || email,
             xp: 0,
             subscription: "free"
@@ -150,6 +161,7 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   const handleOAuthSignIn = async (provider: 'github' | 'google') => {
     setIsLoading(true);
+    setOauthError("");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -164,11 +176,8 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       
       // The redirect will happen automatically
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: `${provider} login failed`,
-        description: error.message || "Please try again later.",
-      });
+      console.error(`${provider} login error:`, error);
+      setOauthError(error.message || `Failed to authenticate with ${provider}.`);
       setIsLoading(false);
     }
   };
@@ -186,6 +195,14 @@ const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             <span className="font-semibold text-lg">Codemia</span>
           </Link>
         </div>
+        
+        {oauthError && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Authentication Error</AlertTitle>
+            <AlertDescription>{oauthError}</AlertDescription>
+          </Alert>
+        )}
         
         <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden animate-fade-in">
           <div className="p-6 sm:p-8">
