@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,16 @@ import { DarkModeProps } from "@/types/common";
 import { supabase } from "@/integrations/supabase/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const Auth = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+interface AuthProps extends DarkModeProps {
+  type: "login" | "register";
+}
+
+const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
   
-  const isLogin = location.pathname === "/login";
+  const isLogin = location.pathname === "/login" || type === "login";
   const defaultTab = isLogin ? "login" : "signup";
   
   const [activeTab, setActiveTab] = useState(defaultTab);
