@@ -1,913 +1,1015 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
+import React, { useState, useEffect } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useParams,
+  useLocation
+} from 'react-router-dom';
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import { cn, getLevelColor, getLevelXP, getUserXP, addUserXP } from '@/lib/utils';
+import { ModeToggle } from '@/components/mode-toggle';
+import { Sun, Moon, CheckCircle, Lock, Book, GraduationCap, FileCode2, HelpCircle, MessageSquare, User2, LayoutDashboard, Settings, Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+import { DarkModeProps } from '@/types/common';
+import { AuthGuard } from '@/components/AuthGuard';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { Separator } from "@/components/ui/separator";
-import { Code, Database, BookOpen, ChevronRight, Play, Trophy, CheckCircle, PlusCircle, AlertCircle, Zap, Bookmark, Star } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import CodeEditor from "@/components/CodeEditor";
-import OutputTerminal from "@/components/OutputTerminal";
-import SQLSchema from "@/components/SQLSchema";
-import { useToast } from "@/components/ui/use-toast";
-import { courses } from "@/data/courses";
-import { DarkModeProps } from "@/types/common";
-import CustomCurriculum from "@/components/CustomCurriculum";
-import AuthGuard from "@/components/AuthGuard";
-import { checkLoginRequired, addUserXP, getUserXP, getLevelXP } from "@/lib/utils";
-import CertificateDialog from "@/components/CertificateDialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+import { format } from "date-fns"
+import { CalendarIcon } from "lucide-react"
+import { PopoverAnchor } from "@radix-ui/react-popover"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardDescription,
+  HoverCardHeader,
+  HoverCardTitle,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
+import { NavigationMenu, NavigationMenuItem, NavigationMenuContent, NavigationMenuList, NavigationMenuLink, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu"
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import * as Collapsible from "@radix-ui/react-collapsible"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { useSearchParams } from 'react-router-dom';
 
-const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
-  const [activeTab, setActiveTab] = useState<"python" | "sql" | "custom">("python");
-  const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
-  const [code, setCode] = useState("");
-  const [output, setOutput] = useState("");
-  const [isRunning, setIsRunning] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const [errorType, setErrorType] = useState<"runtime" | "syntax" | "type" | "general">("general");
-  const [completedLesson, setCompletedLesson] = useState(false);
-  const [showCertificate, setShowCertificate] = useState(false);
-  const [userXP, setUserXP] = useState(getUserXP());
-  const [bookmarkedLessons, setBookmarkedLessons] = useState<string[]>([]);
-  const { toast } = useToast();
-  const navigate = useNavigate();
-  const { courseId, lessonId } = useParams();
+interface LearnProps extends DarkModeProps {}
 
-  useEffect(() => {
-    const saved = localStorage.getItem('codemia_bookmarks');
-    if (saved) {
-      try {
-        setBookmarkedLessons(JSON.parse(saved));
-      } catch (e) {
-        console.error('Error loading bookmarks:', e);
-      }
-    }
-  }, []);
+interface Lesson {
+  id: number;
+  title: string;
+  description: string;
+  content: string;
+  level: string;
+  xp: number;
+  category: string;
+  order: number;
+  video_url?: string;
+}
 
-  useEffect(() => {
-    localStorage.setItem('codemia_bookmarks', JSON.stringify(bookmarkedLessons));
-  }, [bookmarkedLessons]);
+interface Category {
+  id: number;
+  name: string;
+  description: string;
+  order: number;
+}
 
-  useEffect(() => {
-    if (!checkLoginRequired()) return;
-    
-    if (courseId) {
-      if (courseId === "custom") {
-        setActiveTab("custom");
-      } else {
-        setActiveTab(courseId as "python" | "sql");
-      }
-    }
-    if (lessonId) {
-      const lessonIndex = parseInt(lessonId) - 1;
-      setSelectedLesson(lessonIndex);
-      if (activeTab !== "custom" && lessonIndex >= 0) {
-        const lesson = courses[activeTab as "python" | "sql"].lessons[lessonIndex];
-        if (lesson) {
-          setCode(lesson.initialCode || "");
-          setOutput("");
-          setCompletedLesson(!!lesson.completed);
-        }
-      }
-    }
-    
-    const interval = setInterval(() => {
-      setUserXP(getUserXP());
-    }, 5000);
-    
-    return () => clearInterval(interval);
-  }, [courseId, lessonId, activeTab]);
+interface QuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+  correct_answer: string;
+  lesson_id: number;
+}
 
-  const handleTabChange = (value: string) => {
-    if (!checkLoginRequired()) return;
-    
-    setActiveTab(value as "python" | "sql" | "custom");
-    setSelectedLesson(null);
-    setCompletedLesson(false);
-    
-    if (value === "custom") {
-      navigate("/learn/custom", { replace: true });
-    } else {
-      navigate(`/learn/${value}`, { replace: true });
-    }
-  };
+interface UserProgress {
+  lesson_id: number;
+  completed: boolean;
+}
 
-  const handleSelectLesson = (lessonIndex: number) => {
-    if (!checkLoginRequired()) return;
-    
-    setSelectedLesson(lessonIndex);
-    setCompletedLesson(!!courses[activeTab as "python" | "sql"].lessons[lessonIndex].completed);
-    navigate(`/learn/${activeTab}/${lessonIndex + 1}`, { replace: true });
-    
-    const lesson = courses[activeTab as "python" | "sql"].lessons[lessonIndex];
-    setCode(lesson.initialCode || "");
-    setOutput("");
-  };
+interface UserLessonData {
+  lesson_id: number;
+  user_id: string;
+  completed: boolean;
+  attempts: number;
+  score: number;
+  last_attempted: string | null;
+}
 
-  const toggleBookmark = useCallback((lessonId: string) => {
-    setBookmarkedLessons(current => {
-      const isBookmarked = current.includes(lessonId);
-      
-      if (isBookmarked) {
-        return current.filter(id => id !== lessonId);
-      } else {
-        toast({
-          title: "Lesson Bookmarked",
-          description: "You can find this lesson in your bookmarked lessons.",
-        });
-        return [...current, lessonId];
-      }
-    });
-  }, [toast]);
+interface UserProfile {
+  id: string;
+  username: string;
+  email: string;
+  full_name: string;
+  avatar_url: string;
+  updated_at: string;
+  subscription_status: string;
+}
 
-  const checkCompletionCriteria = (result: { output: string; error: boolean }, lesson: any) => {
-    if (result.error) return false;
-    
-    if (result.output && !result.output.includes("[No output]") && 
-        activeTab === "python" && lesson.expectedOutput) {
-      const normalizedOutput = result.output.trim().replace(/\s+/g, " ");
-      const normalizedExpected = lesson.expectedOutput.trim().replace(/\s+/g, " ");
-      
-      return normalizedOutput.includes(normalizedExpected);
-    }
-    
-    return !result.error && result.output && !result.output.includes("[No output]");
-  };
+interface Feedback {
+  id?: number;
+  lesson_id: number;
+  user_id: string;
+  rating: number;
+  comment: string;
+  created_at?: string;
+}
 
-  const runCode = async () => {
-    if (!checkLoginRequired()) return;
-    if (!selectedLesson) return;
-    
-    setIsRunning(true);
-    setOutput("");
-    setHasError(false);
-    setErrorType("general");
-    
-    try {
-      const sandbox = createSandbox();
-      const result = activeTab === "python" 
-        ? await sandbox.runPython(code)
-        : await sandbox.runSQL(code);
-      
-      setOutput(result.output);
-      setHasError(result.error);
-      
-      if (!result.error) {
-        const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
-        const isComplete = checkCompletionCriteria(result, lesson);
-        
-        if (isComplete && !lesson.completed) {
-          lesson.completed = true;
-          courses[activeTab as "python" | "sql"].completedLessons += 1;
-          courses[activeTab as "python" | "sql"].progress = 
-            (courses[activeTab as "python" | "sql"].completedLessons / 
-             courses[activeTab as "python" | "sql"].totalLessons) * 100;
-          
-          setCompletedLesson(true);
-          
-          const xpAmount = getLevelXP(lesson.level.toString());
-          addUserXP(xpAmount);
-          setUserXP(getUserXP());
-          
-          toast({
-            title: "Lesson Completed!",
-            description: `Great job! You've earned ${xpAmount} XP.`,
-            variant: "default",
-          });
-          
-          const levelLessons = courses[activeTab as "python" | "sql"].lessons.filter(
-            l => l.level === lesson.level
-          );
-          
-          const allLevelLessonsCompleted = levelLessons.every(l => l.completed);
-          if (allLevelLessonsCompleted) {
-            setShowCertificate(true);
-          }
-        }
-      }
-      
-      toast({
-        title: result.error ? "Execution completed with errors" : "Code executed successfully",
-        description: result.error 
-          ? "Your code ran but encountered errors." 
-          : "Your code has been executed successfully.",
-        variant: result.error ? "destructive" : "default",
-      });
-    } catch (error) {
-      setOutput(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
-      setHasError(true);
-      
-      toast({
-        title: "Execution failed",
-        description: "An unexpected error occurred while running your code.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsRunning(false);
-    }
-  };
-
-  const createSandbox = () => {
-    return {
-      runPython: (code: string): Promise<{ output: string; error: boolean; errorType?: "runtime" | "syntax" | "type" | "general" }> => {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            try {
-              let output = "";
-              let error = false;
-              let errorType: "runtime" | "syntax" | "type" | "general" = "general";
-              const lines = code.split("\n");
-              
-              try {
-                let openBrackets = 0;
-                let openParens = 0;
-                let openBraces = 0;
-                
-                for (const line of lines) {
-                  openBrackets += (line.match(/\[/g) || []).length - (line.match(/\]/g) || []).length;
-                  openParens += (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
-                  openBraces += (line.match(/{/g) || []).length - (line.match(/}/g) || []).length;
-                  
-                  if (line.includes("print(") && !line.includes(")")) {
-                    throw new Error("Syntax error: unclosed parenthesis in print statement");
-                  }
-                }
-                
-                if (openBrackets !== 0 || openParens !== 0 || openBraces !== 0) {
-                  throw new Error("Syntax error: mismatched brackets, parentheses, or braces");
-                }
-              } catch (syntaxError) {
-                error = true;
-                errorType = "syntax";
-                output = syntaxError instanceof Error ? syntaxError.message : String(syntaxError);
-                setErrorType("syntax");
-                resolve({ output, error, errorType });
-                return;
-              }
-              
-              const variables: Record<string, string> = {};
-              
-              for (const line of lines) {
-                const assignmentMatch = line.trim().match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
-                if (assignmentMatch) {
-                  const varName = assignmentMatch[1];
-                  const value = assignmentMatch[2].trim();
-                  
-                  if (value.startsWith('"') || value.startsWith("'")) {
-                    variables[varName] = "string";
-                  } else if (!isNaN(Number(value))) {
-                    variables[varName] = "number";
-                  } else if (value === "True" || value === "False") {
-                    variables[varName] = "boolean";
-                  } else if (value.startsWith("[")) {
-                    variables[varName] = "list";
-                  } else if (value.startsWith("{")) {
-                    variables[varName] = "dict";
-                  }
-                }
-              }
-              
-              for (const line of lines) {
-                if (line.trim().startsWith("print(")) {
-                  const match = line.match(/print\((.*)\)/);
-                  if (match && match[1]) {
-                    let content = match[1].trim();
-                    
-                    if (variables[content]) {
-                      if (variables[content] === "string") {
-                        output += "[String variable output]\n";
-                      } else if (variables[content] === "number") {
-                        output += "[Number variable output]\n";
-                      } else if (variables[content] === "list") {
-                        output += "[List variable output]\n";
-                      } else if (variables[content] === "dict") {
-                        output += "[Dictionary variable output]\n";
-                      } else {
-                        output += "[Variable output]\n";
-                      }
-                    } 
-                    else if ((content.startsWith('"') && content.endsWith('"')) || 
-                        (content.startsWith("'") && content.endsWith("'"))) {
-                      output += content.substring(1, content.length - 1) + "\n";
-                    } 
-                    else if (!isNaN(Number(content))) {
-                      output += content + "\n";
-                    }
-                    else if (content.includes("+") || content.includes("-") || 
-                             content.includes("*") || content.includes("/")) {
-                      try {
-                        if (content.includes("'") && (content.includes("+") || content.includes("-") || 
-                            content.includes("*") || content.includes("/"))) {
-                          if (content.includes("+")) {
-                            let allStrings = true;
-                            const parts = content.split("+");
-                            for (const part of parts) {
-                              if (!(part.startsWith("'") || part.startsWith('"'))) {
-                                allStrings = false;
-                              }
-                            }
-                            
-                            if (!allStrings) {
-                              error = true;
-                              errorType = "type";
-                              output = "Cannot perform arithmetic operations between string and non-string";
-                              setErrorType("type");
-                              break;
-                            }
-                          } else {
-                            error = true;
-                            errorType = "type";
-                            output = "Cannot perform arithmetic operations on strings";
-                            setErrorType("type");
-                            break;
-                          }
-                        }
-                        
-                        const result = eval(content);
-                        output += result + "\n";
-                      } catch (e) {
-                        error = true;
-                        errorType = "runtime";
-                        output = "Error evaluating expression: " + (e instanceof Error ? e.message : String(e));
-                        setErrorType("runtime");
-                        break;
-                      }
-                    } else {
-                      output += "[Variable or expression output]\n";
-                    }
-                  }
-                }
-                else if (line.includes("def ") || line.includes("class ") || 
-                         line.trim().startsWith("if ") || line.trim().startsWith("for ") || 
-                         line.trim().startsWith("while ")) {
-                  if (output.indexOf("[Code structure detected]") === -1) {
-                    output += "[Code structure detected]\n";
-                  }
-                }
-              }
-  
-              if (output.trim() === "") {
-                output = "[No output]";
-              }
-              
-              resolve({ output, error, errorType });
-            } catch (error) {
-              setErrorType("runtime");
-              resolve({ 
-                output: `Error executing Python code: ${error instanceof Error ? error.message : String(error)}`, 
-                error: true,
-                errorType: "runtime"
-              });
-            }
-          }, 500);
-        });
-      },
-      
-      runSQL: (query: string): Promise<{ output: string; error: boolean; errorType?: "runtime" | "syntax" | "type" | "general" }> => {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            try {
-              let output = "";
-              let error = false;
-              let errorType: "runtime" | "syntax" | "type" | "general" = "general";
-              
-              const normalizedQuery = query.toLowerCase().trim();
-              
-              const singleQuotes = (query.match(/'/g) || []).length;
-              const doubleQuotes = (query.match(/"/g) || []).length;
-              
-              if (singleQuotes % 2 !== 0) {
-                error = true;
-                errorType = "syntax";
-                output = "Syntax error: Unclosed single quote";
-                setErrorType("syntax");
-                resolve({ output, error, errorType });
-                return;
-              }
-              
-              if (doubleQuotes % 2 !== 0) {
-                error = true;
-                errorType = "syntax";
-                output = "Syntax error: Unclosed double quote";
-                setErrorType("syntax");
-                resolve({ output, error, errorType });
-                return;
-              }
-              
-              if (normalizedQuery.startsWith("select")) {
-                if (!normalizedQuery.includes("from")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: SELECT statement must include FROM clause";
-                  setErrorType("syntax");
-                  resolve({ output, error, errorType });
-                  return;
-                }
-                
-                if (normalizedQuery.includes("from employees")) {
-                  output = `
-ID  | NAME      | POSITION      | SALARY
------------------------------------------
-1   | John Doe  | Developer     | 75000
-2   | Jane Smith| Designer      | 65000
-3   | Bob Jones | Manager       | 85000
-4   | Alice Wu  | Data Analyst  | 70000
-5   | Sam Lee   | Developer     | 72000
-                  `;
-                } else if (normalizedQuery.includes("from departments")) {
-                  output = `
-ID  | NAME          | LOCATION
------------------------------------------
-1   | Engineering   | Floor 3
-2   | Design        | Floor 2
-3   | Marketing     | Floor 1
-4   | HR            | Floor 1
-                  `;
-                } else if (normalizedQuery.includes("where") && !normalizedQuery.includes("=") && 
-                          !normalizedQuery.includes(">") && !normalizedQuery.includes("<") &&
-                          !normalizedQuery.includes("like") && !normalizedQuery.includes("in")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: WHERE clause must include a condition";
-                  setErrorType("syntax");
-                } else {
-                  output = "[Query executed - no results to display]";
-                }
-              } 
-              else if (normalizedQuery.startsWith("insert")) {
-                if (!normalizedQuery.includes("into") || !normalizedQuery.includes("values")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: INSERT statement must include INTO and VALUES clauses";
-                  setErrorType("syntax");
-                } else {
-                  output = "1 row(s) affected.";
-                }
-              }
-              else if (normalizedQuery.startsWith("update")) {
-                if (!normalizedQuery.includes("set")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: UPDATE statement must include SET clause";
-                  setErrorType("syntax");
-                } else {
-                  output = "2 row(s) affected.";
-                }
-              }
-              else if (normalizedQuery.startsWith("delete")) {
-                if (!normalizedQuery.includes("from")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: DELETE statement must include FROM clause";
-                  setErrorType("syntax");
-                } else {
-                  output = "1 row(s) affected.";
-                }
-              }
-              else if (normalizedQuery.includes("create table")) {
-                if (!normalizedQuery.includes("(") || !normalizedQuery.includes(")")) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: CREATE TABLE statement must define columns in parentheses";
-                  setErrorType("syntax");
-                } else {
-                  output = "Table created successfully.";
-                }
-              }
-              else if (normalizedQuery.includes("drop table") || 
-                      normalizedQuery.includes("drop database") ||
-                      normalizedQuery.includes("truncate table")) {
-                error = true;
-                errorType = "runtime";
-                output = "Error: Operation not permitted in practice environment";
-                setErrorType("runtime");
-              }
-              else if (normalizedQuery.trim() === "") {
-                output = "[No query provided]";
-              }
-              else {
-                const validPrefixes = ["select", "insert", "update", "delete", "create", "alter", "drop"];
-                const hasValidPrefix = validPrefixes.some(prefix => normalizedQuery.startsWith(prefix));
-                
-                if (!hasValidPrefix) {
-                  error = true;
-                  errorType = "syntax";
-                  output = "Syntax error: Invalid SQL statement. SQL statements should begin with SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, or DROP.";
-                  setErrorType("syntax");
-                } else {
-                  output = "Query executed successfully.";
-                }
-              }
-              
-              resolve({ output, error, errorType });
-            } catch (error) {
-              setErrorType("runtime");
-              resolve({ 
-                output: `Error executing SQL query: ${error instanceof Error ? error.message : String(error)}`, 
-                error: true,
-                errorType: "runtime" 
-              });
-            }
-          }, 500);
-        });
-      }
-    };
-  };
-
-  const renderLessonList = () => {
-    if (activeTab === "custom") {
-      return null;
-    }
-    
-    const currentCourse = courses[activeTab as "python" | "sql"];
-    
-    return (
-      <div className="space-y-6">
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="text-2xl font-bold">{currentCourse.title}</h2>
-              <p className="text-muted-foreground">{currentCourse.description}</p>
-            </div>
-            <div className="flex items-center px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
-              <Zap className="h-4 w-4 mr-1" />
-              <span className="font-medium">{userXP} XP</span>
-            </div>
-          </div>
-          <Progress value={currentCourse.progress} className="h-2 w-full bg-gray-200 dark:bg-gray-700" />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{currentCourse.completedLessons} completed</span>
-            <span>{currentCourse.totalLessons} total lessons</span>
-          </div>
-        </div>
-        
-        <Separator className="my-4" />
-        
-        {bookmarkedLessons.length > 0 && (
-          <div>
-            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <Bookmark className="h-4 w-4 text-primary" /> Bookmarked Lessons
-            </h3>
-            <ScrollArea className="h-[150px] pr-4 mb-6">
-              <div className="space-y-2">
-                {currentCourse.lessons
-                  .filter(lesson => bookmarkedLessons.includes(lesson.id))
-                  .map((lesson) => {
-                    const lessonIndex = currentCourse.lessons.findIndex(l => l.id === lesson.id);
-                    return (
-                      <Card 
-                        key={`bookmark-${lesson.id}`} 
-                        className={`cursor-pointer hover:border-primary/50 transition-all ${
-                          selectedLesson === lessonIndex ? 'border-primary' : ''
-                        }`}
-                        onClick={() => handleSelectLesson(lessonIndex)}
-                      >
-                        <div className="p-3 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />}
-                            <span className="text-sm font-medium">{lesson.title}</span>
-                          </div>
-                          <Badge variant="outline" className={`capitalize text-xs ${
-                            lesson.level === 'beginner' 
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
-                              : lesson.level === 'intermediate'
-                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
-                                : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                          }`}>
-                            {lesson.level}
-                          </Badge>
-                        </div>
-                      </Card>
-                    );
-                  })}
-              </div>
-            </ScrollArea>
-          </div>
-        )}
-        
-        <div className="space-y-4 mt-2">
-          {['Beginner', 'Intermediate', 'Advanced'].map((level) => (
-            <div key={level} className="space-y-3">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                {level === 'Beginner' 
-                  ? <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Beginner</Badge> 
-                  : level === 'Intermediate' 
-                    ? <Badge variant="outline" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">Intermediate</Badge>
-                    : <Badge variant="outline" className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">Advanced</Badge>
-                }
-              </h3>
-              
-              <div className="space-y-2">
-                {currentCourse.lessons
-                  .filter(lesson => lesson.level === level.toLowerCase())
-                  .map((lesson, idx) => {
-                    const lessonIndex = currentCourse.lessons.findIndex(l => l.id === lesson.id);
-                    const isBookmarked = bookmarkedLessons.includes(lesson.id);
-                    
-                    return (
-                      <Card 
-                        key={lesson.id} 
-                        className={`cursor-pointer hover:border-primary/50 transition-all ${
-                          selectedLesson === lessonIndex ? 'border-primary shadow-md' : ''
-                        }`}
-                      >
-                        <CardHeader className="p-4 flex flex-row items-center justify-between space-y-0">
-                          <div className="w-full" onClick={() => handleSelectLesson(lessonIndex)}>
-                            <CardTitle className="text-base flex items-center gap-2">
-                              {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500" />}
-                              {lesson.title}
-                            </CardTitle>
-                            <CardDescription>{lesson.shortDescription}</CardDescription>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleBookmark(lesson.id);
-                              }}
-                            >
-                              <Bookmark 
-                                className={`h-4 w-4 ${isBookmarked ? 'fill-primary text-primary' : 'text-muted-foreground'}`} 
-                              />
-                            </Button>
-                            <Badge variant="outline" className="flex items-center">
-                              <Zap className="h-3 w-3 mr-1 text-yellow-500" />
-                              {getLevelXP(lesson.level.toString())} XP
-                            </Badge>
-                            <ChevronRight 
-                              className="h-5 w-5 text-muted-foreground" 
-                              onClick={() => handleSelectLesson(lessonIndex)}
-                            />
-                          </div>
-                        </CardHeader>
-                      </Card>
-                    );
-                  })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
-  const renderLessonContent = () => {
-    if (activeTab === "custom") {
-      return <CustomCurriculum />;
-    }
-    
-    if (selectedLesson === null) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full min-h-[400px] space-y-4 text-center">
-          <BookOpen className="h-16 w-16 text-muted-foreground" />
-          <h3 className="text-xl font-medium">Select a lesson to start learning</h3>
-          <p className="text-muted-foreground max-w-md">
-            Choose a lesson from the list on the left to view its content and practice coding exercises.
-          </p>
-        </div>
-      );
-    }
-
-    const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson!];
-    const isBookmarked = bookmarkedLessons.includes(lesson.id);
-
-    return (
-      <div className="space-y-8">
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold flex items-center gap-2">
-              {lesson.title}
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 ml-1"
-                onClick={() => toggleBookmark(lesson.id)}
-              >
-                <Bookmark 
-                  className={`h-4 w-4 ${isBookmarked ? 'fill-primary text-primary' : 'text-muted-foreground'}`} 
-                />
-              </Button>
-            </h2>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className={`capitalize ${
-                lesson.level === 'beginner' 
-                  ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
-                  : lesson.level === 'intermediate'
-                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-              }`}>
-                {lesson.level}
-              </Badge>
-              <Badge variant="outline" className="flex items-center">
-                <Zap className="h-3 w-3 mr-1 text-yellow-500" />
-                {getLevelXP(lesson.level.toString())} XP
-              </Badge>
-            </div>
-          </div>
-          <p className="text-muted-foreground">{lesson.description}</p>
-        </div>
-
-        <Card className="border-l-4 border-l-primary">
-          <CardContent className="pt-6">
-            <h3 className="text-lg font-semibold mb-4">Explanation</h3>
-            <div className="prose dark:prose-invert max-w-none">
-              <div dangerouslySetInnerHTML={{ __html: lesson.explanation }} />
-            </div>
-          </CardContent>
-        </Card>
-
-        {lesson.exampleCode && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Example</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="bg-slate-950 text-slate-50 p-4 rounded-md overflow-x-auto">
-                <pre className="text-sm font-mono whitespace-pre-wrap">{lesson.exampleCode}</pre>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Practice Exercise</h3>
-          <Card className="border border-muted">
-            <CardContent className="pt-6">
-              <p className="mb-6">{lesson.practiceQuestion}</p>
-              
-              {activeTab === "sql" && (
-                <div className="mb-6">
-                  <SQLSchema />
-                </div>
-              )}
-              
-              <div className="mt-6 space-y-4">
-                <CodeEditor 
-                  language={activeTab as "python" | "sql"} 
-                  code={code} 
-                  onChange={setCode} 
-                  placeholder={`Write your ${activeTab === 'python' ? 'Python code' : 'SQL query'} here...`}
-                />
-                
-                <div className="flex justify-between items-center">
-                  {completedLesson && (
-                    <div className="flex items-center text-green-600 dark:text-green-400">
-                      <CheckCircle className="mr-2 h-5 w-5" />
-                      Exercise completed!
-                    </div>
-                  )}
-                  <div className="flex ml-auto">
-                    <Button 
-                      onClick={runCode} 
-                      disabled={isRunning}
-                      className={`px-4 py-2 ${completedLesson ? 'bg-green-600 hover:bg-green-700' : ''}`}
-                    >
-                      {isRunning ? (
-                        <>Running...</>
-                      ) : (
-                        <>
-                          <Play className="mr-2 h-4 w-4" />
-                          Run Code
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </div>
-                
-                <OutputTerminal 
-                  output={output} 
-                  isLoading={isRunning} 
-                  error={hasError} 
-                  errorType={errorType}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        
-        <div className="flex justify-between">
-          <Button 
-            variant="outline"
-            disabled={selectedLesson <= 0}
-            onClick={() => handleSelectLesson(selectedLesson - 1)}
-          >
-            Previous Lesson
-          </Button>
-          
-          <Button 
-            variant="outline"
-            disabled={selectedLesson >= courses[activeTab as "python" | "sql"].lessons.length - 1}
-            onClick={() => handleSelectLesson(selectedLesson + 1)}
-          >
-            Next Lesson
-          </Button>
-        </div>
-      </div>
-    );
-  };
-
+const Learn = ({ toggleDarkMode, isDarkMode }: LearnProps) => {
   return (
-    <AuthGuard>
-      <div className="min-h-screen flex flex-col">
-        <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
-        
-        <main className="flex-1 py-16 pt-28">
-          <div className="container px-4 md:px-6 max-w-7xl">
-            <div className="mb-8 space-y-2">
-              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">Learn to Code</h1>
-              <p className="text-muted-foreground">
-                Master SQL and Python with structured courses and hands-on practice
-              </p>
-            </div>
-            
-            <Tabs defaultValue={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-8">
-                <TabsTrigger value="python" className="flex items-center gap-1">
-                  <Code className="h-4 w-4" />
-                  Python Course
-                </TabsTrigger>
-                <TabsTrigger value="sql" className="flex items-center gap-1">
-                  <Database className="h-4 w-4" />
-                  SQL Course
-                </TabsTrigger>
-                <TabsTrigger value="custom" className="flex items-center gap-1">
-                  <PlusCircle className="h-4 w-4" />
-                  Custom Curriculum
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="python" className="mt-0">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  <div className="lg:col-span-4 xl:col-span-3">
-                    <Card className="sticky top-28 h-[calc(100vh-200px)] overflow-hidden flex flex-col">
-                      <CardHeader className="p-4 border-b">
-                        <CardTitle className="text-lg flex items-center">
-                          <Code className="h-4 w-4 mr-2" />
-                          Python Curriculum
-                        </CardTitle>
-                      </CardHeader>
-                      <ScrollArea className="flex-1 p-4">
-                        {renderLessonList()}
-                      </ScrollArea>
-                    </Card>
-                  </div>
-                  <div className="lg:col-span-8 xl:col-span-9">
-                    {renderLessonContent()}
-                  </div>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="sql" className="mt-0">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  <div className="lg:col-span-4 xl:col-span-3">
-                    <Card className="sticky top-28 h-[calc(100vh-200px)] overflow-hidden flex flex-col">
-                      <CardHeader className="p-4 border-b">
-                        <CardTitle className="text-lg flex items-center">
-                          <Database className="h-4 w-4 mr-2" />
-                          SQL Curriculum
-                        </CardTitle>
-                      </CardHeader>
-                      <ScrollArea className="flex-1 p-4">
-                        {renderLessonList()}
-                      </ScrollArea>
-                    </Card>
-                  </div>
-                  <div className="lg:col-span-8 xl:col-span-9">
-                    {renderLessonContent()}
-                  </div>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="custom" className="mt-0">
-                <div className="grid grid-cols-1 gap-8">
-                  {renderLessonContent()}
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-        </main>
-        
-        <Footer />
-        
-        <CertificateDialog
-          isOpen={showCertificate}
-          onOpenChange={setShowCertificate}
-          courseName={activeTab === "python" ? "Python" : "SQL"}
-          difficulty={selectedLesson !== null ? courses[activeTab as "python" | "sql"].lessons[selectedLesson].level : "beginner"}
-          courseType={activeTab as "python" | "sql"}
-        />
-      </div>
-    </AuthGuard>
+    <Router>
+      <Routes>
+        <Route path="/" element={<CourseOverview toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/create" element={<CreateLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/manage" element={<ManageLessons toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      </Routes>
+    </Router>
   );
 };
 
-export default Learn;
+const CourseOverview = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const { data: categoriesData, error: categoriesError } = await supabase
+          .from('categories')
+          .select('*')
+          .order('order', { ascending: true });
 
+        if (categoriesError) {
+          console.error("Error fetching categories:", categoriesError);
+          toast({
+            title: "Error fetching categories",
+            description: "Failed to load categories. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          setCategories(categoriesData || []);
+        }
+
+        const { data: lessonsData, error: lessonsError } = await supabase
+          .from('lessons')
+          .select('*')
+          .order('order', { ascending: true });
+
+        if (lessonsError) {
+          console.error("Error fetching lessons:", lessonsError);
+          toast({
+            title: "Error fetching lessons",
+            description: "Failed to load lessons. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          setLessons(lessonsData || []);
+        }
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast({
+          title: "Unexpected error",
+          description: "An unexpected error occurred. Please try again later.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, [toast]);
+
+  const isAdmin = user?.email === 'admin@codemia.com';
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+
+      <main className="flex-1 py-16 pt-28">
+        <div className="container px-4 md:px-6">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-3xl font-bold">Learn</h1>
+            {isAdmin && (
+              <Button onClick={() => navigate('/learn/manage')}>
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Manage Lessons
+              </Button>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {[...Array(6)].map((_, i) => (
+                <Card key={i}>
+                  <CardHeader>
+                    <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
+                    <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-24" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <>
+              {categories.map((category) => (
+                <div key={category.id} className="mb-8">
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-semibold">{category.name}</h2>
+                    <Link to={`/learn/category/${category.id}`} className="text-primary hover:underline">
+                      View All
+                    </Link>
+                  </div>
+                  <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                    {lessons
+                      .filter((lesson) => lesson.category === category.name)
+                      .slice(0, 3)
+                      .map((lesson) => (
+                        <Card key={lesson.id} className="transition-shadow hover:shadow-md">
+                          <CardHeader>
+                            <CardTitle>{lesson.title}</CardTitle>
+                            <CardDescription>{category.name}</CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-sm text-muted-foreground">{lesson.description}</p>
+                            <Badge className="mt-2" variant="secondary">
+                              <span className={getLevelColor(lesson.level)}>{lesson.level}</span>
+                            </Badge>
+                          </CardContent>
+                          <CardFooter className="flex justify-between items-center">
+                            <Link to={`/learn/lesson/${lesson.id}`}>
+                              <Button size="sm">Start Learning</Button>
+                            </Link>
+                            <span className="text-sm text-muted-foreground">{lesson.xp} XP</span>
+                          </CardFooter>
+                        </Card>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+const CategoryView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const { categoryId } = useParams<{ categoryId: string }>();
+  const [category, setCategory] = useState<Category | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchCategoryAndLessons = async () => {
+      if (!categoryId) {
+        toast({
+          title: "Invalid Category",
+          description: "The category ID is missing.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+        return;
+      }
+
+      try {
+        const { data: categoryData, error: categoryError } = await supabase
+          .from('categories')
+          .select('*')
+          .eq('id', categoryId)
+          .single();
+
+        if (categoryError) {
+          console.error("Error fetching category:", categoryError);
+          toast({
+            title: "Error fetching category",
+            description: "Failed to load category. Please try again.",
+            variant: "destructive",
+          });
+          navigate('/learn');
+          return;
+        } else {
+          setCategory(categoryData);
+        }
+
+        const { data: lessonsData, error: lessonsError } = await supabase
+          .from('lessons')
+          .select('*')
+          .eq('category', categoryData?.name)
+          .order('order', { ascending: true });
+
+        if (lessonsError) {
+          console.error("Error fetching lessons:", lessonsError);
+          toast({
+            title: "Error fetching lessons",
+            description: "Failed to load lessons. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          setLessons(lessonsData || []);
+        }
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast({
+          title: "Unexpected error",
+          description: "An unexpected error occurred. Please try again later.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategoryAndLessons();
+  }, [categoryId, toast, navigate]);
+
+  const isAdmin = user?.email === 'admin@codemia.com';
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+
+      <main className="flex-1 py-16 pt-28">
+        <div className="container px-4 md:px-6">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <Button variant="ghost" onClick={() => navigate('/learn')}>
+                <Book className="mr-2 h-4 w-4" />
+                Back to Course Overview
+              </Button>
+              <h1 className="text-3xl font-bold mt-2">{category?.name}</h1>
+            </div>
+            {isAdmin && (
+              <Button onClick={() => navigate('/learn/manage')}>
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Manage Lessons
+              </Button>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {[...Array(9)].map((_, i) => (
+                <Card key={i}>
+                  <CardHeader>
+                    <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
+                    <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-24" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {lessons.map((lesson) => (
+                <Card key={lesson.id} className="transition-shadow hover:shadow-md">
+                  <CardHeader>
+                    <CardTitle>{lesson.title}</CardTitle>
+                    <CardDescription>{category?.name}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">{lesson.description}</p>
+                    <Badge className="mt-2" variant="secondary">
+                      <span className={getLevelColor(lesson.level)}>{lesson.level}</span>
+                    </Badge>
+                  </CardContent>
+                  <CardFooter className="flex justify-between items-center">
+                    <Link to={`/learn/lesson/${lesson.id}`}>
+                      <Button size="sm">Start Learning</Button>
+                    </Link>
+                    <span className="text-sm text-muted-foreground">{lesson.xp} XP</span>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const { lessonId } = useParams<{ lessonId: string }>();
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [completed, setCompleted] = useState(false);
+  const [userProgress, setUserProgress] = useState<UserProgress | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchLesson = async () => {
+      if (!lessonId) {
+        toast({
+          title: "Invalid Lesson",
+          description: "The lesson ID is missing.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+        return;
+      }
+
+      try {
+        const { data: lessonData, error: lessonError } = await supabase
+          .from('lessons')
+          .select('*')
+          .eq('id', lessonId)
+          .single();
+
+        if (lessonError) {
+          console.error("Error fetching lesson:", lessonError);
+          toast({
+            title: "Error fetching lesson",
+            description: "Failed to load lesson. Please try again.",
+            variant: "destructive",
+          });
+          navigate('/learn');
+          return;
+        } else {
+          setLesson(lessonData);
+        }
+
+        // Fetch user progress
+        if (user) {
+          const { data: progressData, error: progressError } = await supabase
+            .from('user_lessons')
+            .select('*')
+            .eq('lesson_id', lessonId)
+            .eq('user_id', user.id)
+            .single();
+
+          if (progressError) {
+            console.error("Error fetching user progress:", progressError);
+          } else {
+            setUserProgress(progressData);
+            setCompleted(progressData?.completed || false);
+          }
+        }
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast({
+          title: "Unexpected error",
+          description: "An unexpected error occurred. Please try again later.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLesson();
+  }, [lessonId, toast, navigate, user]);
+
+  const markAsComplete = async () => {
+    if (!user || !lesson) return;
+
+    setIsSaving(true);
+    try {
+      if (userProgress) {
+        // Update existing progress
+        const { error } = await supabase
+          .from('user_lessons')
+          .update({ completed: true })
+          .eq('lesson_id', lessonId)
+          .eq('user_id', user.id);
+
+        if (error) {
+          console.error("Error updating lesson progress:", error);
+          toast({
+            title: "Error updating progress",
+            description: "Failed to update lesson progress. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          setCompleted(true);
+          setUserProgress({ ...userProgress, completed: true });
+          toast({
+            title: "Lesson Completed",
+            description: `Congratulations! You've completed ${lesson.title}.`,
+          });
+          
+          // Award XP
+          addUserXP(lesson.xp);
+        }
+      } else {
+        // Create new progress record
+        const { error } = await supabase
+          .from('user_lessons')
+          .insert({
+            lesson_id: lessonId,
+            user_id: user.id,
+            completed: true,
+            attempts: 0,
+            score: 0,
+            last_attempted: new Date().toISOString(),
+          });
+
+        if (error) {
+          console.error("Error creating lesson progress:", error);
+          toast({
+            title: "Error creating progress",
+            description: "Failed to create lesson progress. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          setCompleted(true);
+          setUserProgress({ lesson_id: parseInt(lessonId), completed: true });
+          toast({
+            title: "Lesson Completed",
+            description: `Congratulations! You've completed ${lesson.title}.`,
+          });
+          
+          // Award XP
+          addUserXP(lesson.xp);
+        }
+      }
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      toast({
+        title: "Unexpected error",
+        description: "An unexpected error occurred. Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const isAdmin = user?.email === 'admin@codemia.com';
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+
+      <main className="flex-1 py-16 pt-28">
+        <div className="container px-4 md:px-6">
+          {loading ? (
+            <Card>
+              <CardHeader>
+                <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
+                <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-48" />
+              </CardContent>
+              <CardFooter>
+                <Skeleton className="h-10 w-24" />
+              </CardFooter>
+            </Card>
+          ) : (
+            <>
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <Button variant="ghost" onClick={() => navigate(`/learn/category/${lesson?.category}`)}>
+                    <Book className="mr-2 h-4 w-4" />
+                    Back to Category
+                  </Button>
+                  <h1 className="text-3xl font-bold mt-2">{lesson?.title}</h1>
+                </div>
+                {isAdmin && (
+                  <div className="space-x-2">
+                    <Button variant="outline" onClick={() => navigate(`/learn/edit/${lessonId}`)}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit Lesson
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete Lesson
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the lesson
+                            and all associated data.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={async () => {
+                            try {
+                              const { error } = await supabase
+                                .from('lessons')
+                                .delete()
+                                .eq('id', lessonId);
+
+                              if (error) {
+                                console.error("Error deleting lesson:", error);
+                                toast({
+                                  title: "Error deleting lesson",
+                                  description: "Failed to delete lesson. Please try again.",
+                                  variant: "destructive",
+                                });
+                              } else {
+                                toast({
+                                  title: "Lesson Deleted",
+                                  description: "The lesson has been successfully deleted.",
+                                });
+                                navigate(`/learn/category/${lesson?.category}`);
+                              }
+                            } catch (error) {
+                              console.error("Unexpected error:", error);
+                              toast({
+                                title: "Unexpected error",
+                                description: "An unexpected error occurred. Please try again later.",
+                                variant: "destructive",
+                              });
+                            }
+                          }}>Continue</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                )}
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{lesson?.title}</CardTitle>
+                  <CardDescription>{lesson?.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {lesson?.video_url && (
+                    <div className="aspect-w-16 aspect-h-9 mb-4">
+                      <iframe
+                        src={lesson.video_url}
+                        title="Lesson Video"
+                        allowFullScreen
+                      ></iframe>
+                    </div>
+                  )}
+                  <div dangerouslySetInnerHTML={{ __html: lesson?.content || '' }} />
+                </CardContent>
+                <CardFooter className="flex justify-between items-center">
+                  <div>
+                    {completed ? (
+                      <Badge variant="outline">
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Completed
+                      </Badge>
+                    ) : (
+                      <Button onClick={() => setShowConfirmation(true)} disabled={isSaving}>
+                        {isSaving ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          "Mark as Complete"
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                  <div className="space-x-2">
+                    <Link to={`/learn/lesson/${lessonId}/quiz`}>
+                      <Button variant="secondary" size="sm">
+                        Take Quiz
+                      </Button>
+                    </Link>
+                    <Link to={`/learn/lesson/${lessonId}/feedback`}>
+                      <Button variant="secondary" size="sm">
+                        Give Feedback
+                      </Button>
+                    </Link>
+                  </div>
+                </CardFooter>
+              </Card>
+
+              <AlertDialog open={showConfirmation} onOpenChange={setShowConfirmation}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Mark Lesson as Complete?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to mark this lesson as complete? You will earn {lesson?.xp} XP.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowConfirmation(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => {
+                      markAsComplete();
+                      setShowConfirmation(false);
+                    }} disabled={isSaving}>
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        "Confirm"
+                      )}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const { lessonId } = useParams<{ lessonId: string }>();
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [answers, setAnswers] = useState<{ [key: number]: string }>({});
+  const [score, setScore] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchQuiz = async () => {
+      if (!lessonId) {
+        toast({
+          title: "Invalid Lesson",
+          description: "The lesson ID is missing.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+        return;
+      }
+
+      try {
+        const { data: lessonData, error: lessonError } = await supabase
+          .from('lessons')
+          .select('*')
+          .eq('id', lessonId)
+          .single();
+
+        if (lessonError) {
+          console.error("Error fetching lesson:", lessonError);
+          toast({
+            title: "Error fetching lesson",
+            description: "Failed to load lesson. Please try again.",
+            variant: "destructive",
+          });
+          navigate('/learn');
+          return;
+        } else {
+          setLesson(lessonData);
+        }
+
+        const { data: quizData, error: quizError } = await supabase
+          .from('quiz_questions')
+          .select('*')
+          .eq('lesson_id', lessonId);
+
+        if (quizError) {
+          console.error("Error fetching quiz questions:", quizError);
+          toast({
+            title: "Error fetching quiz",
+            description: "Failed to load quiz questions. Please try again.",
+            variant: "destructive",
+          });
+          navigate(`/learn/lesson/${lessonId}`);
+          return;
+        } else {
+          setQuestions(quizData || []);
+        }
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast({
+          title: "Unexpected error",
+          description: "An unexpected error occurred. Please try again later.",
+          variant: "destructive",
+        });
+        navigate('/learn');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQuiz();
+  }, [lessonId, toast, navigate]);
+
+  const handleAnswerChange = (questionId: number, answer: string) => {
+    setAnswers({ ...answers, [questionId]: answer });
+  };
+
+  const handleSubmit = async () => {
+    if (!user || !lesson) return;
+
+    let correctAnswers = 0;
+    questions.forEach((question) => {
+      if (answers[question.id] === question.correct_answer) {
+        correctAnswers++;
+      }
+    });
+
+    const calculatedScore = (correctAnswers / questions.length) * 100;
+    setScore(calculatedScore);
+    setSubmitted(true);
+
+    try {
+      // Fetch existing user lesson data
+      let { data: lessonData, error: lessonError } = await supabase
+        .from('user_lessons')
+        .select('*')
+        .eq('lesson_id', lessonId)
+        .eq('user_id', user.id)
+        .single();
+
+      if (lessonError && lessonError.message.includes('No rows found')) {
+        lessonData = null;
+      } else if (lessonError) {
+        console.error("Error fetching user lesson data:", lessonError);
+        toast({
+          title: "Error fetching data",
+          description: "Failed to retrieve your previous attempts. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (lessonData) {
+        // Update existing record
+        const { error: updateError } = await supabase
+          .from('user_lessons')
+          .update({
+            attempts: lessonData.attempts + 1,
+            score: calculatedScore,
+            last_attempted: new Date().toISOString(),
+          })
+          .eq('lesson_id', lessonId)
+          .eq('user_id', user.id);
+
+        if (updateError) {
+          console.error("Error updating user lesson data:", updateError);
+          toast({
+            title: "Error updating data",
+            description: "Failed to save your score. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Quiz Submitted",
+            description: `Your score: ${calculatedScore.toFixed(2)}%`,
+          });
+        }
+      } else {
+        // Create new record
+        const { error: insertError } = await supabase
+          .from('user_lessons')
+          .insert({
+            lesson_id: lessonId,
+            user_id: user.id,
+            completed: false,
+            attempts: 1,
+            score: calculatedScore,
+            last_attempted: new Date().toISOString(),
+          });
+
+        if (insertError) {
+          console.error("Error inserting user lesson data:", insertError);
+          toast({
+            title: "Error saving data",
+            description: "Failed to save your score. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Quiz Submitted",
+            description: `Your score: ${calculatedScore.toFixed(2)}%`,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      toast({
+        title: "Unexpected error",
+        description: "An unexpected error occurred. Please try again later.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+
+      <main className="flex-1 py-16 pt-28">
+        <div className="container px-4 md:px-6">
+          {loading ? (
+            <Card>
+              <CardHeader>
+                <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
+                <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+              </CardHeader>
+              <CardContent>
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="mb-4">

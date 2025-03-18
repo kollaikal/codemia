@@ -7,6 +7,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LogoIcon from './components/LogoIcon';
+import { DarkModeProps } from './types/common';
 
 const Home = lazy(() => import('./pages/Index'));
 const Login = lazy(() => import('./pages/Login'));
