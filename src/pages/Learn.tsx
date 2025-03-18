@@ -169,7 +169,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           
           setCompletedLesson(true);
           
-          const xpAmount = getLevelXP(lesson.level);
+          const xpAmount = getLevelXP(lesson.level.toString());
           addUserXP(xpAmount);
           setUserXP(getUserXP());
           
@@ -304,6 +304,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                             content.includes("*") || content.includes("/"))) {
                           if (content.includes("+")) {
                             let allStrings = true;
+                            const parts = content.split("+");
                             for (const part of parts) {
                               if (!(part.startsWith("'") || part.startsWith('"'))) {
                                 allStrings = false;
@@ -908,3 +909,5 @@ ID  | NAME          | LOCATION
 };
 
 export default Learn;
+
+
