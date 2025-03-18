@@ -1,10 +1,11 @@
+
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Loading from './components/Loading';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LogoIcon from './components/LogoIcon';
 
 const Home = lazy(() => import('./pages/Index'));
@@ -18,6 +19,32 @@ const Contact = lazy(() => import('./pages/Contact'));
 const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+// Inner app component to access theme context
+const AppRoutes = () => {
+  const { isDarkMode, toggleDarkMode } = useTheme();
+  
+  return (
+    <Router>
+      <ErrorBoundary>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/update-profile" element={<UpdateProfile />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/practice" element={<Practice />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+    </Router>
+  );
+};
+
 function App() {
   return (
     <>
@@ -25,24 +52,7 @@ function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <Router>
-              <ErrorBoundary>
-                <Suspense fallback={<Loading />}>
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
-                    <Route path="/forgot-password" element={<ForgotPassword />} />
-                    <Route path="/update-profile" element={<UpdateProfile />} />
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/practice" element={<Practice />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
-              </ErrorBoundary>
-            </Router>
+            <AppRoutes />
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>
