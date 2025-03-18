@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -38,7 +37,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
   const { courseId, lessonId } = useParams();
 
-  // Initialize bookmarked lessons from localStorage
   useEffect(() => {
     const saved = localStorage.getItem('codemia_bookmarks');
     if (saved) {
@@ -50,13 +48,11 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }
   }, []);
 
-  // Save bookmarks to localStorage when they change
   useEffect(() => {
     localStorage.setItem('codemia_bookmarks', JSON.stringify(bookmarkedLessons));
   }, [bookmarkedLessons]);
 
   useEffect(() => {
-    // Check login
     if (!checkLoginRequired()) return;
     
     if (courseId) {
@@ -79,7 +75,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       }
     }
     
-    // Update user XP periodically
     const interval = setInterval(() => {
       setUserXP(getUserXP());
     }, 5000);
@@ -132,17 +127,14 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const checkCompletionCriteria = (result: { output: string; error: boolean }, lesson: any) => {
     if (result.error) return false;
     
-    // Basic completion check - whether output is not empty and no errors
     if (result.output && !result.output.includes("[No output]") && 
         activeTab === "python" && lesson.expectedOutput) {
-      // Compare with expected output (strip whitespace for flexibility)
       const normalizedOutput = result.output.trim().replace(/\s+/g, " ");
       const normalizedExpected = lesson.expectedOutput.trim().replace(/\s+/g, " ");
       
       return normalizedOutput.includes(normalizedExpected);
     }
     
-    // More sophisticated checks could be added here
     return !result.error && result.output && !result.output.includes("[No output]");
   };
 
@@ -165,25 +157,18 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       setHasError(result.error);
       
       if (!result.error) {
-        // Check if this completes the lesson
         const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
         const isComplete = checkCompletionCriteria(result, lesson);
         
         if (isComplete && !lesson.completed) {
-          // Mark lesson as completed in-memory
           lesson.completed = true;
-          
-          // Update completedLessons count
           courses[activeTab as "python" | "sql"].completedLessons += 1;
-          
-          // Calculate progress
           courses[activeTab as "python" | "sql"].progress = 
             (courses[activeTab as "python" | "sql"].completedLessons / 
              courses[activeTab as "python" | "sql"].totalLessons) * 100;
           
           setCompletedLesson(true);
           
-          // Award XP
           const xpAmount = getLevelXP(lesson.level);
           addUserXP(xpAmount);
           setUserXP(getUserXP());
@@ -194,7 +179,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             variant: "default",
           });
           
-          // Check if all lessons of this level are completed for certificate
           const levelLessons = courses[activeTab as "python" | "sql"].lessons.filter(
             l => l.level === lesson.level
           );
@@ -238,9 +222,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               let errorType: "runtime" | "syntax" | "type" | "general" = "general";
               const lines = code.split("\n");
               
-              // Check for syntax errors
               try {
-                // Very basic syntax checking
                 let openBrackets = 0;
                 let openParens = 0;
                 let openBraces = 0;
@@ -267,7 +249,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 return;
               }
               
-              // Basic type checking
               const variables: Record<string, string> = {};
               
               for (const line of lines) {
@@ -290,14 +271,12 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 }
               }
               
-              // Execute the code
               for (const line of lines) {
                 if (line.trim().startsWith("print(")) {
                   const match = line.match(/print\((.*)\)/);
                   if (match && match[1]) {
                     let content = match[1].trim();
                     
-                    // Type checking in print statements
                     if (variables[content]) {
                       if (variables[content] === "string") {
                         output += "[String variable output]\n";
@@ -321,12 +300,9 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     else if (content.includes("+") || content.includes("-") || 
                              content.includes("*") || content.includes("/")) {
                       try {
-                        // Check for type errors in expressions
                         if (content.includes("'") && (content.includes("+") || content.includes("-") || 
                             content.includes("*") || content.includes("/"))) {
                           if (content.includes("+")) {
-                            // String concatenation is allowed
-                            const parts = content.split("+").map(p => p.trim());
                             let allStrings = true;
                             for (const part of parts) {
                               if (!(part.startsWith("'") || part.startsWith('"'))) {
@@ -398,10 +374,8 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               let error = false;
               let errorType: "runtime" | "syntax" | "type" | "general" = "general";
               
-              // Basic SQL syntax validation
               const normalizedQuery = query.toLowerCase().trim();
               
-              // Check for unclosed quotes
               const singleQuotes = (query.match(/'/g) || []).length;
               const doubleQuotes = (query.match(/"/g) || []).length;
               
@@ -423,7 +397,6 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 return;
               }
               
-              // Check for basic SQL syntax
               if (normalizedQuery.startsWith("select")) {
                 if (!normalizedQuery.includes("from")) {
                   error = true;
@@ -516,7 +489,6 @@ ID  | NAME          | LOCATION
                 output = "[No query provided]";
               }
               else {
-                // Check if it's a valid SQL statement
                 const validPrefixes = ["select", "insert", "update", "delete", "create", "alter", "drop"];
                 const hasValidPrefix = validPrefixes.some(prefix => normalizedQuery.startsWith(prefix));
                 
@@ -666,7 +638,7 @@ ID  | NAME          | LOCATION
                             </Button>
                             <Badge variant="outline" className="flex items-center">
                               <Zap className="h-3 w-3 mr-1 text-yellow-500" />
-                              {getLevelXP(lesson.level)} XP
+                              {getLevelXP(lesson.level.toString())} XP
                             </Badge>
                             <ChevronRight 
                               className="h-5 w-5 text-muted-foreground" 
@@ -702,7 +674,7 @@ ID  | NAME          | LOCATION
       );
     }
 
-    const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
+    const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson!];
     const isBookmarked = bookmarkedLessons.includes(lesson.id);
 
     return (
@@ -734,7 +706,7 @@ ID  | NAME          | LOCATION
               </Badge>
               <Badge variant="outline" className="flex items-center">
                 <Zap className="h-3 w-3 mr-1 text-yellow-500" />
-                {getLevelXP(lesson.level)} XP
+                {getLevelXP(lesson.level.toString())} XP
               </Badge>
             </div>
           </div>
@@ -923,7 +895,6 @@ ID  | NAME          | LOCATION
         
         <Footer />
         
-        {/* Certificate Dialog */}
         <CertificateDialog
           isOpen={showCertificate}
           onOpenChange={setShowCertificate}
