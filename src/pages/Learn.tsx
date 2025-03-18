@@ -1,12 +1,13 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Code, Database, BookOpen, ChevronRight, Play, Trophy, CheckCircle, PlusCircle, AlertCircle, Zap } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { Code, Database, BookOpen, ChevronRight, Play, Trophy, CheckCircle, PlusCircle, AlertCircle, Zap, Bookmark, Star } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CodeEditor from "@/components/CodeEditor";
@@ -19,6 +20,7 @@ import CustomCurriculum from "@/components/CustomCurriculum";
 import AuthGuard from "@/components/AuthGuard";
 import { checkLoginRequired, addUserXP, getUserXP, getLevelXP } from "@/lib/utils";
 import CertificateDialog from "@/components/CertificateDialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [activeTab, setActiveTab] = useState<"python" | "sql" | "custom">("python");
@@ -31,9 +33,27 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [completedLesson, setCompletedLesson] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
   const [userXP, setUserXP] = useState(getUserXP());
+  const [bookmarkedLessons, setBookmarkedLessons] = useState<string[]>([]);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { courseId, lessonId } = useParams();
+
+  // Initialize bookmarked lessons from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('codemia_bookmarks');
+    if (saved) {
+      try {
+        setBookmarkedLessons(JSON.parse(saved));
+      } catch (e) {
+        console.error('Error loading bookmarks:', e);
+      }
+    }
+  }, []);
+
+  // Save bookmarks to localStorage when they change
+  useEffect(() => {
+    localStorage.setItem('codemia_bookmarks', JSON.stringify(bookmarkedLessons));
+  }, [bookmarkedLessons]);
 
   useEffect(() => {
     // Check login
@@ -54,6 +74,7 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         if (lesson) {
           setCode(lesson.initialCode || "");
           setOutput("");
+          setCompletedLesson(!!lesson.completed);
         }
       }
     }
@@ -84,13 +105,29 @@ const Learn = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     if (!checkLoginRequired()) return;
     
     setSelectedLesson(lessonIndex);
-    setCompletedLesson(false);
+    setCompletedLesson(!!courses[activeTab as "python" | "sql"].lessons[lessonIndex].completed);
     navigate(`/learn/${activeTab}/${lessonIndex + 1}`, { replace: true });
     
     const lesson = courses[activeTab as "python" | "sql"].lessons[lessonIndex];
     setCode(lesson.initialCode || "");
     setOutput("");
   };
+
+  const toggleBookmark = useCallback((lessonId: string) => {
+    setBookmarkedLessons(current => {
+      const isBookmarked = current.includes(lessonId);
+      
+      if (isBookmarked) {
+        return current.filter(id => id !== lessonId);
+      } else {
+        toast({
+          title: "Lesson Bookmarked",
+          description: "You can find this lesson in your bookmarked lessons.",
+        });
+        return [...current, lessonId];
+      }
+    });
+  }, [toast]);
 
   const checkCompletionCriteria = (result: { output: string; error: boolean }, lesson: any) => {
     if (result.error) return false;
@@ -523,23 +560,72 @@ ID  | NAME          | LOCATION
               <h2 className="text-2xl font-bold">{currentCourse.title}</h2>
               <p className="text-muted-foreground">{currentCourse.description}</p>
             </div>
-            <div className="flex items-center">
-              <Zap className="h-5 w-5 text-yellow-500 mr-1" />
+            <div className="flex items-center px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+              <Zap className="h-4 w-4 mr-1" />
               <span className="font-medium">{userXP} XP</span>
             </div>
           </div>
-          <Progress value={currentCourse.progress} className="h-2 w-full" />
+          <Progress value={currentCourse.progress} className="h-2 w-full bg-gray-200 dark:bg-gray-700" />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>{currentCourse.completedLessons} completed</span>
             <span>{currentCourse.totalLessons} total lessons</span>
           </div>
         </div>
         
-        <div className="space-y-4 mt-8">
+        <Separator className="my-4" />
+        
+        {bookmarkedLessons.length > 0 && (
+          <div>
+            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <Bookmark className="h-4 w-4 text-primary" /> Bookmarked Lessons
+            </h3>
+            <ScrollArea className="h-[150px] pr-4 mb-6">
+              <div className="space-y-2">
+                {currentCourse.lessons
+                  .filter(lesson => bookmarkedLessons.includes(lesson.id))
+                  .map((lesson) => {
+                    const lessonIndex = currentCourse.lessons.findIndex(l => l.id === lesson.id);
+                    return (
+                      <Card 
+                        key={`bookmark-${lesson.id}`} 
+                        className={`cursor-pointer hover:border-primary/50 transition-all ${
+                          selectedLesson === lessonIndex ? 'border-primary' : ''
+                        }`}
+                        onClick={() => handleSelectLesson(lessonIndex)}
+                      >
+                        <div className="p-3 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />}
+                            <span className="text-sm font-medium">{lesson.title}</span>
+                          </div>
+                          <Badge variant="outline" className={`capitalize text-xs ${
+                            lesson.level === 'beginner' 
+                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
+                              : lesson.level === 'intermediate'
+                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                          }`}>
+                            {lesson.level}
+                          </Badge>
+                        </div>
+                      </Card>
+                    );
+                  })}
+              </div>
+            </ScrollArea>
+          </div>
+        )}
+        
+        <div className="space-y-4 mt-2">
           {['Beginner', 'Intermediate', 'Advanced'].map((level) => (
             <div key={level} className="space-y-3">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                {level === 'Beginner' ? '🔰' : level === 'Intermediate' ? '🔷' : '🔶'} {level}
+                {level === 'Beginner' 
+                  ? <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Beginner</Badge> 
+                  : level === 'Intermediate' 
+                    ? <Badge variant="outline" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">Intermediate</Badge>
+                    : <Badge variant="outline" className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">Advanced</Badge>
+                }
               </h3>
               
               <div className="space-y-2">
@@ -547,16 +633,17 @@ ID  | NAME          | LOCATION
                   .filter(lesson => lesson.level === level.toLowerCase())
                   .map((lesson, idx) => {
                     const lessonIndex = currentCourse.lessons.findIndex(l => l.id === lesson.id);
+                    const isBookmarked = bookmarkedLessons.includes(lesson.id);
+                    
                     return (
                       <Card 
                         key={lesson.id} 
                         className={`cursor-pointer hover:border-primary/50 transition-all ${
-                          selectedLesson === lessonIndex ? 'border-primary' : ''
+                          selectedLesson === lessonIndex ? 'border-primary shadow-md' : ''
                         }`}
-                        onClick={() => handleSelectLesson(lessonIndex)}
                       >
                         <CardHeader className="p-4 flex flex-row items-center justify-between space-y-0">
-                          <div>
+                          <div className="w-full" onClick={() => handleSelectLesson(lessonIndex)}>
                             <CardTitle className="text-base flex items-center gap-2">
                               {lesson.completed && <CheckCircle className="h-4 w-4 text-green-500" />}
                               {lesson.title}
@@ -564,11 +651,27 @@ ID  | NAME          | LOCATION
                             <CardDescription>{lesson.shortDescription}</CardDescription>
                           </div>
                           <div className="flex items-center gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleBookmark(lesson.id);
+                              }}
+                            >
+                              <Bookmark 
+                                className={`h-4 w-4 ${isBookmarked ? 'fill-primary text-primary' : 'text-muted-foreground'}`} 
+                              />
+                            </Button>
                             <Badge variant="outline" className="flex items-center">
                               <Zap className="h-3 w-3 mr-1 text-yellow-500" />
                               {getLevelXP(lesson.level)} XP
                             </Badge>
-                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            <ChevronRight 
+                              className="h-5 w-5 text-muted-foreground" 
+                              onClick={() => handleSelectLesson(lessonIndex)}
+                            />
                           </div>
                         </CardHeader>
                       </Card>
@@ -600,14 +703,35 @@ ID  | NAME          | LOCATION
     }
 
     const lesson = courses[activeTab as "python" | "sql"].lessons[selectedLesson];
+    const isBookmarked = bookmarkedLessons.includes(lesson.id);
 
     return (
       <div className="space-y-8">
         <div>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">{lesson.title}</h2>
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              {lesson.title}
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 ml-1"
+                onClick={() => toggleBookmark(lesson.id)}
+              >
+                <Bookmark 
+                  className={`h-4 w-4 ${isBookmarked ? 'fill-primary text-primary' : 'text-muted-foreground'}`} 
+                />
+              </Button>
+            </h2>
             <div className="flex items-center gap-2">
-              <Badge variant="outline">{lesson.level.charAt(0).toUpperCase() + lesson.level.slice(1)}</Badge>
+              <Badge variant="outline" className={`capitalize ${
+                lesson.level === 'beginner' 
+                  ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
+                  : lesson.level === 'intermediate'
+                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+              }`}>
+                {lesson.level}
+              </Badge>
               <Badge variant="outline" className="flex items-center">
                 <Zap className="h-3 w-3 mr-1 text-yellow-500" />
                 {getLevelXP(lesson.level)} XP
@@ -617,72 +741,100 @@ ID  | NAME          | LOCATION
           <p className="text-muted-foreground">{lesson.description}</p>
         </div>
 
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Explanation</h3>
-          <div className="prose dark:prose-invert max-w-none">
-            <div dangerouslySetInnerHTML={{ __html: lesson.explanation }} />
-          </div>
-        </div>
+        <Card className="border-l-4 border-l-primary">
+          <CardContent className="pt-6">
+            <h3 className="text-lg font-semibold mb-4">Explanation</h3>
+            <div className="prose dark:prose-invert max-w-none">
+              <div dangerouslySetInnerHTML={{ __html: lesson.explanation }} />
+            </div>
+          </CardContent>
+        </Card>
 
         {lesson.exampleCode && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Example</h3>
-            <div className="bg-muted p-4 rounded-md">
-              <pre className="text-sm font-mono whitespace-pre-wrap">{lesson.exampleCode}</pre>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Example</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-slate-950 text-slate-50 p-4 rounded-md overflow-x-auto">
+                <pre className="text-sm font-mono whitespace-pre-wrap">{lesson.exampleCode}</pre>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Practice Exercise</h3>
-          <p>{lesson.practiceQuestion}</p>
-          
-          {activeTab === "sql" && (
-            <div className="mb-6">
-              <SQLSchema />
-            </div>
-          )}
-          
-          <div className="mt-6 space-y-4">
-            <CodeEditor 
-              language={activeTab as "python" | "sql"} 
-              code={code} 
-              onChange={setCode} 
-              placeholder={`Write your ${activeTab === 'python' ? 'Python code' : 'SQL query'} here...`}
-            />
-            
-            <div className="flex justify-between items-center">
-              {completedLesson && (
-                <div className="flex items-center text-green-500">
-                  <CheckCircle className="mr-2 h-5 w-5" />
-                  Exercise completed!
+          <Card className="border border-muted">
+            <CardContent className="pt-6">
+              <p className="mb-6">{lesson.practiceQuestion}</p>
+              
+              {activeTab === "sql" && (
+                <div className="mb-6">
+                  <SQLSchema />
                 </div>
               )}
-              <div className="flex ml-auto">
-                <Button 
-                  onClick={runCode} 
-                  disabled={isRunning}
-                  className="px-4 py-2"
-                >
-                  {isRunning ? (
-                    <>Running...</>
-                  ) : (
-                    <>
-                      <Play className="mr-2 h-4 w-4" />
-                      Run Code
-                    </>
+              
+              <div className="mt-6 space-y-4">
+                <CodeEditor 
+                  language={activeTab as "python" | "sql"} 
+                  code={code} 
+                  onChange={setCode} 
+                  placeholder={`Write your ${activeTab === 'python' ? 'Python code' : 'SQL query'} here...`}
+                />
+                
+                <div className="flex justify-between items-center">
+                  {completedLesson && (
+                    <div className="flex items-center text-green-600 dark:text-green-400">
+                      <CheckCircle className="mr-2 h-5 w-5" />
+                      Exercise completed!
+                    </div>
                   )}
-                </Button>
+                  <div className="flex ml-auto">
+                    <Button 
+                      onClick={runCode} 
+                      disabled={isRunning}
+                      className={`px-4 py-2 ${completedLesson ? 'bg-green-600 hover:bg-green-700' : ''}`}
+                    >
+                      {isRunning ? (
+                        <>Running...</>
+                      ) : (
+                        <>
+                          <Play className="mr-2 h-4 w-4" />
+                          Run Code
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                
+                <OutputTerminal 
+                  output={output} 
+                  isLoading={isRunning} 
+                  error={hasError} 
+                  errorType={errorType}
+                />
               </div>
-            </div>
-            
-            <OutputTerminal 
-              output={output} 
-              isLoading={isRunning} 
-              error={hasError} 
-              errorType={errorType}
-            />
-          </div>
+            </CardContent>
+          </Card>
+        </div>
+        
+        <div className="flex justify-between">
+          <Button 
+            variant="outline"
+            disabled={selectedLesson <= 0}
+            onClick={() => handleSelectLesson(selectedLesson - 1)}
+          >
+            Previous Lesson
+          </Button>
+          
+          <Button 
+            variant="outline"
+            disabled={selectedLesson >= courses[activeTab as "python" | "sql"].lessons.length - 1}
+            onClick={() => handleSelectLesson(selectedLesson + 1)}
+          >
+            Next Lesson
+          </Button>
         </div>
       </div>
     );
@@ -720,8 +872,18 @@ ID  | NAME          | LOCATION
               
               <TabsContent value="python" className="mt-0">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  <div className="lg:col-span-4 xl:col-span-3 space-y-6">
-                    {renderLessonList()}
+                  <div className="lg:col-span-4 xl:col-span-3">
+                    <Card className="sticky top-28 h-[calc(100vh-200px)] overflow-hidden flex flex-col">
+                      <CardHeader className="p-4 border-b">
+                        <CardTitle className="text-lg flex items-center">
+                          <Code className="h-4 w-4 mr-2" />
+                          Python Curriculum
+                        </CardTitle>
+                      </CardHeader>
+                      <ScrollArea className="flex-1 p-4">
+                        {renderLessonList()}
+                      </ScrollArea>
+                    </Card>
                   </div>
                   <div className="lg:col-span-8 xl:col-span-9">
                     {renderLessonContent()}
@@ -731,8 +893,18 @@ ID  | NAME          | LOCATION
               
               <TabsContent value="sql" className="mt-0">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  <div className="lg:col-span-4 xl:col-span-3 space-y-6">
-                    {renderLessonList()}
+                  <div className="lg:col-span-4 xl:col-span-3">
+                    <Card className="sticky top-28 h-[calc(100vh-200px)] overflow-hidden flex flex-col">
+                      <CardHeader className="p-4 border-b">
+                        <CardTitle className="text-lg flex items-center">
+                          <Database className="h-4 w-4 mr-2" />
+                          SQL Curriculum
+                        </CardTitle>
+                      </CardHeader>
+                      <ScrollArea className="flex-1 p-4">
+                        {renderLessonList()}
+                      </ScrollArea>
+                    </Card>
                   </div>
                   <div className="lg:col-span-8 xl:col-span-9">
                     {renderLessonContent()}

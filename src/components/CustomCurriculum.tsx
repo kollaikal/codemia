@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,8 +8,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { PlusCircle, Save, X, FileSymlink } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { PlusCircle, Save, X, FileSymlink, Download, CheckCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { getUserSubscriptionStatus } from "@/lib/utils";
+import html2canvas from 'html2canvas';
 
 interface TopicItem {
   id: string;
@@ -49,6 +52,12 @@ const topics: TopicItem[] = [
   { id: 'sql12', title: 'Advanced Data Operations', description: 'PIVOT, UNPIVOT, and complex data transformations', level: 'advanced', selected: false },
 ];
 
+const levelColors = {
+  beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  intermediate: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  advanced: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+};
+
 const CustomCurriculum = () => {
   const [selectedTopics, setSelectedTopics] = useState<TopicItem[]>([]);
   const [availableTopics, setAvailableTopics] = useState<TopicItem[]>(topics);
@@ -56,9 +65,36 @@ const CustomCurriculum = () => {
   const [curriculumDescription, setCurriculumDescription] = useState<string>('');
   const [language, setLanguage] = useState<string>('python');
   const [level, setLevel] = useState<string>('beginner');
+  const [isPremium, setIsPremium] = useState(false);
+  const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
+  const [showPremiumAlert, setShowPremiumAlert] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [downloadingPDF, setDownloadingPDF] = useState(false);
   const { toast } = useToast();
 
+  // Get Premium status on component mount
+  useEffect(() => {
+    const subscriptionStatus = getUserSubscriptionStatus();
+    setIsPremium(subscriptionStatus === 'premium');
+    
+    // Load saved curriculums from localStorage
+    const saved = localStorage.getItem('codemia_curriculums');
+    if (saved) {
+      try {
+        setSavedCurriculums(JSON.parse(saved));
+      } catch (e) {
+        console.error('Error loading saved curriculums:', e);
+      }
+    }
+  }, []);
+
   const handleTopicSelect = (topic: TopicItem) => {
+    // If user has reached the limit of 3 topics for free users and is selecting a new one
+    if (!isPremium && !topic.selected && selectedTopics.length >= 3) {
+      setShowPremiumAlert(true);
+      return;
+    }
+
     const updatedAvailableTopics = availableTopics.map(t => 
       t.id === topic.id ? { ...t, selected: !t.selected } : t
     );
@@ -98,8 +134,9 @@ const CustomCurriculum = () => {
       return;
     }
 
-    // Here we would typically save to the backend
+    // Create curriculum object
     const curriculum = {
+      id: Date.now().toString(),
       name: curriculumName,
       description: curriculumDescription,
       language,
@@ -107,14 +144,70 @@ const CustomCurriculum = () => {
       topics: selectedTopics.map(({ id, title, description, level }) => ({ 
         id, title, description, level 
       })),
+      createdAt: new Date().toISOString(),
     };
 
-    console.log('Saving curriculum:', curriculum);
+    // Save to local storage
+    const updatedCurriculums = [...savedCurriculums, curriculum];
+    setSavedCurriculums(updatedCurriculums);
+    localStorage.setItem('codemia_curriculums', JSON.stringify(updatedCurriculums));
     
     toast({
       title: "Curriculum saved",
       description: `Your ${curriculumName} curriculum has been created successfully!`,
     });
+    
+    setShowSuccessMessage(true);
+    
+    // Reset form after 1 second
+    setTimeout(() => {
+      setShowSuccessMessage(false);
+    }, 3000);
+  };
+  
+  const handleExportPDF = async () => {
+    if (!isPremium) {
+      setShowPremiumAlert(true);
+      return;
+    }
+    
+    try {
+      setDownloadingPDF(true);
+      
+      // Get the curriculum preview element
+      const element = document.getElementById('curriculum-preview');
+      if (!element) {
+        throw new Error('Preview element not found');
+      }
+      
+      // Take a screenshot using html2canvas
+      const canvas = await html2canvas(element, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        logging: false,
+      });
+      
+      // Convert the canvas to a data URL and create a download link
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `${curriculumName || 'curriculum'}_overview.png`;
+      link.click();
+      
+      toast({
+        title: "Overview Exported",
+        description: "Your curriculum overview has been exported successfully!",
+      });
+    } catch (error) {
+      console.error('Error exporting PDF:', error);
+      toast({
+        title: "Export Failed",
+        description: "There was an error exporting your curriculum overview.",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingPDF(false);
+    }
   };
 
   const filteredTopics = availableTopics.filter(topic => 
@@ -208,9 +301,16 @@ const CustomCurriculum = () => {
           </Card>
           
           <Card>
-            <CardHeader>
-              <CardTitle>Available Topics</CardTitle>
-              <CardDescription>Select topics to add to your curriculum</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <div>
+                <CardTitle>Available Topics</CardTitle>
+                <CardDescription>Select topics to add to your curriculum</CardDescription>
+              </div>
+              {!isPremium && (
+                <Badge variant="outline" className="ml-auto">
+                  Free: {selectedTopics.length}/3 topics selected
+                </Badge>
+              )}
             </CardHeader>
             <CardContent>
               <ScrollArea className="h-[300px] pr-4">
@@ -227,10 +327,10 @@ const CustomCurriculum = () => {
                         checked={topic.selected} 
                         onCheckedChange={() => handleTopicSelect(topic)}
                       />
-                      <div className="space-y-1">
+                      <div className="space-y-1 flex-1">
                         <div className="flex items-center space-x-2">
                           <h4 className="font-medium">{topic.title}</h4>
-                          <Badge variant="outline" className="capitalize">
+                          <Badge variant="outline" className={`capitalize ${levelColors[topic.level]}`}>
                             {topic.level}
                           </Badge>
                           <Badge variant="outline" className="capitalize">
@@ -255,12 +355,20 @@ const CustomCurriculum = () => {
         
         <div className="space-y-6">
           <Card>
-            <CardHeader>
-              <CardTitle>Selected Topics ({selectedTopics.length})</CardTitle>
-              <CardDescription>Topics included in your curriculum</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <div>
+                <CardTitle>Selected Topics ({selectedTopics.length})</CardTitle>
+                <CardDescription>Topics included in your curriculum</CardDescription>
+              </div>
+              {showSuccessMessage && (
+                <div className="flex items-center text-green-600 dark:text-green-400">
+                  <CheckCircle className="w-4 h-4 mr-1" />
+                  <span className="text-sm font-medium">Saved successfully</span>
+                </div>
+              )}
             </CardHeader>
             <CardContent>
-              <ScrollArea className="h-[400px] pr-4">
+              <ScrollArea className="h-[300px] pr-4">
                 <div className="space-y-2">
                   {selectedTopics.length === 0 && (
                     <div className="text-center py-8 text-muted-foreground">
@@ -271,7 +379,7 @@ const CustomCurriculum = () => {
                   {selectedTopics.map((topic, index) => (
                     <div 
                       key={topic.id} 
-                      className="flex items-start justify-between p-3 rounded-md border border-border group"
+                      className="flex items-start justify-between p-3 rounded-md border border-border group hover:border-primary/20"
                     >
                       <div className="flex items-start space-x-3">
                         <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-medium">
@@ -280,7 +388,7 @@ const CustomCurriculum = () => {
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <h4 className="font-medium">{topic.title}</h4>
-                            <Badge variant="outline" className="capitalize">
+                            <Badge variant="outline" className={`capitalize ${levelColors[topic.level]}`}>
                               {topic.level}
                             </Badge>
                           </div>
@@ -326,7 +434,7 @@ const CustomCurriculum = () => {
             </CardHeader>
             <CardContent>
               {curriculumName ? (
-                <div className="space-y-3">
+                <div id="curriculum-preview" className="space-y-3 p-4 border rounded-md">
                   <h3 className="text-lg font-semibold">{curriculumName}</h3>
                   <p className="text-sm text-muted-foreground">
                     {curriculumDescription || "No description provided"}
@@ -342,6 +450,20 @@ const CustomCurriculum = () => {
                       {selectedTopics.length} Topics
                     </Badge>
                   </div>
+                  
+                  {selectedTopics.length > 0 && (
+                    <div className="mt-4 space-y-2">
+                      <h4 className="text-sm font-medium">Topics:</h4>
+                      <ul className="space-y-1 text-sm">
+                        {selectedTopics.map((topic, index) => (
+                          <li key={topic.id} className="flex items-center">
+                            <span className="mr-2">{index + 1}.</span>
+                            <span>{topic.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
@@ -350,14 +472,79 @@ const CustomCurriculum = () => {
               )}
             </CardContent>
             <CardFooter>
-              <Button variant="outline" className="w-full" disabled={selectedTopics.length === 0 || !curriculumName.trim()}>
-                <FileSymlink className="mr-2 h-4 w-4" />
-                Generate PDF Overview
+              <Button 
+                variant="outline" 
+                className="w-full" 
+                disabled={selectedTopics.length === 0 || !curriculumName.trim() || downloadingPDF}
+                onClick={handleExportPDF}
+              >
+                {downloadingPDF ? (
+                  <>Generating...</>
+                ) : (
+                  <>
+                    <Download className="mr-2 h-4 w-4" />
+                    Export Overview
+                  </>
+                )}
               </Button>
             </CardFooter>
           </Card>
+          
+          {savedCurriculums.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Saved Curriculums</CardTitle>
+                <CardDescription>Your previously created learning paths</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[200px] pr-4">
+                  <div className="space-y-2">
+                    {savedCurriculums.map((curriculum) => (
+                      <div 
+                        key={curriculum.id} 
+                        className="p-3 rounded-md border border-border hover:border-primary/20 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-medium">{curriculum.name}</h4>
+                          <div className="flex items-center space-x-2">
+                            <Badge variant="outline">
+                              {curriculum.language === 'all' ? 'Python & SQL' : curriculum.language}
+                            </Badge>
+                            <Badge variant="outline" className="capitalize">
+                              {curriculum.topics.length} topics
+                            </Badge>
+                          </div>
+                        </div>
+                        {curriculum.description && (
+                          <p className="text-sm text-muted-foreground mt-1">{curriculum.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
+      
+      {/* Premium Alert Dialog */}
+      <AlertDialog open={showPremiumAlert} onOpenChange={setShowPremiumAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Premium Feature</AlertDialogTitle>
+            <AlertDialogDescription>
+              Free accounts are limited to 3 topics per curriculum. Upgrade to Premium for unlimited topics and additional features.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => window.location.href = '/pricing'}>
+              View Premium Plans
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

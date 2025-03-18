@@ -4,5 +4,5 @@ import { useTheme } from '@/contexts/ThemeContext';
 
 export default function Login() {
   const { isDarkMode, toggleDarkMode } = useTheme();
-  return <Auth toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />;
+  return <Auth type="login" toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />;
 }
