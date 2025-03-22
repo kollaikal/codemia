@@ -8,32 +8,10 @@ import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
 import { DarkModeProps } from "@/types/common";
 
-const Index = () => {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || 
-      (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDarkMode);
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
-  }, [isDarkMode]);
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => !prev);
-  };
-
-  const darkModeProps: DarkModeProps = {
-    toggleDarkMode,
-    isDarkMode
-  };
-
+const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   return (
     <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
-      <Navbar {...darkModeProps} />
+      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
       <main className="flex-grow w-full">
         <HeroSection />
         <FeaturesSection />
