@@ -9,6 +9,30 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: number
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: number
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: number
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       codemia: {
         Row: {
           created_at: string
@@ -30,6 +54,80 @@ export type Database = {
           id?: number
           Name?: string
           Phone?: number
+        }
+        Relationships: []
+      }
+      lesson_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: number
+          lesson_id: number
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          lesson_id: number
+          rating: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          lesson_id?: number
+          rating?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_feedback_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          description: string
+          id: number
+          level: string
+          sort_order: number
+          title: string
+          video_url: string | null
+          xp: number
+        }
+        Insert: {
+          category: string
+          content: string
+          created_at?: string
+          description: string
+          id?: number
+          level: string
+          sort_order?: number
+          title: string
+          video_url?: string | null
+          xp?: number
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          description?: string
+          id?: number
+          level?: string
+          sort_order?: number
+          title?: string
+          video_url?: string | null
+          xp?: number
         }
         Relationships: []
       }
@@ -66,6 +164,41 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_questions: {
+        Row: {
+          correct_answer: string
+          created_at: string
+          id: number
+          lesson_id: number
+          options: Json
+          question: string
+        }
+        Insert: {
+          correct_answer: string
+          created_at?: string
+          id?: number
+          lesson_id: number
+          options: Json
+          question: string
+        }
+        Update: {
+          correct_answer?: string
+          created_at?: string
+          id?: number
+          lesson_id?: number
+          options?: Json
+          question?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           amount: number | null
@@ -101,6 +234,47 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_lessons: {
+        Row: {
+          attempts: number
+          completed: boolean
+          created_at: string
+          id: number
+          last_attempted: string | null
+          lesson_id: number
+          score: number | null
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          completed?: boolean
+          created_at?: string
+          id?: number
+          last_attempted?: string | null
+          lesson_id: number
+          score?: number | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          completed?: boolean
+          created_at?: string
+          id?: number
+          last_attempted?: string | null
+          lesson_id?: number
+          score?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_lessons_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
