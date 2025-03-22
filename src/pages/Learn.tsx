@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   Routes,
@@ -1008,3 +1009,116 @@ const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           {loading ? (
             <Card>
               <CardHeader>
+                <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
+                <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-48" />
+              </CardContent>
+              <CardFooter>
+                <Skeleton className="h-10 w-24" />
+              </CardFooter>
+            </Card>
+          ) : (
+            <>
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <Button variant="ghost" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
+                    <Book className="mr-2 h-4 w-4" />
+                    Back to Lesson
+                  </Button>
+                  <h1 className="text-3xl font-bold mt-2">{lesson?.title} Quiz</h1>
+                </div>
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Quiz: {lesson?.title}</CardTitle>
+                  <CardDescription>
+                    Test your understanding of this lesson with the following questions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {questions.length === 0 ? (
+                    <div className="text-center py-8">
+                      <p className="text-muted-foreground">
+                        No questions are available for this lesson yet.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {questions.map((question, index) => (
+                        <div key={question.id} className="p-4 border rounded-lg">
+                          <h3 className="font-medium mb-2">
+                            {index + 1}. {question.question}
+                          </h3>
+                          <RadioGroup
+                            value={answers[question.id] || ""}
+                            onValueChange={(value) => handleAnswerChange(question.id, value)}
+                            disabled={submitted}
+                          >
+                            <div className="space-y-2">
+                              {question.options.map((option) => (
+                                <div
+                                  key={option}
+                                  className={cn(
+                                    "flex items-center p-2 rounded-md",
+                                    submitted && option === question.correct_answer
+                                      ? "bg-green-50 dark:bg-green-900/20"
+                                      : submitted && answers[question.id] === option && option !== question.correct_answer
+                                      ? "bg-red-50 dark:bg-red-900/20"
+                                      : ""
+                                  )}
+                                >
+                                  <RadioGroupItem
+                                    value={option}
+                                    id={`q${question.id}-${option}`}
+                                  />
+                                  <Label
+                                    htmlFor={`q${question.id}-${option}`}
+                                    className="ml-2 flex-grow cursor-pointer"
+                                  >
+                                    {option}
+                                  </Label>
+                                  {submitted && option === question.correct_answer && (
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </RadioGroup>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+                <CardFooter className="flex justify-between">
+                  <Button variant="outline" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
+                    Cancel
+                  </Button>
+                  {questions.length > 0 && !submitted && (
+                    <Button onClick={handleSubmit}>Submit Quiz</Button>
+                  )}
+                  {submitted && (
+                    <div className="flex items-center space-x-2">
+                      <span>
+                        Score: <strong>{score?.toFixed(2)}%</strong>
+                      </span>
+                      <Button onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
+                        Return to Lesson
+                      </Button>
+                    </div>
+                  )}
+                </CardFooter>
+              </Card>
+            </>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Learn;
