@@ -1,7 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
 import {
-  BrowserRouter as Router,
   Routes,
   Route,
   Link,
@@ -146,7 +144,7 @@ interface Lesson {
   level: string;
   xp: number;
   category: string;
-  order: number;
+  sort_order: number;
   video_url?: string;
 }
 
@@ -154,7 +152,7 @@ interface Category {
   id: number;
   name: string;
   description: string;
-  order: number;
+  sort_order: number;
 }
 
 interface QuizQuestion {
@@ -200,18 +198,16 @@ interface Feedback {
 
 const Learn = ({ toggleDarkMode, isDarkMode }: LearnProps) => {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<CourseOverview toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/create" element={<CreateLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/manage" element={<ManageLessons toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-      </Routes>
-    </Router>
+    <Routes>
+      <Route path="/" element={<CourseOverview toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/create" element={<CreateLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+      <Route path="/manage" element={<ManageLessons toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+    </Routes>
   );
 };
 
@@ -229,7 +225,7 @@ const CourseOverview = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const { data: categoriesData, error: categoriesError } = await supabase
           .from('categories')
           .select('*')
-          .order('order', { ascending: true });
+          .order('sort_order', { ascending: true });
 
         if (categoriesError) {
           console.error("Error fetching categories:", categoriesError);
@@ -245,7 +241,7 @@ const CourseOverview = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const { data: lessonsData, error: lessonsError } = await supabase
           .from('lessons')
           .select('*')
-          .order('order', { ascending: true });
+          .order('sort_order', { ascending: true });
 
         if (lessonsError) {
           console.error("Error fetching lessons:", lessonsError);
@@ -396,7 +392,7 @@ const CategoryView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           .from('lessons')
           .select('*')
           .eq('category', categoryData?.name)
-          .order('order', { ascending: true });
+          .order('sort_order', { ascending: true });
 
         if (lessonsError) {
           console.error("Error fetching lessons:", lessonsError);
@@ -1012,118 +1008,3 @@ const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           {loading ? (
             <Card>
               <CardHeader>
-                <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
-                <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
-              </CardHeader>
-              <CardContent>
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="mb-4">
-                    <Skeleton className="h-6 w-full mb-2" />
-                    <div className="ml-4 space-y-2">
-                      {[...Array(4)].map((_, j) => (
-                        <Skeleton key={j} className="h-4 w-4/5" />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-              <CardFooter>
-                <Skeleton className="h-10 w-24" />
-              </CardFooter>
-            </Card>
-          ) : (
-            <>
-              <div className="mb-6">
-                <Button variant="ghost" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
-                  <Book className="mr-2 h-4 w-4" />
-                  Back to Lesson
-                </Button>
-                <h1 className="text-3xl font-bold mt-2">{lesson?.title} - Quiz</h1>
-              </div>
-
-              {questions.length === 0 ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>No Questions Available</CardTitle>
-                    <CardDescription>This quiz doesn't have any questions yet.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p>Please check back later or contact the instructor.</p>
-                  </CardContent>
-                  <CardFooter>
-                    <Button onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
-                      Return to Lesson
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Quiz: {lesson?.title}</CardTitle>
-                    <CardDescription>
-                      {submitted
-                        ? `Your Score: ${score?.toFixed(2)}%`
-                        : `Answer all questions and submit to see your score.`}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {questions.map((question, index) => (
-                        <div key={question.id} className="border rounded-lg p-4">
-                          <h3 className="text-lg font-medium mb-2">
-                            {index + 1}. {question.question}
-                          </h3>
-                          <div className="space-y-2">
-                            {question.options.map((option) => (
-                              <div key={option} className="flex items-center">
-                                <input
-                                  type="radio"
-                                  id={`q${question.id}-${option}`}
-                                  name={`question-${question.id}`}
-                                  value={option}
-                                  checked={answers[question.id] === option}
-                                  onChange={() => handleAnswerChange(question.id, option)}
-                                  disabled={submitted}
-                                  className="mr-2"
-                                />
-                                <label htmlFor={`q${question.id}-${option}`}>
-                                  {option}
-                                  {submitted && option === question.correct_answer && (
-                                    <span className="ml-2 text-green-500">✓ Correct</span>
-                                  )}
-                                  {submitted &&
-                                    answers[question.id] === option &&
-                                    option !== question.correct_answer && (
-                                      <span className="ml-2 text-red-500">✗ Incorrect</span>
-                                    )}
-                                </label>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                  <CardFooter className="flex justify-between">
-                    <Button onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
-                      Return to Lesson
-                    </Button>
-                    {!submitted && (
-                      <Button onClick={handleSubmit}>
-                        Submit Quiz
-                      </Button>
-                    )}
-                  </CardFooter>
-                </Card>
-              )}
-            </>
-          )}
-        </div>
-      </main>
-
-      <Footer />
-    </div>
-  );
-};
-
-export default Learn;
