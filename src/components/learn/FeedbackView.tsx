@@ -2,41 +2,25 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2, Book, Star } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { Book, Star } from 'lucide-react';
+import { Textarea } from "@/components/ui/textarea";
 import { DarkModeProps } from '@/types/common';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface FeedbackViewProps extends DarkModeProps {}
 
-interface Lesson {
-  id: number;
-  title: string;
-  description: string;
-}
-
-interface Feedback {
-  id?: number;
-  lesson_id: number;
-  user_id: string;
-  rating: number;
-  comment: string;
-  created_at?: string;
-}
-
 const FeedbackView = ({ toggleDarkMode, isDarkMode }: FeedbackViewProps) => {
   const { lessonId } = useParams<{ lessonId: string }>();
-  const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState('');
-  const [existingFeedback, setExistingFeedback] = useState<Feedback | null>(null);
+  const [lesson, setLesson] = useState<any>(null);
+  const [rating, setRating] = useState<number>(5);
+  const [comment, setComment] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -54,30 +38,29 @@ const FeedbackView = ({ toggleDarkMode, isDarkMode }: FeedbackViewProps) => {
       }
 
       try {
-        console.log("Fetching lesson with ID:", lessonId);
-        // Just fetch minimal lesson data for the feedback form
-        const mockLesson = {
-          id: parseInt(lessonId),
-          title: "Lesson " + lessonId,
-          description: "Lesson description"
-        };
-        setLesson(mockLesson);
+        const { data, error } = await supabase
+          .from('lessons')
+          .select('*')
+          .eq('id', lessonId)
+          .single();
 
-        // Check if user has already submitted feedback for this lesson
-        if (user) {
-          console.log("Checking for existing feedback");
-          setExistingFeedback({
-            lesson_id: parseInt(lessonId),
-            user_id: user.id,
-            rating: 0,
-            comment: ""
+        if (error) {
+          console.error("Error fetching lesson:", error);
+          toast({
+            title: "Error fetching lesson",
+            description: "Failed to load lesson. Please try again.",
+            variant: "destructive",
           });
+          navigate('/learn');
+          return;
+        } else {
+          setLesson(data);
         }
       } catch (error) {
-        console.error("Error fetching lesson:", error);
+        console.error("Unexpected error:", error);
         toast({
-          title: "Error fetching lesson",
-          description: "Failed to load lesson details. Please try again.",
+          title: "Unexpected error",
+          description: "An unexpected error occurred. Please try again later.",
           variant: "destructive",
         });
         navigate('/learn');
@@ -87,24 +70,51 @@ const FeedbackView = ({ toggleDarkMode, isDarkMode }: FeedbackViewProps) => {
     };
 
     fetchLesson();
-  }, [lessonId, toast, navigate, user]);
+  }, [lessonId, toast, navigate]);
 
-  const handleSubmit = async () => {
-    if (!user || !lesson) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to submit feedback.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setSubmitting(true);
+    
     try {
-      console.log("Submitting feedback");
-      toast({
-        title: "Feedback Submitted",
-        description: "Thank you for your feedback!",
-      });
-      navigate(`/learn/lesson/${lessonId}`);
+      const { error } = await supabase
+        .from('lesson_feedback')
+        .insert({
+          lesson_id: Number(lessonId),
+          user_id: user.id,
+          rating,
+          comment
+        });
+
+      if (error) {
+        console.error("Error submitting feedback:", error);
+        toast({
+          title: "Error submitting feedback",
+          description: "Failed to submit feedback. Please try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Feedback Submitted",
+          description: "Thank you for your feedback!",
+        });
+        navigate(`/learn/lesson/${lessonId}`);
+      }
     } catch (error) {
-      console.error("Error submitting feedback:", error);
+      console.error("Unexpected error:", error);
       toast({
-        title: "Error submitting feedback",
-        description: "Failed to submit feedback. Please try again.",
+        title: "Unexpected error",
+        description: "An unexpected error occurred. Please try again later.",
         variant: "destructive",
       });
     } finally {
@@ -118,80 +128,63 @@ const FeedbackView = ({ toggleDarkMode, isDarkMode }: FeedbackViewProps) => {
 
       <main className="flex-1 py-16 pt-28">
         <div className="container px-4 md:px-6">
-          {loading ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="h-5 w-4/5 bg-muted animate-pulse rounded"></CardTitle>
-                <CardDescription className="h-4 w-3/5 bg-muted animate-pulse rounded"></CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="h-48 bg-muted animate-pulse rounded"></div>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              <div className="mb-6">
-                <Button variant="ghost" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
-                  <Book className="mr-2 h-4 w-4" />
-                  Back to Lesson
-                </Button>
-                <h1 className="text-3xl font-bold mt-2">Provide Feedback</h1>
-              </div>
+          <div className="mb-6">
+            <Button variant="ghost" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
+              <Book className="mr-2 h-4 w-4" />
+              Back to Lesson
+            </Button>
+            <h1 className="text-3xl font-bold mt-2">Provide Feedback</h1>
+          </div>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>{lesson?.title}</CardTitle>
-                  <CardDescription>Your feedback helps us improve our content.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">How would you rate this lesson?</h3>
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 4, 5].map((value) => (
-                          <button
-                            key={value}
-                            onClick={() => setRating(value)}
-                            className={`p-2 rounded ${
-                              rating >= value ? "text-yellow-500" : "text-gray-400"
-                            }`}
-                            aria-label={`Rate ${value} stars`}
-                          >
-                            <Star className={`h-8 w-8 ${rating >= value ? "fill-yellow-500" : "fill-none"}`} />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">Comments</h3>
-                      <Textarea
-                        placeholder="Share your thoughts about this lesson..."
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        className="min-h-[150px]"
-                      />
-                    </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Feedback for {lesson?.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block mb-2 text-sm font-medium">Rating</label>
+                  <div className="flex space-x-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        className="focus:outline-none"
+                      >
+                        <Star
+                          className={`h-8 w-8 ${
+                            rating >= star ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'
+                          }`}
+                        />
+                      </button>
+                    ))}
                   </div>
-                </CardContent>
-                <CardFooter className="flex justify-between">
-                  <Button variant="outline" onClick={() => navigate(`/learn/lesson/${lessonId}`)}>
-                    Cancel
-                  </Button>
-                  <Button onClick={handleSubmit} disabled={rating === 0 || submitting}>
-                    {submitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Submitting...
-                      </>
-                    ) : (
-                      "Submit Feedback"
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
-            </>
-          )}
+                </div>
+                
+                <div>
+                  <label htmlFor="comment" className="block mb-2 text-sm font-medium">
+                    Comments (Optional)
+                  </label>
+                  <Textarea
+                    id="comment"
+                    placeholder="Share your thoughts about this lesson..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    rows={4}
+                  />
+                </div>
+                
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full"
+                >
+                  {submitting ? 'Submitting...' : 'Submit Feedback'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </main>
 

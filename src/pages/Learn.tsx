@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   BrowserRouter as Router,
@@ -20,7 +21,7 @@ import { cn, getLevelColor, getLevelXP, getUserXP, addUserXP } from '@/lib/utils
 import { ModeToggle } from '@/components/mode-toggle';
 import { Sun, Moon, CheckCircle, Lock, Book, GraduationCap, FileCode2, HelpCircle, MessageSquare, User2, LayoutDashboard, Settings, Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import { DarkModeProps } from '@/types/common';
-import { AuthGuard } from '@/components/AuthGuard';
+import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Separator } from "@/components/ui/separator";
@@ -105,9 +106,6 @@ import {
 import {
   HoverCard,
   HoverCardContent,
-  HoverCardDescription,
-  HoverCardHeader,
-  HoverCardTitle,
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -131,6 +129,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useSearchParams } from 'react-router-dom';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import CreateLesson from '@/components/learn/CreateLesson';
+import EditLesson from '@/components/learn/EditLesson';
+import ManageLessons from '@/components/learn/ManageLessons';
+import FeedbackView from '@/components/learn/FeedbackView';
 
 interface LearnProps extends DarkModeProps {}
 
@@ -541,13 +545,16 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
             .select('*')
             .eq('lesson_id', lessonId)
             .eq('user_id', user.id)
-            .single();
+            .maybeSingle();
 
-          if (progressError) {
+          if (progressError && !progressError.message.includes('No rows found')) {
             console.error("Error fetching user progress:", progressError);
-          } else {
-            setUserProgress(progressData);
-            setCompleted(progressData?.completed || false);
+          } else if (progressData) {
+            setUserProgress({
+              lesson_id: progressData.lesson_id,
+              completed: progressData.completed
+            });
+            setCompleted(progressData.completed || false);
           }
         }
       } catch (error) {
@@ -602,7 +609,7 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const { error } = await supabase
           .from('user_lessons')
           .insert({
-            lesson_id: lessonId,
+            lesson_id: Number(lessonId),
             user_id: user.id,
             completed: true,
             attempts: 0,
@@ -619,7 +626,7 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           });
         } else {
           setCompleted(true);
-          setUserProgress({ lesson_id: parseInt(lessonId), completed: true });
+          setUserProgress({ lesson_id: parseInt(lessonId || '0'), completed: true });
           toast({
             title: "Lesson Completed",
             description: `Congratulations! You've completed ${lesson.title}.`,
@@ -922,11 +929,9 @@ const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         .select('*')
         .eq('lesson_id', lessonId)
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (lessonError && lessonError.message.includes('No rows found')) {
-        lessonData = null;
-      } else if (lessonError) {
+      if (lessonError && !lessonError.message.includes('No rows found')) {
         console.error("Error fetching user lesson data:", lessonError);
         toast({
           title: "Error fetching data",
@@ -941,7 +946,7 @@ const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const { error: updateError } = await supabase
           .from('user_lessons')
           .update({
-            attempts: lessonData.attempts + 1,
+            attempts: (lessonData.attempts || 0) + 1,
             score: calculatedScore,
             last_attempted: new Date().toISOString(),
           })
@@ -966,7 +971,7 @@ const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const { error: insertError } = await supabase
           .from('user_lessons')
           .insert({
-            lesson_id: parseInt(lessonId),
+            lesson_id: parseInt(lessonId || '0'),
             user_id: user.id,
             completed: false,
             attempts: 1,
