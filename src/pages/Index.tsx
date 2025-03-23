@@ -9,6 +9,25 @@ import Footer from "@/components/Footer";
 import { DarkModeProps } from "@/types/common";
 
 const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    // Simulate content loading
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 500);
+    
+    return () => clearTimeout(timer);
+  }, []);
+  
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+  
   return (
     <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
       <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
