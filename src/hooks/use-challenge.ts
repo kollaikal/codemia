@@ -26,6 +26,7 @@ export const useChallenge = (
     freeCount: 0,
     premiumCount: 0
   });
+  const [completedChallengeIds, setCompletedChallengeIds] = useState<Set<string>>(new Set());
 
   // Check if user is premium
   useEffect(() => {
@@ -37,10 +38,33 @@ export const useChallenge = (
   // Load a random challenge based on language and difficulty
   const loadRandomChallenge = () => {
     console.log(`Loading random challenge: language=${language}, difficulty=${difficulty}, isPremium=${isPremiumUser}`);
-    const challenge = getRandomChallenge(language, difficulty, isPremiumUser);
-    setCurrentChallenge(challenge);
-    setCode(challenge.initialCode);
-    return challenge;
+    // Get a new challenge, ensuring it's not one we've completed already
+    let newChallenge;
+    let attempts = 0;
+    const maxAttempts = 10; // Prevent infinite loops
+    
+    do {
+      newChallenge = getRandomChallenge(language, difficulty, isPremiumUser);
+      attempts++;
+    } while (completedChallengeIds.has(newChallenge.id) && attempts < maxAttempts);
+    
+    // If we've seen all challenges, reset the completed list
+    if (attempts >= maxAttempts) {
+      setCompletedChallengeIds(new Set()); // Reset completed challenges
+    }
+    
+    setCurrentChallenge(newChallenge);
+    setCode(newChallenge.initialCode);
+    return newChallenge;
+  };
+
+  // Mark a challenge as completed
+  const markChallengeCompleted = (challengeId: string) => {
+    setCompletedChallengeIds(prev => {
+      const updated = new Set(prev);
+      updated.add(challengeId);
+      return updated;
+    });
   };
 
   // Load challenge when language or difficulty changes
@@ -67,6 +91,7 @@ export const useChallenge = (
     setCode,
     isPremiumUser,
     stats,
-    loadRandomChallenge
+    loadRandomChallenge,
+    markChallengeCompleted
   };
 };

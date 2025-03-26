@@ -33,6 +33,7 @@ export const useCodeExecution = ({ onComplete }: UseCodeExecutionProps = {}) => 
     setIsRunning(true);
     setOutput("");
     setHasError(false);
+    setChallengeCompleted(false); // Reset completion status
     
     try {
       const result = language === "python" 

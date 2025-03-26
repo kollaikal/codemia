@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -47,13 +46,11 @@ const generateChallenges = (language: "python" | "sql", count: number): Challeng
   const tags = language === "python" ? pythonTags : sqlTags;
   
   for (let i = 1; i <= count; i++) {
-    // Use deterministic "random" based on the challenge ID
     const levelIndex = i % 3;
     const level = levels[levelIndex] as "beginner" | "intermediate" | "advanced";
     const premium = i % 7 === 0; // Every 7th challenge is premium
     
     const tagsForChallenge = [];
-    // Deterministic tag selection
     const numTags = (i % 3) + 1; // 1-3 tags
     for (let j = 0; j < numTags; j++) {
       const tagIndex = (i + j) % tags.length;
@@ -93,7 +90,6 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const ITEMS_PER_PAGE = 12;
 
   useEffect(() => {
-    // Simulate loading time
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 800);
@@ -102,17 +98,13 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   }, []);
   
   const filteredChallenges = (activeTab === "python" ? pythonChallenges : sqlChallenges).filter(challenge => {
-    // Filter by search term
     const matchesSearch = challenge.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          challenge.description.toLowerCase().includes(searchTerm.toLowerCase());
     
-    // Filter by level
     const matchesLevel = levelFilter === "all" || challenge.level === levelFilter;
     
-    // Filter by tag
     const matchesTag = tagFilter === "all" || challenge.tags.includes(tagFilter);
     
-    // Filter by premium status
     const matchesPremium = premiumFilter === "all" || 
                          (premiumFilter === "free" && !challenge.premium) ||
                          (premiumFilter === "premium" && challenge.premium);
@@ -127,7 +119,6 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   
   const totalPages = Math.ceil(filteredChallenges.length / ITEMS_PER_PAGE);
   
-  // Reset pagination when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, levelFilter, tagFilter, premiumFilter, activeTab]);
@@ -136,12 +127,10 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   
   const handleOpenChallenge = (challenge: Challenge) => {
     if (challenge.premium && userSubscription !== "premium") {
-      // Show premium required message
       alert("This challenge requires a premium subscription.");
       return;
     }
     
-    // Navigate to the practice page with proper difficulty and language params
     const practiceDifficulty = mapDifficultyToPractice(challenge.level);
     navigate(`/practice?language=${challenge.language}&difficulty=${practiceDifficulty}&challengeId=${challenge.id}`);
   };
@@ -268,7 +257,6 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   );
 };
 
-// Extracted challenge list component to avoid code duplication
 interface ChallengeListProps {
   challenges: Challenge[];
   currentPage: number;
@@ -350,14 +338,13 @@ const ChallengeList = ({
         ))}
       </div>
       
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="mt-8">
           <Pagination>
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious 
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                 />
               </PaginationItem>
@@ -389,7 +376,7 @@ const ChallengeList = ({
               
               <PaginationItem>
                 <PaginationNext 
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                 />
               </PaginationItem>
