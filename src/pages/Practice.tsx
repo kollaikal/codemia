@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { Sparkles, Trophy, ArrowRight } from "lucide-react";
 
-const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
@@ -81,9 +81,10 @@ const Practice = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     challengeCompleted,
     runCode
   } = useCodeExecution({
-    onComplete: () => {
+    onComplete: (completedId) => {
       if (currentChallenge) {
-        markChallengeCompleted(currentChallenge.id);
+        console.log(`Challenge completed: ${completedId}`);
+        markChallengeCompleted(completedId);
         setShowCelebration(true);
       }
     }

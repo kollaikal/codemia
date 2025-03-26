@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
 import { getUserSubscriptionStatus } from "@/lib/utils";
@@ -27,6 +26,7 @@ export const useChallenge = (
     premiumCount: 0
   });
   const [completedChallengeIds, setCompletedChallengeIds] = useState<Set<string>>(new Set());
+  const [seenChallengeIds, setSeenChallengeIds] = useState<Set<string>>(new Set());
 
   // Check if user is premium
   useEffect(() => {
@@ -38,20 +38,31 @@ export const useChallenge = (
   // Load a random challenge based on language and difficulty
   const loadRandomChallenge = () => {
     console.log(`Loading random challenge: language=${language}, difficulty=${difficulty}, isPremium=${isPremiumUser}`);
-    // Get a new challenge, ensuring it's not one we've completed already
+    
+    // Get a new challenge, ensuring it's not one we've seen recently
     let newChallenge;
     let attempts = 0;
-    const maxAttempts = 10; // Prevent infinite loops
+    const maxAttempts = 20; // Increased from 10 to 20 to try harder to find unseen challenges
     
     do {
       newChallenge = getRandomChallenge(language, difficulty, isPremiumUser);
       attempts++;
-    } while (completedChallengeIds.has(newChallenge.id) && attempts < maxAttempts);
+      
+      // If we've tried many times and still can't find a new challenge, reset the seen list
+      // but keep the completed list intact
+      if (attempts >= maxAttempts / 2 && seenChallengeIds.size > 3) {
+        console.log("Resetting seen challenges list to find more variety");
+        setSeenChallengeIds(new Set(Array.from(completedChallengeIds))); // Only keep completed ones as seen
+        break;
+      }
+    } while (seenChallengeIds.has(newChallenge.id) && attempts < maxAttempts);
     
-    // If we've seen all challenges, reset the completed list
-    if (attempts >= maxAttempts) {
-      setCompletedChallengeIds(new Set()); // Reset completed challenges
-    }
+    // Add this challenge to seen challenges
+    setSeenChallengeIds(prev => {
+      const updated = new Set(prev);
+      updated.add(newChallenge.id);
+      return updated;
+    });
     
     setCurrentChallenge(newChallenge);
     setCode(newChallenge.initialCode);
@@ -61,6 +72,13 @@ export const useChallenge = (
   // Mark a challenge as completed
   const markChallengeCompleted = (challengeId: string) => {
     setCompletedChallengeIds(prev => {
+      const updated = new Set(prev);
+      updated.add(challengeId);
+      return updated;
+    });
+    
+    // Also mark it as seen
+    setSeenChallengeIds(prev => {
       const updated = new Set(prev);
       updated.add(challengeId);
       return updated;
@@ -92,6 +110,8 @@ export const useChallenge = (
     isPremiumUser,
     stats,
     loadRandomChallenge,
-    markChallengeCompleted
+    markChallengeCompleted,
+    completedChallengeIds,
+    seenChallengeIds
   };
 };
