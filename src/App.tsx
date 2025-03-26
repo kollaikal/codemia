@@ -1,4 +1,3 @@
-
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Loading from './components/Loading';
@@ -33,7 +32,7 @@ const AppRoutes = () => {
             <Route path="/" element={<Home toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/forgot-password" element={<ForgotPassword toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/update-profile" element={<UpdateProfile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/dashboard" element={<Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
