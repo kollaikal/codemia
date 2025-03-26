@@ -1,11 +1,9 @@
 
 import Auth from './Auth';
 import { useTheme } from '@/contexts/ThemeContext';
-import { DarkModeProps } from '@/types/common';
 
-// Define interface extending DarkModeProps
-interface RegisterProps extends DarkModeProps {}
-
-export default function Register({ toggleDarkMode, isDarkMode }: RegisterProps) {
+export default function Register() {
+  const { toggleDarkMode, isDarkMode } = useTheme();
+  
   return <Auth type="register" toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />;
 }

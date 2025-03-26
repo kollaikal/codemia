@@ -1,7 +1,7 @@
 
 import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { DarkModeProps } from '@/types/common';
+import { useTheme } from '@/contexts/ThemeContext';
 
 // Import components directly rather than using React.lazy to ensure faster initial loading
 import Loading from '@/components/Loading';
@@ -14,7 +14,9 @@ import CategoryView from '@/components/learn/CategoryView';
 import LessonView from '@/components/learn/LessonView';
 import QuizView from '@/components/learn/QuizView';
 
-const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
+const Learn: React.FC = () => {
+  const { toggleDarkMode, isDarkMode } = useTheme();
+  
   return (
     <Suspense fallback={<Loading />}>
       <Routes>

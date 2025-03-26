@@ -31,14 +31,14 @@ const AppRoutes = () => {
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/login" element={<Login toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/register" element={<Register toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/update-profile" element={<UpdateProfile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/dashboard" element={<Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/challenges" element={<Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/learn/*" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/learn/*" element={<Learn />} />
             <Route path="/contact" element={<Contact toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
