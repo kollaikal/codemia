@@ -20,6 +20,7 @@ const Contact = lazy(() => import('./pages/Contact'));
 const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Learn = lazy(() => import('./pages/Learn'));
+const Profile = lazy(() => import('./pages/Profile'));
 
 // Inner app component to access theme context
 const AppRoutes = () => {
@@ -39,6 +40,7 @@ const AppRoutes = () => {
             <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/challenges" element={<Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/learn/*" element={<Learn />} />
+            <Route path="/profile" element={<Profile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/contact" element={<Contact toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
