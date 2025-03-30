@@ -10,8 +10,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import AuthGuard from '@/components/AuthGuard';
+import { DarkModeProps } from '@/types/common';
 
-export default function UpdateProfile() {
+export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModeProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
