@@ -21,7 +21,6 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const Learn = lazy(() => import('./pages/Learn'));
 const Profile = lazy(() => import('./pages/Profile'));
 
-// Inner app component to access theme context
 const AppRoutes = () => {
   const { isDarkMode, toggleDarkMode } = useTheme();
   

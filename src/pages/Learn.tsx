@@ -1,33 +1,30 @@
 
-import React, { Suspense } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useTheme } from '@/contexts/ThemeContext';
-
-// Import components directly rather than using React.lazy to ensure faster initial loading
 import Loading from '@/components/Loading';
-import CreateLesson from '@/components/learn/CreateLesson';
-import EditLesson from '@/components/learn/EditLesson';
-import ManageLessons from '@/components/learn/ManageLessons';
-import FeedbackView from '@/components/learn/FeedbackView';
-import CourseOverview from '@/components/learn/CourseOverview';
-import CategoryView from '@/components/learn/CategoryView';
-import LessonView from '@/components/learn/LessonView';
-import QuizView from '@/components/learn/QuizView';
+
+// Lazy load components to improve initial page load time
+const CourseOverview = lazy(() => import('@/components/learn/CourseOverview'));
+const CategoryView = lazy(() => import('@/components/learn/CategoryView'));
+const LessonView = lazy(() => import('@/components/learn/LessonView'));
+const QuizView = lazy(() => import('@/components/learn/QuizView'));
+const FeedbackView = lazy(() => import('@/components/learn/FeedbackView'));
+const CreateLesson = lazy(() => import('@/components/learn/CreateLesson'));
+const EditLesson = lazy(() => import('@/components/learn/EditLesson'));
+const ManageLessons = lazy(() => import('@/components/learn/ManageLessons'));
 
 const Learn: React.FC = () => {
-  const { toggleDarkMode, isDarkMode } = useTheme();
-  
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
-        <Route path="/" element={<CourseOverview toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/create" element={<CreateLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-        <Route path="/manage" element={<ManageLessons toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+        <Route path="/" element={<CourseOverview />} />
+        <Route path="/category/:categoryId" element={<CategoryView />} />
+        <Route path="/lesson/:lessonId" element={<LessonView />} />
+        <Route path="/lesson/:lessonId/quiz" element={<QuizView />} />
+        <Route path="/lesson/:lessonId/feedback" element={<FeedbackView />} />
+        <Route path="/create" element={<CreateLesson />} />
+        <Route path="/edit/:lessonId" element={<EditLesson />} />
+        <Route path="/manage" element={<ManageLessons />} />
         <Route path="*" element={<Navigate to="/learn" replace />} />
       </Routes>
     </Suspense>
