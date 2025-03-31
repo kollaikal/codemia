@@ -1,5 +1,5 @@
 
-import { Suspense, lazy, useContext } from 'react';
+import { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Loading from './components/Loading';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -8,19 +8,20 @@ import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LogoIcon from './components/LogoIcon';
 
-const Home = lazy(() => import('./pages/Index'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const UpdateProfile = lazy(() => import('./pages/UpdateProfile'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Practice = lazy(() => import('./pages/Practice'));
-const Challenges = lazy(() => import('./pages/Challenges'));
-const Contact = lazy(() => import('./pages/Contact'));
-const About = lazy(() => import('./pages/About'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const Learn = lazy(() => import('./pages/Learn'));
-const Profile = lazy(() => import('./pages/Profile'));
+// Import pages directly instead of using lazy loading
+import Home from './pages/Index';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import UpdateProfile from './pages/UpdateProfile';
+import Dashboard from './pages/Dashboard';
+import Practice from './pages/Practice';
+import Challenges from './pages/Challenges';
+import Contact from './pages/Contact';
+import About from './pages/About';
+import NotFound from './pages/NotFound';
+import Learn from './pages/Learn';
+import Profile from './pages/Profile';
 
 const AppRoutes = () => {
   const { toggleDarkMode, isDarkMode } = useTheme();

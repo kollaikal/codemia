@@ -1,5 +1,5 @@
 
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Loading from '@/components/Loading';
 import AuthGuard from '@/components/AuthGuard';
@@ -8,15 +8,15 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useTheme } from '@/contexts/ThemeContext';
 
-// Lazy load components to improve initial page load time
-const CourseOverview = lazy(() => import('@/components/learn/CourseOverview'));
-const CategoryView = lazy(() => import('@/components/learn/CategoryView'));
-const LessonView = lazy(() => import('@/components/learn/LessonView'));
-const QuizView = lazy(() => import('@/components/learn/QuizView'));
-const FeedbackView = lazy(() => import('@/components/learn/FeedbackView'));
-const CreateLesson = lazy(() => import('@/components/learn/CreateLesson'));
-const EditLesson = lazy(() => import('@/components/learn/EditLesson'));
-const ManageLessons = lazy(() => import('@/components/learn/ManageLessons'));
+// Import components directly instead of lazy loading
+import CourseOverview from '@/components/learn/CourseOverview';
+import CategoryView from '@/components/learn/CategoryView';
+import LessonView from '@/components/learn/LessonView';
+import QuizView from '@/components/learn/QuizView';
+import FeedbackView from '@/components/learn/FeedbackView';
+import CreateLesson from '@/components/learn/CreateLesson';
+import EditLesson from '@/components/learn/EditLesson';
+import ManageLessons from '@/components/learn/ManageLessons';
 
 const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   // Fallback to context if props are not provided

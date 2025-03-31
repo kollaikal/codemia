@@ -10,6 +10,7 @@ import { DarkModeProps } from "@/types/common";
 import { useTheme } from "@/contexts/ThemeContext";
 import { testSupabaseConnection, testSupabaseAuth } from "@/integrations/supabase/test-connection";
 import { useToast } from "@/hooks/use-toast";
+import { Toaster } from "@/components/ui/toaster";
 
 const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -23,18 +24,22 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   useEffect(() => {
     // Test Supabase connection on page load
     const runSupabaseTest = async () => {
-      const connectionTest = await testSupabaseConnection();
-      if (!connectionTest.success) {
-        console.error("Supabase connection issue detected:", connectionTest.error);
-        toast({
-          title: "Connection Issue",
-          description: "There seems to be a problem with the Supabase connection. Some features may not work correctly.",
-          variant: "destructive",
-        });
+      try {
+        const connectionTest = await testSupabaseConnection();
+        if (!connectionTest.success) {
+          console.error("Supabase connection issue detected:", connectionTest.error);
+          toast({
+            title: "Connection Issue",
+            description: "There seems to be a problem with the Supabase connection. Some features may not work correctly.",
+            variant: "destructive",
+          });
+        }
+        
+        const authTest = await testSupabaseAuth();
+        console.log("Auth status:", authTest);
+      } catch (error) {
+        console.error("Error testing Supabase:", error);
       }
-      
-      const authTest = await testSupabaseAuth();
-      console.log("Auth status:", authTest);
     };
     
     runSupabaseTest();
@@ -65,6 +70,7 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         <CallToActionSection />
       </main>
       <Footer />
+      <Toaster />
     </div>
   );
 };
