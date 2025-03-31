@@ -7,9 +7,15 @@ import TestimonialsSection from "@/components/TestimonialsSection";
 import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
 import { DarkModeProps } from "@/types/common";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [isLoading, setIsLoading] = useState(true);
+  
+  // Fallback to context if props are not provided
+  const themeContext = useTheme();
+  const finalToggleDarkMode = toggleDarkMode || themeContext.toggleDarkMode;
+  const finalIsDarkMode = isDarkMode !== undefined ? isDarkMode : themeContext.isDarkMode;
   
   useEffect(() => {
     // Simulate content loading
@@ -30,7 +36,7 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   
   return (
     <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
-      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+      <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
       <main className="flex-grow w-full">
         <HeroSection />
         <FeaturesSection />

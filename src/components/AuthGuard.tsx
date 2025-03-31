@@ -22,6 +22,7 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
         const { data } = await supabase.auth.getSession();
         
         if (!data.session) {
+          console.log("No session found, redirecting to login", location.pathname);
           // Only show toast and redirect if not already on login/register page
           if (
             !location.pathname.includes('/login') && 
@@ -46,6 +47,7 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
             setIsLoading(false);
           }
         } else {
+          console.log("Session found, user is authenticated");
           setIsAuthenticated(true);
           setIsLoading(false);
         }
@@ -64,6 +66,8 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
 
     // Set up auth listener
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log("Auth state changed:", event, session ? "session exists" : "no session");
+      
       if (event === 'SIGNED_IN' && session) {
         setIsAuthenticated(true);
         setIsLoading(false);

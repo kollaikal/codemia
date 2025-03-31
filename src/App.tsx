@@ -1,11 +1,11 @@
 
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Loading from './components/Loading';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LogoIcon from './components/LogoIcon';
 
 const Home = lazy(() => import('./pages/Index'));
@@ -23,24 +23,26 @@ const Learn = lazy(() => import('./pages/Learn'));
 const Profile = lazy(() => import('./pages/Profile'));
 
 const AppRoutes = () => {
+  const { toggleDarkMode, isDarkMode } = useTheme();
+  
   return (
     <Router>
       <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/update-profile" element={<UpdateProfile />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/practice" element={<Practice />} />
-            <Route path="/challenges" element={<Challenges />} />
-            <Route path="/learn/*" element={<Learn />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/about" element={<About />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="/dashboard" element={<Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/challenges" element={<Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/learn/*" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/profile" element={<Profile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/contact" element={<Contact toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
