@@ -1,11 +1,20 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import { Skeleton } from './ui/skeleton';
 
 const AuthGuard = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useAuthSession();
+
+  // Add some logging to help debug authentication issues
+  useEffect(() => {
+    if (loading) {
+      console.log("AuthGuard: Loading session...");
+    } else {
+      console.log("AuthGuard: Session loaded", session ? "authenticated" : "not authenticated");
+    }
+  }, [loading, session]);
 
   if (loading) {
     return (
@@ -14,12 +23,15 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-20 w-full rounded-md" />
+          <Skeleton className="h-20 w-full rounded-md" />
         </div>
       </div>
     );
   }
 
   if (!session) {
+    console.log("AuthGuard: Redirecting to login");
     return <Navigate to="/login" replace />;
   }
 

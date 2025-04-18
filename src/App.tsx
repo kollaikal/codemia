@@ -7,6 +7,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LogoIcon from './components/LogoIcon';
+import { QueryClientProvider } from './providers/QueryClientProvider';
 
 // Import pages directly instead of using lazy loading
 import Home from './pages/Index';
@@ -57,9 +58,11 @@ function App() {
       <LogoIcon />
       <ThemeProvider>
         <ToastProvider>
-          <AuthProvider>
-            <AppRoutes />
-          </AuthProvider>
+          <QueryClientProvider>
+            <AuthProvider>
+              <AppRoutes />
+            </AuthProvider>
+          </QueryClientProvider>
         </ToastProvider>
       </ThemeProvider>
     </>

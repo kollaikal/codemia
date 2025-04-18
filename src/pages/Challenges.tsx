@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +8,49 @@ import { useTheme } from "@/contexts/ThemeContext";
 import AuthGuard from "@/components/AuthGuard";
 import { DarkModeProps } from "@/types/common";
 import { getUserSubscriptionStatus, getLevelColor } from "@/lib/utils";
+
+// Import UI components
+import { 
+  Tabs, 
+  TabsList, 
+  TabsTrigger, 
+  TabsContent 
+} from "@/components/ui/tabs";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+// Import Lucide icons
+import { 
+  Code, 
+  Database, 
+  Search, 
+  Zap, 
+  Lock 
+} from "lucide-react";
 
 // Mock challenge data
 interface Challenge {
