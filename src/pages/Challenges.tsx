@@ -1,15 +1,9 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Lock, Search, Code, Database, Filter, Zap } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 import AuthGuard from "@/components/AuthGuard";
 import { DarkModeProps } from "@/types/common";
 import { getUserSubscriptionStatus, getLevelColor } from "@/lib/utils";
@@ -85,8 +79,11 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [premiumFilter, setPremiumFilter] = useState<"all" | "free" | "premium">("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
-  const userSubscription = getUserSubscriptionStatus();
-  
+  const { data: userSubscription, isLoading: subscriptionLoading } = useQuery({
+    queryKey: ['subscription'],
+    queryFn: getUserSubscriptionStatus,
+  });
+
   const ITEMS_PER_PAGE = 12;
 
   useEffect(() => {
@@ -135,7 +132,7 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     navigate(`/practice?language=${challenge.language}&difficulty=${practiceDifficulty}&challengeId=${challenge.id}`);
   };
   
-  if (isLoading) {
+  if (isLoading || subscriptionLoading) {
     return (
       <AuthGuard>
         <div className="min-h-screen flex flex-col">
