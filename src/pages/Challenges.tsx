@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -123,9 +122,19 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [premiumFilter, setPremiumFilter] = useState<"all" | "free" | "premium">("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
-  const { data: userSubscription, isLoading: subscriptionLoading } = useQuery({
+  
+  const { data: userSubscription, isLoading: subscriptionLoading, error: subscriptionError } = useQuery({
     queryKey: ['subscription'],
-    queryFn: getUserSubscriptionStatus,
+    queryFn: async () => {
+      try {
+        return await getUserSubscriptionStatus();
+      } catch (error) {
+        console.error("Error fetching subscription status:", error);
+        return "free";
+      }
+    },
+    retry: 1,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const ITEMS_PER_PAGE = 12;
@@ -188,6 +197,11 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         </div>
       </AuthGuard>
     );
+  }
+
+  if (subscriptionError) {
+    console.error("Subscription error:", subscriptionError);
+    // Continue with free subscription as fallback
   }
   
   return (
