@@ -5,6 +5,8 @@ import Loading from '@/components/Loading';
 import AuthGuard from '@/components/AuthGuard';
 import { DarkModeProps } from '@/types/common';
 import { useTheme } from '@/contexts/ThemeContext';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 
 // Import components directly instead of lazy loading for faster initial load
 import CourseOverview from '@/components/learn/CourseOverview';
@@ -26,18 +28,24 @@ const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   
   return (
     <AuthGuard>
-      <div className="min-h-screen flex flex-col w-full">
-        <Routes>
-          <Route path="/" element={<CourseOverview toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/create" element={<CreateLesson toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="/manage" element={<ManageLessons toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
-          <Route path="*" element={<Navigate to="/learn" replace />} />
-        </Routes>
+      <div className="min-h-screen flex flex-col">
+        <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
+        
+        <div className="flex-grow w-full pt-20 pb-8">
+          <Routes>
+            <Route path="/" element={<CourseOverview toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/lesson/:lessonId" element={<LessonView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/lesson/:lessonId/quiz" element={<QuizView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/lesson/:lessonId/feedback" element={<FeedbackView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/create" element={<CreateLesson toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/edit/:lessonId" element={<EditLesson toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="/manage" element={<ManageLessons toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
+            <Route path="*" element={<Navigate to="/learn" replace />} />
+          </Routes>
+        </div>
+        
+        <Footer />
       </div>
     </AuthGuard>
   );

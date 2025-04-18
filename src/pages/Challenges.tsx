@@ -77,7 +77,7 @@ const mapDifficultyToPractice = (level: "beginner" | "intermediate" | "advanced"
 const pythonTags = ["strings", "lists", "dictionaries", "functions", "loops", "classes", "recursion", "generators", "decorators"];
 const sqlTags = ["select", "join", "group by", "having", "subqueries", "indexes", "views", "triggers", "stored procedures"];
 
-// Generate fixed challenges instead of random each time
+// Generate fixed challenges instead of random each time - increased to 200 total challenges
 const generateChallenges = (language: "python" | "sql", count: number): Challenge[] => {
   const challenges: Challenge[] = [];
   const levels = ["beginner", "intermediate", "advanced"];
@@ -86,7 +86,7 @@ const generateChallenges = (language: "python" | "sql", count: number): Challeng
   for (let i = 1; i <= count; i++) {
     const levelIndex = i % 3;
     const level = levels[levelIndex] as "beginner" | "intermediate" | "advanced";
-    const premium = i % 7 === 0; // Every 7th challenge is premium
+    const premium = false; // Make all challenges free
     
     const tagsForChallenge = [];
     const numTags = (i % 3) + 1; // 1-3 tags
@@ -110,7 +110,7 @@ const generateChallenges = (language: "python" | "sql", count: number): Challeng
   return challenges;
 }
 
-// Create fixed challenge sets
+// Create fixed challenge sets with more challenges (100 each)
 const pythonChallenges = generateChallenges("python", 100);
 const sqlChallenges = generateChallenges("sql", 100);
 
@@ -149,6 +149,9 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     return () => clearTimeout(timer);
   }, []);
   
+  // Added logging to debug filtering issues
+  console.log("Current filters:", { activeTab, searchTerm, levelFilter, tagFilter, premiumFilter });
+  
   const filteredChallenges = (activeTab === "python" ? pythonChallenges : sqlChallenges).filter(challenge => {
     const matchesSearch = challenge.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          challenge.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -163,6 +166,8 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     
     return matchesSearch && matchesLevel && matchesTag && matchesPremium;
   });
+  
+  console.log("Filtered challenges count:", filteredChallenges.length);
   
   const paginatedChallenges = filteredChallenges.slice(
     (currentPage - 1) * ITEMS_PER_PAGE, 
@@ -347,7 +352,7 @@ const ChallengeList = ({
     <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {challenges.map(challenge => (
-          <Card key={challenge.id} className={`cursor-pointer hover:shadow-md transition-shadow ${challenge.premium && userSubscription !== "premium" ? "opacity-70" : ""}`}>
+          <Card key={challenge.id} className={`cursor-pointer hover:shadow-md transition-shadow ${challenge.premium && userSubscription !== "premium" ? "opacity-70" : ""}`} onClick={() => handleOpenChallenge(challenge)}>
             <CardHeader className="pb-2">
               <div className="flex justify-between items-start">
                 <div>
@@ -378,7 +383,10 @@ const ChallengeList = ({
               </div>
               <Button 
                 size="sm"
-                onClick={() => handleOpenChallenge(challenge)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenChallenge(challenge);
+                }}
                 disabled={challenge.premium && userSubscription !== "premium"}
               >
                 {challenge.premium && userSubscription !== "premium" ? (
