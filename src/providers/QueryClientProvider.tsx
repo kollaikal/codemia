@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider as TanstackQueryClientProvider } from "@tanstack/react-query";
 import React, { ReactNode } from "react";
 
+// Create a client
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
