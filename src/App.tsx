@@ -24,6 +24,23 @@ import NotFound from './pages/NotFound';
 import Learn from './pages/Learn';
 import Profile from './pages/Profile';
 
+function App() {
+  return (
+    <>
+      <LogoIcon />
+      <ThemeProvider>
+        <ToastProvider>
+          <QueryClientProvider>
+            <AuthProvider>
+              <AppRoutes />
+            </AuthProvider>
+          </QueryClientProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </>
+  );
+}
+
 const AppRoutes = () => {
   const { toggleDarkMode, isDarkMode } = useTheme();
   
@@ -51,22 +68,5 @@ const AppRoutes = () => {
     </Router>
   );
 };
-
-function App() {
-  return (
-    <>
-      <LogoIcon />
-      <ThemeProvider>
-        <ToastProvider>
-          <QueryClientProvider>
-            <AuthProvider>
-              <AppRoutes />
-            </AuthProvider>
-          </QueryClientProvider>
-        </ToastProvider>
-      </ThemeProvider>
-    </>
-  );
-}
 
 export default App;
