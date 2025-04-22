@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -81,28 +80,65 @@ const sqlTags = ["select", "join", "group by", "having", "subqueries", "indexes"
 const generateChallenges = (language: "python" | "sql", count: number): Challenge[] => {
   const challenges: Challenge[] = [];
   const levels = ["beginner", "intermediate", "advanced"];
-  const tags = language === "python" ? pythonTags : sqlTags;
+  
+  // Python challenges with actual questions
+  const pythonChallenges = [
+    {
+      title: "String Reversal",
+      description: "Write a function that takes a string as input and returns the string reversed.\n\nExample:\nInput: 'hello'\nOutput: 'olleh'",
+      level: "beginner",
+      tags: ["strings", "loops"]
+    },
+    {
+      title: "List Sum",
+      description: "Create a function that calculates the sum of all numbers in a list.\n\nExample:\nInput: [1, 2, 3, 4, 5]\nOutput: 15",
+      level: "beginner",
+      tags: ["lists", "loops"]
+    },
+    {
+      title: "Prime Number Checker",
+      description: "Write a function that determines if a given number is prime.\n\nExample:\nInput: 7\nOutput: True\n\nInput: 4\nOutput: False",
+      level: "intermediate",
+      tags: ["functions", "math"]
+    }
+  ];
+
+  // SQL challenges with actual questions
+  const sqlChallenges = [
+    {
+      title: "Basic SELECT Query",
+      description: "Write a query to select all employees from the 'employees' table who earn more than $50,000.\n\nTable: employees\nColumns: id, name, salary",
+      level: "beginner",
+      tags: ["select", "where"]
+    },
+    {
+      title: "JOIN Operations",
+      description: "Write a query to find all orders with customer information.\n\nTables:\n- orders (id, customer_id, order_date, total)\n- customers (id, name, email)",
+      level: "intermediate",
+      tags: ["join", "select"]
+    },
+    {
+      title: "Aggregate Functions",
+      description: "Calculate the average order value per customer, showing only customers with more than 3 orders.\n\nTable: orders\nColumns: customer_id, order_value",
+      level: "advanced",
+      tags: ["group by", "having"]
+    }
+  ];
+
+  const templates = language === "python" ? pythonChallenges : sqlChallenges;
   
   for (let i = 1; i <= count; i++) {
-    const levelIndex = i % 3;
-    const level = levels[levelIndex] as "beginner" | "intermediate" | "advanced";
-    const premium = false; // Make all challenges free
-    
-    const tagsForChallenge = [];
-    const numTags = (i % 3) + 1; // 1-3 tags
-    for (let j = 0; j < numTags; j++) {
-      const tagIndex = (i + j) % tags.length;
-      tagsForChallenge.push(tags[tagIndex]);
-    }
+    const template = templates[i % templates.length];
+    const level = levels[i % 3] as "beginner" | "intermediate" | "advanced";
     
     challenges.push({
       id: i,
-      title: `${language === "python" ? "Python" : "SQL"} Challenge #${i}`,
-      description: `This is a ${level} level ${language} challenge that tests your knowledge of ${tagsForChallenge.join(", ")}.`,
+      title: `${template.title} #${Math.floor(i / templates.length) + 1}`,
+      description: template.description,
       level: level,
-      tags: tagsForChallenge,
+      tags: template.tags,
       language: language,
-      premium: premium,
+      premium: false,
       xpReward: level === "beginner" ? 50 : level === "intermediate" ? 100 : 200
     });
   }
