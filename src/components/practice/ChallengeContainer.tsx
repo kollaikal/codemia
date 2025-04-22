@@ -39,7 +39,7 @@ const ChallengeContainer = ({
   onShowCertificate
 }: ChallengeContainerProps) => {
   if (!currentChallenge) {
-    return <div>Loading challenges...</div>;
+    return <div className="flex justify-center items-center h-64">Loading challenge...</div>;
   }
 
   return (

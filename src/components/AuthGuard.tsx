@@ -3,9 +3,11 @@ import React, { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import { Skeleton } from './ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 const AuthGuard = ({ children }: { children: React.ReactNode }) => {
   const { session, loading, error } = useAuthSession();
+  const { toast } = useToast();
 
   // Add some logging to help debug authentication issues
   useEffect(() => {
@@ -35,6 +37,11 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
 
   if (error) {
     console.error("Authentication error:", error);
+    toast({
+      title: "Authentication Error",
+      description: "There was a problem verifying your authentication. Please try logging in again.",
+      variant: "destructive",
+    });
     return <Navigate to="/login" replace />;
   }
 

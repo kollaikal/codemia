@@ -31,7 +31,7 @@ const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
       <div className="min-h-screen flex flex-col">
         <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
         
-        <div className="flex-grow w-full pt-20 pb-8">
+        <div className="flex-grow w-full">
           <Routes>
             <Route path="/" element={<CourseOverview toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
             <Route path="/category/:categoryId" element={<CategoryView toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />} />
