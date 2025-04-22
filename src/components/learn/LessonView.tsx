@@ -207,8 +207,10 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           {loading ? (
             <Card>
               <CardHeader>
-                <CardTitle><Skeleton className="h-5 w-4/5" /></CardTitle>
-                <CardDescription><Skeleton className="h-4 w-3/5" /></CardDescription>
+                <div className="space-y-2">
+                  <Skeleton className="h-5 w-4/5" />
+                  <Skeleton className="h-4 w-3/5" />
+                </div>
               </CardHeader>
               <CardContent>
                 <Skeleton className="h-48" />

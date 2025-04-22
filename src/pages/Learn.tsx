@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Loading from '@/components/Loading';
 import AuthGuard from '@/components/AuthGuard';
 import { DarkModeProps } from '@/types/common';
 import { useTheme } from '@/contexts/ThemeContext';

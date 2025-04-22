@@ -27,9 +27,11 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-20 w-full rounded-md" />
-          <Skeleton className="h-20 w-full rounded-md" />
-          <Skeleton className="h-20 w-full rounded-md" />
+          <div className="space-y-2">
+            <Skeleton className="h-16 w-full rounded-md" />
+            <Skeleton className="h-16 w-full rounded-md" />
+            <Skeleton className="h-16 w-full rounded-md" />
+          </div>
         </div>
       </div>
     );
@@ -44,13 +46,6 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     });
     return <Navigate to="/login" replace />;
   }
-
-  // For development purposes, bypass authentication check to ensure content loads
-  // Comment this out in production
-  /* if (!session) {
-    console.log("AuthGuard: Session not found, but bypassing for development");
-    return <>{children}</>;
-  } */
 
   if (!session) {
     console.log("AuthGuard: Redirecting to login");

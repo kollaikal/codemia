@@ -37,13 +37,13 @@ const ChallengeInstructions = ({
             <div className="space-y-2">
               <div>
                 <span className="font-medium">Input:</span>
-                <pre className="bg-muted p-2 rounded text-xs mt-1 whitespace-pre-wrap">
+                <pre className="bg-background p-2 rounded text-xs mt-1 whitespace-pre-wrap">
                   {challenge.exampleInput}
                 </pre>
               </div>
               <div>
                 <span className="font-medium">Expected Output:</span>
-                <pre className="bg-muted p-2 rounded text-xs mt-1 whitespace-pre-wrap">
+                <pre className="bg-background p-2 rounded text-xs mt-1 whitespace-pre-wrap">
                   {challenge.exampleOutput}
                 </pre>
               </div>

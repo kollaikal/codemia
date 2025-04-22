@@ -1,6 +1,8 @@
+
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+
 const CallToActionSection = () => {
   return <section className="py-16 md:py-24">
       <div className="container px-4 md:px-6">
@@ -32,7 +34,7 @@ const CallToActionSection = () => {
                 </Button>
               </Link>
               <Link to="/learn">
-                <Button variant="outline" size="lg" className="border-primary-foreground/20 hover:bg-primary-foreground/10 rounded-lg w-full sm:w-auto text-violet-500">
+                <Button variant="outline" size="lg" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 rounded-lg w-full sm:w-auto">
                   Explore Curriculum
                 </Button>
               </Link>
@@ -42,4 +44,5 @@ const CallToActionSection = () => {
       </div>
     </section>;
 };
+
 export default CallToActionSection;
