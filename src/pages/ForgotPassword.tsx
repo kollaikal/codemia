@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -16,6 +17,7 @@ export default function ForgotPassword() {
   const { resetPassword } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { toggleDarkMode, isDarkMode } = useTheme();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

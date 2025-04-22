@@ -11,18 +11,17 @@ const Footer = () => {
       title: "Product",
       links: [
         { name: "Features", href: "/#features" },
-        { name: "Pricing", href: "/#pricing" },
-        { name: "Certifications", href: "/certifications" },
         { name: "Testimonials", href: "/#testimonials" },
+        { name: "Certifications", href: "/learn" },
       ],
     },
     {
       title: "Resources",
       links: [
         { name: "Learning Paths", href: "/learn" },
-        { name: "SQL Tutorial", href: "/learn/sql" },
-        { name: "Python Tutorial", href: "/learn/python" },
-        { name: "Practice Challenges", href: "/practice" },
+        { name: "Python Tutorial", href: "/learn" },
+        { name: "SQL Tutorial", href: "/learn" },
+        { name: "Practice Challenges", href: "/challenges" },
       ],
     },
     {
@@ -35,6 +34,17 @@ const Footer = () => {
       ],
     },
   ];
+
+  const scrollToSection = (id: string) => {
+    if (window.location.pathname !== "/") {
+      window.location.href = id;
+    } else {
+      const element = document.getElementById(id.replace("#", ""));
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
 
   return (
     <footer className="bg-muted/40 border-t border-border">
@@ -90,12 +100,21 @@ const Footer = () => {
               <ul className="space-y-2">
                 {category.links.map((link) => (
                   <li key={link.name}>
-                    <Link
-                      to={link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {link.name}
-                    </Link>
+                    {link.href.startsWith("/#") ? (
+                      <button
+                        onClick={() => scrollToSection(link.href.substring(1))}
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {link.name}
+                      </button>
+                    ) : (
+                      <Link
+                        to={link.href}
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {link.name}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

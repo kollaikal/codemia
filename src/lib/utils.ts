@@ -1,4 +1,3 @@
-
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { format, parseISO } from "date-fns"
@@ -206,4 +205,11 @@ export function getLevelXP(level: string): number {
     default:
       return 25;
   }
+}
+
+/**
+ * Generate a unique ID for use in application objects
+ */
+export function uniqueId(): string {
+  return Math.random().toString(36).substring(2) + Date.now().toString(36);
 }

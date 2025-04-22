@@ -39,12 +39,12 @@ const ChallengeContainer = ({
   onShowCertificate
 }: ChallengeContainerProps) => {
   if (!currentChallenge) {
-    return <div>Loading challenges...</div>;
+    return <div className="flex justify-center items-center h-64">Loading challenge...</div>;
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <div className="lg:col-span-1">
+      <div className="lg:col-span-1 space-y-4">
         <ChallengeSettings 
           language={language}
           difficulty={difficulty}
