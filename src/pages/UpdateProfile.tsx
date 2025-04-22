@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -9,17 +10,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import AuthGuard from '@/components/AuthGuard';
-import { DarkModeProps } from '@/types/common';
-import { useTheme } from '@/contexts/ThemeContext';
 
-export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModeProps) {
+export default function UpdateProfile() {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
-  const themeContext = useTheme();
-  const finalToggleDarkMode = toggleDarkMode || themeContext.toggleDarkMode;
-  const finalIsDarkMode = isDarkMode !== undefined ? isDarkMode : themeContext.isDarkMode;
   
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -32,6 +27,7 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
     if (user) {
       setEmail(user.email || '');
       
+      // Try to load profile data
       const loadProfile = async () => {
         try {
           const { data, error } = await supabase
@@ -60,11 +56,13 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
     setIsLoading(true);
     
     try {
+      // Check if passwords match when changing password
       if (password && password !== confirmPassword) {
         setError('Passwords do not match');
         return;
       }
       
+      // Update username in profiles table
       if (username && user) {
         const { error: profileError } = await supabase
           .from('profiles')
@@ -74,6 +72,7 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
         if (profileError) throw profileError;
       }
       
+      // Update password if provided
       if (password) {
         const { error: passwordError } = await supabase.auth.updateUser({
           password
@@ -82,6 +81,7 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
         if (passwordError) throw passwordError;
       }
       
+      // Update user metadata
       if (username && user) {
         const { error: metadataError } = await supabase.auth.updateUser({
           data: { username }
@@ -90,6 +90,7 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
         if (metadataError) throw metadataError;
       }
       
+      // Update localStorage
       const storedUser = localStorage.getItem("codemia_user");
       if (storedUser) {
         try {
@@ -118,15 +119,6 @@ export default function UpdateProfile({ toggleDarkMode, isDarkMode }: DarkModePr
   return (
     <AuthGuard>
       <div className="min-h-screen flex items-center justify-center bg-secondary/30 p-4 sm:p-6 md:p-8">
-        <Button 
-          onClick={finalToggleDarkMode} 
-          variant="outline" 
-          size="icon" 
-          className="absolute top-4 right-4"
-        >
-          {finalIsDarkMode ? '☀️' : '🌙'}
-        </Button>
-        
         <div className="absolute inset-0 bg-grid-black/[0.02] -z-10"></div>
         
         <div className="w-full max-w-md">

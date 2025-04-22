@@ -1,58 +1,84 @@
 
-import React, { useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuthSession } from '@/hooks/useAuthSession';
-import { Skeleton } from './ui/skeleton';
-import { useToast } from '@/hooks/use-toast';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
+import { Loader2 } from "lucide-react";
 
-const AuthGuard = ({ children }: { children: React.ReactNode }) => {
-  const { session, loading, error } = useAuthSession();
+interface AuthGuardProps {
+  children: React.ReactNode;
+}
+
+const AuthGuard = ({ children }: AuthGuardProps) => {
+  const navigate = useNavigate();
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  // Add some logging to help debug authentication issues
   useEffect(() => {
-    if (loading) {
-      console.log("AuthGuard: Loading session...");
-    } else if (error) {
-      console.error("AuthGuard: Error loading session", error);
-    } else {
-      console.log("AuthGuard: Session loaded", session ? "authenticated" : "not authenticated");
-    }
-  }, [loading, session, error]);
+    const checkAuth = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        
+        if (!data.session) {
+          toast({
+            title: "Authentication Required",
+            description: "Please log in to access this feature.",
+            variant: "destructive",
+          });
+          
+          // Store the current URL to redirect back after login
+          localStorage.setItem("redirect_after_login", window.location.pathname);
+          
+          // Redirect to login page
+          navigate("/login");
+        } else {
+          setIsAuthenticated(true);
+        }
+      } catch (error) {
+        console.error("Auth check error:", error);
+        toast({
+          title: "Authentication Error",
+          description: "There was a problem checking your login status.",
+          variant: "destructive",
+        });
+        navigate("/login");
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  if (loading) {
+    checkAuth();
+
+    // Set up auth listener
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        setIsAuthenticated(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsAuthenticated(false);
+        navigate("/login");
+      }
+    });
+
+    return () => {
+      // Clean up the subscription
+      if (authListener && authListener.subscription) {
+        authListener.subscription.unsubscribe();
+      }
+    };
+  }, [navigate, toast]);
+
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md space-y-4">
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-          <div className="space-y-2">
-            <Skeleton className="h-16 w-full rounded-md" />
-            <Skeleton className="h-16 w-full rounded-md" />
-            <Skeleton className="h-16 w-full rounded-md" />
-          </div>
-        </div>
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2">Checking authentication...</span>
       </div>
     );
   }
 
-  if (error) {
-    console.error("Authentication error:", error);
-    toast({
-      title: "Authentication Error",
-      description: "There was a problem verifying your authentication. Please try logging in again.",
-      variant: "destructive",
-    });
-    return <Navigate to="/login" replace />;
-  }
-
-  if (!session) {
-    console.log("AuthGuard: Redirecting to login");
-    return <Navigate to="/login" replace />;
-  }
-
-  return <>{children}</>;
+  // Only render children if authenticated
+  return isAuthenticated ? <>{children}</> : null;
 };
 
 export default AuthGuard;

@@ -29,27 +29,13 @@ const ChallengeInstructions = ({
           <BookOpen className="h-4 w-4" />
           Instructions
         </h3>
-        <p className="text-sm text-muted-foreground mb-3 whitespace-pre-wrap">{challenge.description}</p>
-        
-        {challenge.exampleInput && challenge.exampleOutput && (
-          <div className="text-xs text-muted-foreground border-t pt-2 mt-2">
-            <div className="font-medium mb-1">Example:</div>
-            <div className="space-y-2">
-              <div>
-                <span className="font-medium">Input:</span>
-                <pre className="bg-background p-2 rounded text-xs mt-1 whitespace-pre-wrap">
-                  {challenge.exampleInput}
-                </pre>
-              </div>
-              <div>
-                <span className="font-medium">Expected Output:</span>
-                <pre className="bg-background p-2 rounded text-xs mt-1 whitespace-pre-wrap">
-                  {challenge.exampleOutput}
-                </pre>
-              </div>
-            </div>
-          </div>
-        )}
+        <p className="text-sm text-muted-foreground mb-2">{challenge.description}</p>
+        <div className="text-xs text-muted-foreground border-t pt-2 mt-2">
+          <div className="font-medium mb-1">Example Output:</div>
+          <pre className="bg-muted p-2 rounded text-xs whitespace-pre-wrap">
+            {challenge.testCases[0].expectedOutput}
+          </pre>
+        </div>
       </div>
       
       <Button 

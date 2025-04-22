@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
   const [emailError, setEmailError] = useState("");
   const [oauthError, setOauthError] = useState("");
 
-  console.log("Auth component loaded, type:", type);
-
   // Check for redirect path
   useEffect(() => {
     const redirectPath = localStorage.getItem("redirect_after_login");
@@ -54,11 +53,8 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
 
   // Listen for auth state changes
   useEffect(() => {
-    console.log("Setting up auth listener");
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state changed:", event);
       if (event === 'SIGNED_IN' && session) {
-        console.log("User signed in:", session.user.id);
         // Store user info in localStorage for easy access
         try {
           const { data: { user } } = await supabase.auth.getUser();
@@ -100,7 +96,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
   }, []);
 
   const handleSuccessfulAuth = () => {
-    console.log("Handling successful auth");
     // Check if there's a plan selection that needs to be processed
     const selectedPlan = localStorage.getItem("selected_plan");
     if (selectedPlan === "premium") {
@@ -112,7 +107,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     // Check if there's a redirect path
     const redirectPath = localStorage.getItem("redirect_after_login");
     if (redirectPath) {
-      console.log("Redirecting to:", redirectPath);
       localStorage.removeItem("redirect_after_login");
       navigate(redirectPath);
     } else {
@@ -123,7 +117,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
       if (fromPricing) {
         navigate("/pricing");
       } else {
-        console.log("Redirecting to dashboard");
         navigate("/dashboard");
       }
     }
@@ -136,7 +129,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     
     try {
       if (activeTab === "login") {
-        console.log("Attempting login with:", email);
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -154,7 +146,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
         // Auth listener will handle redirect
       } else {
         // For signup
-        console.log("Attempting signup with:", email, name);
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -199,7 +190,6 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     setIsLoading(true);
     setOauthError("");
     try {
-      console.log(`Attempting to sign in with ${provider}`);
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {

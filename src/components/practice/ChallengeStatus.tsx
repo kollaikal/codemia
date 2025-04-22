@@ -13,11 +13,10 @@ interface ChallengeStatusProps {
 }
 
 const ChallengeStatus = ({ stats }: ChallengeStatusProps) => {
-  // Updated numbers to show more challenges
+  // Update the stats to show all challenges as free
   const updatedStats = {
-    totalCount: 200,
-    freeCount: 200,
-    availableCount: 200,
+    ...stats,
+    freeCount: stats.totalCount,
     premiumCount: 0
   };
 
