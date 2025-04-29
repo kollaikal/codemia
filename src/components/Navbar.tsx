@@ -70,17 +70,23 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Learn", path: "/learn" },
-    { name: "Practice", path: "/practice", requiresAuth: true },
+    { name: "Practice", path: "/practice" },
     { name: "Challenges", path: "/challenges" },
+    { name: "About", path: "/about" },
+    { name: "Contact", path: "/contact" },
   ];
 
+  // Filter nav links based on auth status
   const filteredNavLinks = navLinks.filter(link => {
     if (link.requiresAuth && !isLoggedIn) return false;
     return true;
   });
 
   const activePath = (path: string) => {
-    return location.pathname === path;
+    if (path === "/") {
+      return location.pathname === "/";
+    }
+    return location.pathname.startsWith(path);
   };
 
   return (
@@ -103,7 +109,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           {filteredNavLinks.map((link) => (
             <Link
               key={link.path}
-              to={isLoggedIn || !link.requiresAuth ? link.path : "/login"}
+              to={link.path}
               className={`px-4 py-2 rounded-md font-medium text-sm transition-all-200 ${
                 activePath(link.path)
                   ? "text-primary bg-primary/10"
@@ -152,7 +158,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 </Button>
               </Link>
               
-              <Link to="/signup">
+              <Link to="/register">
                 <Button size="sm" className="rounded-md">
                   Sign Up
                 </Button>
@@ -193,7 +199,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           {filteredNavLinks.map((link) => (
             <Link
               key={link.path}
-              to={isLoggedIn || !link.requiresAuth ? link.path : "/login"}
+              to={link.path}
               className={`px-4 py-3 rounded-md font-medium text-sm ${
                 activePath(link.path)
                   ? "text-primary bg-primary/10"
@@ -231,7 +237,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                     Sign In
                   </Button>
                 </Link>
-                <Link to="/signup" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/register" className="w-full" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full rounded-md">
                     Sign Up
                   </Button>
