@@ -70,9 +70,10 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
 
   if (error || !session) {
     // Ensure we include the current path as a redirect parameter
+    const currentPath = encodeURIComponent(location.pathname + location.search);
     return (
       <Navigate 
-        to={`/login?redirect=${encodeURIComponent(location.pathname)}`} 
+        to={`/login?redirect=${currentPath}`} 
         replace 
         state={{ from: location }} 
       />

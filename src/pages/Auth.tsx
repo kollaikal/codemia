@@ -46,7 +46,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     if (redirectPath && redirectPath !== "/dashboard") {
       toast({
         title: "Login Required",
-        description: `Please log in to access this page`,
+        description: `Please log in to access ${redirectPath}`,
       });
     }
     
@@ -76,7 +76,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
             .from('profiles')
             .select('subscription_status')
             .eq('id', user?.id)
-            .single();
+            .maybeSingle();
           
           // Get user metadata or set defaults
           const userData = {

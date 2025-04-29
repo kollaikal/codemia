@@ -10,6 +10,7 @@ import { useCodeExecution } from "@/hooks/use-code-execution";
 import PracticeLayout from "@/components/practice/PracticeLayout";
 import PracticeHeader from "@/components/practice/PracticeHeader";
 import ChallengeContainer from "@/components/practice/ChallengeContainer";
+import AuthGuard from "@/components/AuthGuard";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Trophy, ArrowRight } from "lucide-react";
@@ -45,19 +46,6 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   // Initial state for language and difficulty
   const [initialLanguage, setInitialLanguage] = useState<"python" | "sql">("python");
   const [initialDifficulty, setInitialDifficulty] = useState<"easy" | "medium" | "hard">("easy");
-
-  // Authentication check
-  useEffect(() => {
-    const isAuthenticated = isLoggedInSync();
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to access the practice page.",
-        variant: "destructive",
-      });
-      navigate("/login");
-    }
-  }, [navigate, toast]);
 
   // Use our custom hooks
   const {
@@ -119,77 +107,79 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   };
 
   return (
-    <PracticeLayout toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode}>
-      <PracticeHeader 
-        stats={stats}
-        isPremiumUser={isPremiumUser}
-      />
-      
-      <ChallengeContainer
-        language={language}
-        difficulty={difficulty}
-        currentChallenge={currentChallenge}
-        code={code}
-        isRunning={isRunning}
-        output={output}
-        hasError={hasError}
-        challengeCompleted={challengeCompleted}
-        onLanguageChange={handleLanguageChange}
-        onDifficultyChange={handleDifficultyChange}
-        onCodeChange={setCode}
-        onRunCode={handleRunCode}
-        onLoadNewChallenge={loadRandomChallenge}
-        onShowCertificate={() => setShowCertificate(true)}
-      />
-      
-      <CertificateDialog 
-        isOpen={showCertificate}
-        onOpenChange={setShowCertificate}
-        courseName={`${language.toUpperCase()} Programming`}
-        difficulty={difficulty}
-      />
-      
-      {/* Success Celebration Dialog */}
-      <Dialog open={showCelebration} onOpenChange={setShowCelebration}>
-        <DialogContent className="sm:max-w-md bg-gradient-to-br from-purple-50 to-blue-50 dark:from-slate-900 dark:to-slate-950 border-2 border-indigo-300 dark:border-indigo-800">
-          <DialogHeader>
-            <div className="flex justify-center mb-2">
-              <div className="rounded-full p-3 bg-green-100 dark:bg-green-900">
-                <Trophy className="h-8 w-8 text-yellow-500" />
+    <AuthGuard>
+      <PracticeLayout toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode}>
+        <PracticeHeader 
+          stats={stats}
+          isPremiumUser={isPremiumUser}
+        />
+        
+        <ChallengeContainer
+          language={language}
+          difficulty={difficulty}
+          currentChallenge={currentChallenge}
+          code={code}
+          isRunning={isRunning}
+          output={output}
+          hasError={hasError}
+          challengeCompleted={challengeCompleted}
+          onLanguageChange={handleLanguageChange}
+          onDifficultyChange={handleDifficultyChange}
+          onCodeChange={setCode}
+          onRunCode={handleRunCode}
+          onLoadNewChallenge={loadRandomChallenge}
+          onShowCertificate={() => setShowCertificate(true)}
+        />
+        
+        <CertificateDialog 
+          isOpen={showCertificate}
+          onOpenChange={setShowCertificate}
+          courseName={`${language.toUpperCase()} Programming`}
+          difficulty={difficulty}
+        />
+        
+        {/* Success Celebration Dialog */}
+        <Dialog open={showCelebration} onOpenChange={setShowCelebration}>
+          <DialogContent className="sm:max-w-md bg-gradient-to-br from-purple-50 to-blue-50 dark:from-slate-900 dark:to-slate-950 border-2 border-indigo-300 dark:border-indigo-800">
+            <DialogHeader>
+              <div className="flex justify-center mb-2">
+                <div className="rounded-full p-3 bg-green-100 dark:bg-green-900">
+                  <Trophy className="h-8 w-8 text-yellow-500" />
+                </div>
               </div>
+              <DialogTitle className="text-center text-xl">Challenge Completed! 🎉</DialogTitle>
+              <DialogDescription className="text-center">
+                <div className="py-3 flex justify-center">
+                  <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
+                  <span className="mx-2 font-medium text-md">
+                    +{difficulty === "easy" ? 10 : difficulty === "medium" ? 25 : 50} XP earned
+                  </span>
+                  <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
+                </div>
+                <p className="mt-2">You've successfully solved this challenge. Ready for the next one?</p>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex justify-center mt-4 space-x-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowCertificate(true)}
+                className="flex items-center gap-2 border-indigo-300 dark:border-indigo-700"
+              >
+                <Trophy className="h-4 w-4 text-yellow-500" />
+                View Certificate
+              </Button>
+              <Button 
+                onClick={handleNextChallenge}
+                className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+              >
+                Next Challenge
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </div>
-            <DialogTitle className="text-center text-xl">Challenge Completed! 🎉</DialogTitle>
-            <DialogDescription className="text-center">
-              <div className="py-3 flex justify-center">
-                <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
-                <span className="mx-2 font-medium text-md">
-                  +{difficulty === "easy" ? 10 : difficulty === "medium" ? 25 : 50} XP earned
-                </span>
-                <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
-              </div>
-              <p className="mt-2">You've successfully solved this challenge. Ready for the next one?</p>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-center mt-4 space-x-4">
-            <Button
-              variant="outline"
-              onClick={() => setShowCertificate(true)}
-              className="flex items-center gap-2 border-indigo-300 dark:border-indigo-700"
-            >
-              <Trophy className="h-4 w-4 text-yellow-500" />
-              View Certificate
-            </Button>
-            <Button 
-              onClick={handleNextChallenge}
-              className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
-            >
-              Next Challenge
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </PracticeLayout>
+          </DialogContent>
+        </Dialog>
+      </PracticeLayout>
+    </AuthGuard>
   );
 };
 
