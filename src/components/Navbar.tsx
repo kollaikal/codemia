@@ -9,6 +9,12 @@ import { supabase } from "@/integrations/supabase/client";
 import Logo from "./Logo";
 import { DarkModeProps } from "@/types/common";
 
+interface NavLink {
+  name: string;
+  path: string;
+  requiresAuth?: boolean;
+}
+
 const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -67,7 +73,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     }
   };
 
-  const navLinks = [
+  const navLinks: NavLink[] = [
     { name: "Home", path: "/" },
     { name: "Learn", path: "/learn" },
     { name: "Practice", path: "/practice" },
@@ -252,3 +258,4 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 }
 
 export default Navbar;
+
