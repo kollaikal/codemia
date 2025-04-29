@@ -50,6 +50,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(session?.user || null);
         setIsLoading(false);
 
+        console.log("Auth context detected state change:", event, !!session);
+
         // Store user info in localStorage for easy access
         if (session?.user) {
           try {
@@ -72,6 +74,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           } catch (error) {
             console.error("Error setting user data:", error);
           }
+        } else {
+          // Clean up user data when signing out
+          localStorage.removeItem("codemia_user");
         }
       }
     );

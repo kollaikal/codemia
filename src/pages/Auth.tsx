@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -32,13 +33,20 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
 
   console.log("Auth component loaded, type:", type);
 
+  // Parse redirect path from URL params
+  const getRedirectPath = () => {
+    const searchParams = new URLSearchParams(location.search);
+    const redirectPath = searchParams.get("redirect");
+    return redirectPath || "/dashboard";
+  };
+
   // Check for redirect path
   useEffect(() => {
-    const redirectPath = localStorage.getItem("redirect_after_login");
-    if (redirectPath) {
+    const redirectPath = getRedirectPath();
+    if (redirectPath && redirectPath !== "/dashboard") {
       toast({
         title: "Login Required",
-        description: `Please log in to access ${redirectPath}`,
+        description: `Please log in to access this page`,
       });
     }
     
@@ -50,7 +58,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     if (error && errorDescription) {
       setOauthError(decodeURIComponent(errorDescription));
     }
-  }, [toast]);
+  }, [toast, location.search]);
 
   // Listen for auth state changes
   useEffect(() => {
@@ -101,32 +109,11 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
 
   const handleSuccessfulAuth = () => {
     console.log("Handling successful auth");
-    // Check if there's a plan selection that needs to be processed
-    const selectedPlan = localStorage.getItem("selected_plan");
-    if (selectedPlan === "premium") {
-      localStorage.removeItem("selected_plan");
-      navigate("/pricing");
-      return;
-    }
     
     // Check if there's a redirect path
-    const redirectPath = localStorage.getItem("redirect_after_login");
-    if (redirectPath) {
-      console.log("Redirecting to:", redirectPath);
-      localStorage.removeItem("redirect_after_login");
-      navigate(redirectPath);
-    } else {
-      // Check if redirected from pricing
-      const urlParams = new URLSearchParams(window.location.search);
-      const fromPricing = urlParams.get('redirect') === 'pricing';
-      
-      if (fromPricing) {
-        navigate("/pricing");
-      } else {
-        console.log("Redirecting to dashboard");
-        navigate("/dashboard");
-      }
-    }
+    const redirectPath = getRedirectPath();
+    console.log("Redirecting to:", redirectPath);
+    navigate(redirectPath);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -200,10 +187,12 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     setOauthError("");
     try {
       console.log(`Attempting to sign in with ${provider}`);
+      const redirectPath = getRedirectPath();
+      
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: window.location.origin + '/dashboard',
+          redirectTo: `${window.location.origin}/dashboard?from=${encodeURIComponent(redirectPath)}`,
         },
       });
       

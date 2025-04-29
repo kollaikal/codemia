@@ -1,9 +1,8 @@
 
-import Auth from './Auth';
-import { useTheme } from '@/contexts/ThemeContext';
+import Auth from "./Auth";
 
-export default function Login() {
-  const { toggleDarkMode, isDarkMode } = useTheme();
-  
-  return <Auth type="login" toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />;
-}
+const Login = () => {
+  return <Auth type="login" />
+};
+
+export default Login;
