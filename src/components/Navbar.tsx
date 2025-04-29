@@ -23,6 +23,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Enhanced auth state management
   useEffect(() => {
     const checkAuth = async () => {
       const { data } = await supabase.auth.getSession();
@@ -32,6 +33,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     checkAuth();
     
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log("Auth state changed:", event, !!session);
       setIsLoggedIn(!!session);
     });
     
@@ -75,9 +77,9 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   const navLinks: NavLink[] = [
     { name: "Home", path: "/" },
-    { name: "Learn", path: "/learn" },
-    { name: "Practice", path: "/practice" },
-    { name: "Challenges", path: "/challenges" },
+    { name: "Learn", path: "/learn", requiresAuth: true },
+    { name: "Practice", path: "/practice", requiresAuth: true },
+    { name: "Challenges", path: "/challenges", requiresAuth: true },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
   ];
@@ -88,9 +90,10 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     return true;
   });
 
+  // Improved active path detection
   const activePath = (path: string) => {
-    if (path === "/") {
-      return location.pathname === "/";
+    if (path === "/" && location.pathname !== "/") {
+      return false;
     }
     return location.pathname.startsWith(path);
   };
@@ -258,4 +261,3 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 }
 
 export default Navbar;
-

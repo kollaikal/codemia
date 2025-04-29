@@ -1,13 +1,16 @@
 
-import React, { useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import { Skeleton } from './ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { Shield, Loader2 } from 'lucide-react';
 
 const AuthGuard = ({ children }: { children: React.ReactNode }) => {
   const { session, loading, error } = useAuthSession();
   const { toast } = useToast();
+  const location = useLocation();
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Add some logging to help debug authentication issues
   useEffect(() => {
@@ -20,36 +23,59 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     }
   }, [loading, session, error]);
 
+  // Show auth error toast only once
+  useEffect(() => {
+    if (error) {
+      console.error("Authentication error:", error);
+      toast({
+        title: "Authentication Error",
+        description: "There was a problem verifying your authentication. Please try logging in again.",
+        variant: "destructive",
+      });
+      setIsRedirecting(true);
+    }
+  }, [error, toast]);
+
+  // Show session expired toast
+  useEffect(() => {
+    if (!loading && !error && !session) {
+      console.log("AuthGuard: User not authenticated, redirecting to login");
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to access this page.",
+        variant: "default",
+      });
+      setIsRedirecting(true);
+    }
+  }, [loading, error, session, toast]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md space-y-4">
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-          <div className="space-y-2">
-            <Skeleton className="h-16 w-full rounded-md" />
-            <Skeleton className="h-16 w-full rounded-md" />
-            <Skeleton className="h-16 w-full rounded-md" />
+        <div className="w-full max-w-md space-y-6 text-center">
+          <div className="mx-auto h-12 w-12 text-primary animate-pulse">
+            <Shield className="h-12 w-12" />
+          </div>
+          <h2 className="text-2xl font-semibold">Verifying access</h2>
+          <p className="text-muted-foreground">Please wait while we check your credentials...</p>
+          <div className="space-y-4">
+            <Skeleton className="h-4 w-3/4 mx-auto" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-12 w-full rounded-md" />
           </div>
         </div>
       </div>
     );
   }
 
-  if (error) {
-    console.error("Authentication error:", error);
-    toast({
-      title: "Authentication Error",
-      description: "There was a problem verifying your authentication. Please try logging in again.",
-      variant: "destructive",
-    });
-    return <Navigate to="/login" replace />;
-  }
-
-  if (!session) {
-    console.log("AuthGuard: Redirecting to login");
-    return <Navigate to="/login" replace />;
+  if (error || !session) {
+    return (
+      <Navigate 
+        to={`/login?redirect=${encodeURIComponent(location.pathname)}`} 
+        replace 
+        state={{ from: location }} 
+      />
+    );
   }
 
   return <>{children}</>;
