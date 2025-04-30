@@ -18,7 +18,6 @@ import UpdateProfile from './pages/UpdateProfile';
 import Dashboard from './pages/Dashboard';
 import Practice from './pages/Practice';
 import Challenges from './pages/Challenges';
-import Contact from './pages/Contact';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 import Learn from './pages/Learn';
@@ -59,7 +58,6 @@ const AppRoutes = () => {
             <Route path="/challenges" element={<Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/learn/*" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/profile" element={<Profile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/contact" element={<Contact toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
           </Routes>

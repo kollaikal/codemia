@@ -4,6 +4,7 @@ import ChallengeInstructions from "@/components/practice/ChallengeInstructions";
 import ChallengeCard from "@/components/practice/ChallengeCard";
 import OutputCard from "@/components/practice/OutputCard";
 import AIFeedback from "@/components/practice/AIFeedback";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 
 interface ChallengeContainerProps {
   language: "python" | "sql";
@@ -66,31 +67,46 @@ const ChallengeContainer = ({
         />
       </div>
       
-      <div className="lg:col-span-3 space-y-6">
-        <ChallengeCard 
-          challenge={currentChallenge}
-          difficulty={difficulty}
-          language={language}
-          code={code}
-          onCodeChange={onCodeChange}
-          onRun={onRunCode}
-        />
-        
-        <OutputCard 
-          output={output}
-          isRunning={isRunning}
-          hasError={hasError}
-          language={language}
-        />
-        
-        <AIFeedback
-          code={code}
-          language={language}
-          output={output}
-          hasError={hasError}
-          isRunning={isRunning}
-          testsPassed={challengeCompleted}
-        />
+      <div className="lg:col-span-3">
+        <ResizablePanelGroup 
+          direction="vertical" 
+          className="min-h-[800px]"
+        >
+          {/* Code Editor Panel */}
+          <ResizablePanel defaultSize={60}>
+            <ChallengeCard 
+              challenge={currentChallenge}
+              difficulty={difficulty}
+              language={language}
+              code={code}
+              onCodeChange={onCodeChange}
+              onRun={onRunCode}
+            />
+          </ResizablePanel>
+          
+          <ResizableHandle withHandle />
+          
+          {/* Output Panel */}
+          <ResizablePanel defaultSize={40}>
+            <div className="space-y-6">
+              <OutputCard 
+                output={output}
+                isRunning={isRunning}
+                hasError={hasError}
+                language={language}
+              />
+              
+              <AIFeedback
+                code={code}
+                language={language}
+                output={output}
+                hasError={hasError}
+                isRunning={isRunning}
+                testsPassed={challengeCompleted}
+              />
+            </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
     </div>
   );

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -81,7 +80,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     { name: "Practice", path: "/practice", requiresAuth: true },
     { name: "Challenges", path: "/challenges", requiresAuth: true },
     { name: "About", path: "/about" },
-    { name: "Contact", path: "/contact" },
   ];
 
   // Filter nav links based on auth status
@@ -258,6 +256,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       </div>
     </nav>
   );
-}
+};
 
 export default Navbar;
