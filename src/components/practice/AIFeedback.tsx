@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Lightbulb, CheckCircle, ThumbsUp, Sparkles, AlertCircle } from "lucide-react";
+import { Lightbulb, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AIFeedbackProps {
   code: string;
@@ -10,13 +11,24 @@ interface AIFeedbackProps {
   hasError: boolean;
   isRunning: boolean;
   testsPassed: boolean;
+  currentChallenge?: any;
 }
 
-const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }: AIFeedbackProps) => {
+const AIFeedback = ({ 
+  code, 
+  language, 
+  output, 
+  hasError, 
+  isRunning, 
+  testsPassed,
+  currentChallenge 
+}: AIFeedbackProps) => {
   const [feedback, setFeedback] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [feedbackType, setFeedbackType] = useState<"error" | "improvement" | "success">("improvement");
   const [lastAnalyzedCode, setLastAnalyzedCode] = useState<string>("");
+  const [predictionId, setPredictionId] = useState<string | null>(null);
+  const [pollingInterval, setPollingInterval] = useState<number | null>(null);
 
   useEffect(() => {
     // Only generate feedback when code has run, is not currently running,
@@ -27,18 +39,113 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
     }
   }, [output, isRunning, code, hasError, testsPassed]);
 
+  // Clean up polling interval on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingInterval !== null) {
+        clearInterval(pollingInterval);
+      }
+    };
+  }, [pollingInterval]);
+
+  // Poll for prediction status
+  useEffect(() => {
+    if (predictionId) {
+      const interval = setInterval(async () => {
+        try {
+          const { data, error } = await supabase.functions.invoke('ai-feedback', {
+            body: { predictionId }
+          });
+          
+          if (error) {
+            console.error("Error polling prediction:", error);
+            return;
+          }
+          
+          console.log("Prediction status:", data.status);
+          
+          if (data.status === "succeeded") {
+            clearInterval(interval);
+            setPollingInterval(null);
+            setPredictionId(null);
+            
+            // Set appropriate feedback type
+            if (hasError) {
+              setFeedbackType("error");
+            } else if (testsPassed) {
+              setFeedbackType("success");
+            } else {
+              setFeedbackType("improvement");
+            }
+            
+            setFeedback(data.output || "Feedback not available at this time.");
+            setIsGenerating(false);
+          } else if (data.status === "failed" || data.status === "canceled") {
+            clearInterval(interval);
+            setPollingInterval(null);
+            setPredictionId(null);
+            setIsGenerating(false);
+            
+            // Fallback to simple feedback
+            generateSimpleFeedback();
+          }
+        } catch (error) {
+          console.error("Error checking prediction status:", error);
+        }
+      }, 2000); // Check every 2 seconds
+      
+      setPollingInterval(interval);
+    }
+  }, [predictionId]);
+
   const generateFeedback = async () => {
     setIsGenerating(true);
     
     try {
+      // Call our AI Feedback edge function
+      const { data, error } = await supabase.functions.invoke('ai-feedback', {
+        body: { 
+          code, 
+          language, 
+          output,
+          challenge: currentChallenge 
+        }
+      });
+      
+      if (error) {
+        console.error("Error generating AI feedback:", error);
+        // Fallback to simple feedback
+        generateSimpleFeedback();
+        return;
+      }
+      
+      console.log("AI Feedback API response:", data);
+      
+      if (data.id) {
+        // Store the prediction ID and wait for results
+        setPredictionId(data.id);
+      } else if (data.error) {
+        console.error("API Error:", data.error);
+        // Fallback to simple feedback
+        generateSimpleFeedback();
+      }
+    } catch (error) {
+      console.error("Error generating feedback:", error);
+      // Fallback to simple feedback
+      generateSimpleFeedback();
+    }
+  };
+
+  const generateSimpleFeedback = () => {
+    try {
       // Simple algorithm to generate feedback based on code and output
       if (hasError) {
         setFeedbackType("error");
-        const feedback = await analyzeError(output, code, language);
-        setFeedback(feedback);
+        const errorFeedback = analyzeErrorSimple(output, code, language);
+        setFeedback(errorFeedback);
       } else if (testsPassed) {
         setFeedbackType("success");
-        const optimizationFeedback = await analyzeForOptimization(code, language);
+        const optimizationFeedback = analyzeForOptimizationSimple(code, language);
         if (optimizationFeedback) {
           setFeedback(optimizationFeedback);
         } else {
@@ -46,18 +153,18 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
         }
       } else {
         setFeedbackType("improvement");
-        const logic = await analyzeLogic(code, output, language);
+        const logic = analyzeLogicSimple(code, output, language);
         setFeedback(logic);
       }
     } catch (error) {
-      console.error("Error generating feedback:", error);
+      console.error("Error generating simple feedback:", error);
       setFeedback("Unable to generate feedback at this time.");
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const analyzeError = async (errorOutput: string, code: string, language: "python" | "sql"): Promise<string> => {
+  const analyzeErrorSimple = (errorOutput: string, code: string, language: "python" | "sql"): string => {
     // Simple error analysis
     if (language === "python") {
       if (errorOutput.includes("Syntax error")) {
@@ -76,7 +183,7 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
     }
   };
 
-  const analyzeForOptimization = async (code: string, language: "python" | "sql"): Promise<string> => {
+  const analyzeForOptimizationSimple = (code: string, language: "python" | "sql"): string => {
     // Simple optimization suggestions
     if (language === "python") {
       if (code.includes("for") && code.includes("append") && !code.includes("list comprehension")) {
@@ -98,7 +205,7 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
     return "";
   };
 
-  const analyzeLogic = async (code: string, output: string, language: "python" | "sql"): Promise<string> => {
+  const analyzeLogicSimple = (code: string, output: string, language: "python" | "sql"): string => {
     // Simple logic analysis
     if (language === "python") {
       if (output.includes("[No output]") && !code.includes("print(")) {
@@ -125,7 +232,7 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
       case "success":
         return <CheckCircle className="h-5 w-5 mr-2 text-green-500" />;
       default:
-        return <Sparkles className="h-5 w-5 mr-2 text-yellow-500" />;
+        return <Lightbulb className="h-5 w-5 mr-2 text-blue-500" />;
     }
   };
 
@@ -143,8 +250,8 @@ const AIFeedback = ({ code, language, output, hasError, isRunning, testsPassed }
           <div className="text-sm text-muted-foreground flex items-center gap-2">
             {isGenerating ? (
               <>
-                <div className="animate-pulse h-3 w-3 bg-blue-500 rounded-full"></div>
-                Analyzing your code...
+                <Loader2 className="h-3 w-3 animate-spin text-blue-500" />
+                Generating AI feedback...
               </>
             ) : (
               "Run your code to get AI feedback"

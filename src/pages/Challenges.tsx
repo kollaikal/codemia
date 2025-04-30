@@ -1,349 +1,315 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { useTheme } from "@/contexts/ThemeContext";
-import AuthGuard from "@/components/AuthGuard";
-import { DarkModeProps } from "@/types/common";
-import { getUserSubscriptionStatus, getLevelColor } from "@/lib/utils";
 
-// Import UI components
-import { 
-  Tabs, 
-  TabsList, 
-  TabsTrigger, 
-  TabsContent 
-} from "@/components/ui/tabs";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DarkModeProps } from "@/types/common";
+import { useTheme } from "@/contexts/ThemeContext";
+import AuthGuard from "@/components/AuthGuard";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Code, Award, Star, Clock, Zap, ArrowRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-// Import Lucide icons
-import { 
-  Code, 
-  Database, 
-  Search, 
-  Zap, 
-  Lock 
-} from "lucide-react";
-
-// Mock challenge data
-interface Challenge {
-  id: number;
+interface ChallengeMeta {
+  id: string;
   title: string;
   description: string;
-  level: "beginner" | "intermediate" | "advanced";
-  tags: string[];
-  language: "python" | "sql";
-  premium: boolean;
-  xpReward: number;
+  language: string;
+  difficulty: string;
+  estimatedTime: string;
+  xp: number;
+  completed?: boolean;
 }
-
-// Map the challenge difficulty levels to Practice page difficulty levels
-const mapDifficultyToPractice = (level: "beginner" | "intermediate" | "advanced"): "easy" | "medium" | "hard" => {
-  switch (level) {
-    case "beginner": return "easy";
-    case "intermediate": return "medium";
-    case "advanced": return "hard";
-    default: return "easy";
-  }
-};
-
-const pythonTags = ["strings", "lists", "dictionaries", "functions", "loops", "classes", "recursion", "generators", "decorators"];
-const sqlTags = ["select", "join", "group by", "having", "subqueries", "indexes", "views", "triggers", "stored procedures"];
-
-// Generate fixed challenges instead of random each time - increased to 200 total challenges
-const generateChallenges = (language: "python" | "sql", count: number): Challenge[] => {
-  const challenges: Challenge[] = [];
-  const levels = ["beginner", "intermediate", "advanced"];
-  
-  // Python challenges with actual questions
-  const pythonChallenges = [
-    {
-      title: "String Reversal",
-      description: "Write a function that takes a string as input and returns the string reversed.\n\nExample:\nInput: 'hello'\nOutput: 'olleh'",
-      level: "beginner",
-      tags: ["strings", "loops"]
-    },
-    {
-      title: "List Sum",
-      description: "Create a function that calculates the sum of all numbers in a list.\n\nExample:\nInput: [1, 2, 3, 4, 5]\nOutput: 15",
-      level: "beginner",
-      tags: ["lists", "loops"]
-    },
-    {
-      title: "Prime Number Checker",
-      description: "Write a function that determines if a given number is prime.\n\nExample:\nInput: 7\nOutput: True\n\nInput: 4\nOutput: False",
-      level: "intermediate",
-      tags: ["functions", "math"]
-    }
-  ];
-
-  // SQL challenges with actual questions
-  const sqlChallenges = [
-    {
-      title: "Basic SELECT Query",
-      description: "Write a query to select all employees from the 'employees' table who earn more than $50,000.\n\nTable: employees\nColumns: id, name, salary",
-      level: "beginner",
-      tags: ["select", "where"]
-    },
-    {
-      title: "JOIN Operations",
-      description: "Write a query to find all orders with customer information.\n\nTables:\n- orders (id, customer_id, order_date, total)\n- customers (id, name, email)",
-      level: "intermediate",
-      tags: ["join", "select"]
-    },
-    {
-      title: "Aggregate Functions",
-      description: "Calculate the average order value per customer, showing only customers with more than 3 orders.\n\nTable: orders\nColumns: customer_id, order_value",
-      level: "advanced",
-      tags: ["group by", "having"]
-    }
-  ];
-
-  const templates = language === "python" ? pythonChallenges : sqlChallenges;
-  
-  for (let i = 1; i <= count; i++) {
-    const template = templates[i % templates.length];
-    const level = levels[i % 3] as "beginner" | "intermediate" | "advanced";
-    
-    challenges.push({
-      id: i,
-      title: `${template.title} #${Math.floor(i / templates.length) + 1}`,
-      description: template.description,
-      level: level,
-      tags: template.tags,
-      language: language,
-      premium: false,
-      xpReward: level === "beginner" ? 50 : level === "intermediate" ? 100 : 200
-    });
-  }
-  
-  return challenges;
-}
-
-// Create fixed challenge sets with more challenges (100 each)
-const pythonChallenges = generateChallenges("python", 100);
-const sqlChallenges = generateChallenges("sql", 100);
 
 const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [activeTab, setActiveTab] = useState<"python" | "sql">("python");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [levelFilter, setLevelFilter] = useState<string>("all");
-  const [tagFilter, setTagFilter] = useState<string>("all");
-  const [premiumFilter, setPremiumFilter] = useState<"all" | "free" | "premium">("all");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
+  // Fallback to context if props are not provided
+  const themeContext = useTheme();
+  const finalToggleDarkMode = toggleDarkMode || themeContext.toggleDarkMode;
+  const finalIsDarkMode = isDarkMode !== undefined ? isDarkMode : themeContext.isDarkMode;
   
-  const { data: userSubscription, isLoading: subscriptionLoading, error: subscriptionError } = useQuery({
-    queryKey: ['subscription'],
-    queryFn: async () => {
-      try {
-        return await getUserSubscriptionStatus();
-      } catch (error) {
-        console.error("Error fetching subscription status:", error);
-        return "free";
-      }
-    },
-    retry: 1,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+  const [activeTab, setActiveTab] = useState("weekly");
+  const navigate = useNavigate();
+  const [challenges, setChallenges] = useState<Record<string, ChallengeMeta[]>>({
+    weekly: [],
+    competitive: [],
+    interview: []
   });
-
-  const ITEMS_PER_PAGE = 12;
+  const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
+    const fetchUserAndChallenges = async () => {
+      try {
+        // Get current user
+        const { data: sessionData } = await supabase.auth.getSession();
+        const currentUserId = sessionData.session?.user?.id;
+        setUserId(currentUserId || null);
+
+        // Fetch challenges
+        const { data: weeklyChallenges } = await supabase
+          .from('challenges')
+          .select('*')
+          .eq('type', 'weekly')
+          .order('created_at', { ascending: false });
+          
+        const { data: competitiveChallenges } = await supabase
+          .from('challenges')
+          .select('*')
+          .eq('type', 'competitive')
+          .order('created_at', { ascending: false });
+          
+        const { data: interviewChallenges } = await supabase
+          .from('challenges')
+          .select('*')
+          .eq('type', 'interview')
+          .order('created_at', { ascending: false });
+          
+        // If user is logged in, fetch their completed challenges
+        let completedChallengeIds: string[] = [];
+        if (currentUserId) {
+          const { data: userChallenges } = await supabase
+            .from('user_challenges')
+            .select('challenge_id')
+            .eq('user_id', currentUserId)
+            .eq('completed', true);
+            
+          completedChallengeIds = userChallenges?.map(uc => uc.challenge_id) || [];
+        }
+        
+        // Process and format challenges with completion status
+        const processedChallenges = {
+          weekly: mapChallenges(weeklyChallenges || [], completedChallengeIds),
+          competitive: mapChallenges(competitiveChallenges || [], completedChallengeIds),
+          interview: mapChallenges(interviewChallenges || [], completedChallengeIds)
+        };
+        
+        setChallenges(processedChallenges);
+      } catch (error) {
+        console.error("Error fetching challenges:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
     
-    return () => clearTimeout(timer);
+    fetchUserAndChallenges();
   }, []);
   
-  // Added logging to debug filtering issues
-  console.log("Current filters:", { activeTab, searchTerm, levelFilter, tagFilter, premiumFilter });
-  
-  const filteredChallenges = (activeTab === "python" ? pythonChallenges : sqlChallenges).filter(challenge => {
-    const matchesSearch = challenge.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         challenge.description.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesLevel = levelFilter === "all" || challenge.level === levelFilter;
-    
-    const matchesTag = tagFilter === "all" || challenge.tags.includes(tagFilter);
-    
-    const matchesPremium = premiumFilter === "all" || 
-                         (premiumFilter === "free" && !challenge.premium) ||
-                         (premiumFilter === "premium" && challenge.premium);
-    
-    return matchesSearch && matchesLevel && matchesTag && matchesPremium;
-  });
-  
-  console.log("Filtered challenges count:", filteredChallenges.length);
-  
-  const paginatedChallenges = filteredChallenges.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE, 
-    currentPage * ITEMS_PER_PAGE
-  );
-  
-  const totalPages = Math.ceil(filteredChallenges.length / ITEMS_PER_PAGE);
-  
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, levelFilter, tagFilter, premiumFilter, activeTab]);
-  
-  const allTags = activeTab === "python" ? pythonTags : sqlTags;
-  
-  const handleOpenChallenge = (challenge: Challenge) => {
-    if (challenge.premium && userSubscription !== "premium") {
-      alert("This challenge requires a premium subscription.");
-      return;
-    }
-    
-    const practiceDifficulty = mapDifficultyToPractice(challenge.level);
-    navigate(`/practice?language=${challenge.language}&difficulty=${practiceDifficulty}&challengeId=${challenge.id}`);
+  const mapChallenges = (challengesData: any[], completedIds: string[]): ChallengeMeta[] => {
+    return challengesData.map(challenge => ({
+      id: challenge.id,
+      title: challenge.title,
+      description: challenge.description,
+      language: challenge.language || "python",
+      difficulty: challenge.difficulty || "medium",
+      estimatedTime: challenge.estimated_time || "15-20 min",
+      xp: challenge.xp || 25,
+      completed: completedIds.includes(challenge.id)
+    }));
   };
   
-  if (isLoading || subscriptionLoading) {
-    return (
-      <AuthGuard>
-        <div className="min-h-screen flex flex-col">
-          <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
-          <div className="flex-1 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-          </div>
-          <Footer />
-        </div>
-      </AuthGuard>
-    );
-  }
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty.toLowerCase()) {
+      case 'easy': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+      case 'medium': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+      case 'hard': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+      default: return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+    }
+  };
+  
+  const handleStartChallenge = (challenge: ChallengeMeta) => {
+    navigate(`/practice?challengeId=${challenge.id}&language=${challenge.language}&difficulty=${challenge.difficulty}`);
+  };
 
-  if (subscriptionError) {
-    console.error("Subscription error:", subscriptionError);
-    // Continue with free subscription as fallback
-  }
+  const renderChallenges = (challengesList: ChallengeMeta[]) => {
+    if (challengesList.length === 0) {
+      return (
+        <div className="text-center py-10">
+          <Code className="h-16 w-16 mx-auto text-muted-foreground opacity-30 mb-3" />
+          <h3 className="text-lg font-medium">No challenges available</h3>
+          <p className="text-sm text-muted-foreground mt-1">Check back later for new challenges</p>
+        </div>
+      );
+    }
+    
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {challengesList.map((challenge) => (
+          <Card 
+            key={challenge.id} 
+            className={`overflow-hidden transition-all duration-200 hover:shadow-md ${
+              challenge.completed ? 'border-green-500/30 dark:border-green-700/30' : ''
+            }`}
+          >
+            <CardHeader className="pb-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="text-xl">{challenge.title}</CardTitle>
+                  <CardDescription className="line-clamp-2 mt-1">{challenge.description}</CardDescription>
+                </div>
+                {challenge.completed && (
+                  <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                    <Award className="mr-1 h-3 w-3" />
+                    Completed
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="pb-4">
+              <div className="flex flex-wrap gap-2 mb-4">
+                <Badge variant="secondary" className="flex items-center gap-1.5">
+                  <Code className="h-3 w-3" />
+                  {challenge.language === 'python' ? 'Python' : 'SQL'} 
+                </Badge>
+                <Badge variant="outline" className={`flex items-center gap-1.5 ${getDifficultyColor(challenge.difficulty)}`}>
+                  <Star className="h-3 w-3" />
+                  {challenge.difficulty.charAt(0).toUpperCase() + challenge.difficulty.slice(1)}
+                </Badge>
+                <Badge variant="outline" className="flex items-center gap-1.5">
+                  <Clock className="h-3 w-3" />
+                  {challenge.estimatedTime}
+                </Badge>
+                <Badge variant="outline" className="flex items-center gap-1.5">
+                  <Zap className="h-3 w-3" />
+                  {challenge.xp} XP
+                </Badge>
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button 
+                className="w-full flex items-center justify-center gap-2" 
+                onClick={() => handleStartChallenge(challenge)}
+              >
+                {challenge.completed ? 'Practice Again' : 'Start Challenge'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    );
+  };
   
   return (
     <AuthGuard>
       <div className="min-h-screen flex flex-col">
-        <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+        <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
         
         <main className="flex-1 py-16 pt-28">
-          <div className="container px-4 md:px-6 max-w-7xl">
-            <div className="mb-8 space-y-2">
-              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">Coding Challenges</h1>
-              <p className="text-muted-foreground">
-                Master {activeTab === "python" ? "Python" : "SQL"} with our extensive collection of hands-on challenges
+          <div className="container px-4 md:px-6">
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold">Coding Challenges</h1>
+              <p className="text-muted-foreground mt-1">
+                Test your skills with our programming challenges and improve your coding abilities
               </p>
             </div>
             
-            <Tabs defaultValue={activeTab} onValueChange={(value) => setActiveTab(value as "python" | "sql")} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8">
-                <TabsTrigger value="python" className="flex items-center gap-1">
-                  <Code className="h-4 w-4" />
-                  Python Challenges
-                </TabsTrigger>
-                <TabsTrigger value="sql" className="flex items-center gap-1">
-                  <Database className="h-4 w-4" />
-                  SQL Challenges
-                </TabsTrigger>
+            <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="space-y-4">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="weekly">Weekly Challenges</TabsTrigger>
+                <TabsTrigger value="competitive">Competitive Coding</TabsTrigger>
+                <TabsTrigger value="interview">Interview Prep</TabsTrigger>
               </TabsList>
               
-              <div className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="search"
-                    placeholder="Search challenges..."
-                    className="pl-8"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
+              <TabsContent value="weekly" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-semibold">Weekly Challenges</h2>
+                    <p className="text-sm text-muted-foreground">New challenges every week to keep your skills sharp</p>
+                  </div>
                 </div>
                 
-                <Select value={levelFilter} onValueChange={setLevelFilter}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by level" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Levels</SelectItem>
-                    <SelectItem value="beginner">Beginner</SelectItem>
-                    <SelectItem value="intermediate">Intermediate</SelectItem>
-                    <SelectItem value="advanced">Advanced</SelectItem>
-                  </SelectContent>
-                </Select>
-                
-                <Select value={tagFilter} onValueChange={setTagFilter}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by tag" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Tags</SelectItem>
-                    {allTags.map(tag => (
-                      <SelectItem key={tag} value={tag}>{tag}</SelectItem>
+                {loading ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {[1, 2].map(i => (
+                      <Card key={i} className="opacity-70">
+                        <CardHeader>
+                          <div className="h-6 bg-muted rounded w-3/4"></div>
+                          <div className="h-4 bg-muted rounded w-1/2 mt-2"></div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex gap-2">
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                          </div>
+                        </CardContent>
+                        <CardFooter>
+                          <div className="h-9 bg-muted rounded w-full"></div>
+                        </CardFooter>
+                      </Card>
                     ))}
-                  </SelectContent>
-                </Select>
-                
-                <Select 
-                  value={premiumFilter} 
-                  onValueChange={(value) => setPremiumFilter(value as "all" | "free" | "premium")}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Subscription type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Challenges</SelectItem>
-                    <SelectItem value="free">Free Only</SelectItem>
-                    <SelectItem value="premium">Premium Only</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <TabsContent value="python" className="mt-0">
-                <ChallengeList 
-                  challenges={paginatedChallenges}
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  userSubscription={userSubscription}
-                  handleOpenChallenge={handleOpenChallenge}
-                  setCurrentPage={setCurrentPage}
-                />
+                  </div>
+                ) : (
+                  renderChallenges(challenges.weekly)
+                )}
               </TabsContent>
               
-              <TabsContent value="sql" className="mt-0">
-                <ChallengeList 
-                  challenges={paginatedChallenges}
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  userSubscription={userSubscription}
-                  handleOpenChallenge={handleOpenChallenge}
-                  setCurrentPage={setCurrentPage}
-                />
+              <TabsContent value="competitive" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-semibold">Competitive Coding</h2>
+                    <p className="text-sm text-muted-foreground">Advanced problems for algorithm enthusiasts</p>
+                  </div>
+                </div>
+                
+                {loading ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {[1, 2].map(i => (
+                      <Card key={i} className="opacity-70">
+                        <CardHeader>
+                          <div className="h-6 bg-muted rounded w-3/4"></div>
+                          <div className="h-4 bg-muted rounded w-1/2 mt-2"></div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex gap-2">
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                          </div>
+                        </CardContent>
+                        <CardFooter>
+                          <div className="h-9 bg-muted rounded w-full"></div>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  renderChallenges(challenges.competitive)
+                )}
+              </TabsContent>
+              
+              <TabsContent value="interview" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-semibold">Interview Preparation</h2>
+                    <p className="text-sm text-muted-foreground">Common technical interview questions and problems</p>
+                  </div>
+                </div>
+                
+                {loading ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {[1, 2].map(i => (
+                      <Card key={i} className="opacity-70">
+                        <CardHeader>
+                          <div className="h-6 bg-muted rounded w-3/4"></div>
+                          <div className="h-4 bg-muted rounded w-1/2 mt-2"></div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex gap-2">
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                            <div className="h-6 bg-muted rounded w-16"></div>
+                          </div>
+                        </CardContent>
+                        <CardFooter>
+                          <div className="h-9 bg-muted rounded w-full"></div>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  renderChallenges(challenges.interview)
+                )}
               </TabsContent>
             </Tabs>
           </div>
@@ -352,140 +318,6 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         <Footer />
       </div>
     </AuthGuard>
-  );
-};
-
-interface ChallengeListProps {
-  challenges: Challenge[];
-  currentPage: number;
-  totalPages: number;
-  userSubscription: string;
-  handleOpenChallenge: (challenge: Challenge) => void;
-  setCurrentPage: (page: number) => void;
-}
-
-const ChallengeList = ({ 
-  challenges, 
-  currentPage, 
-  totalPages, 
-  userSubscription,
-  handleOpenChallenge,
-  setCurrentPage
-}: ChallengeListProps) => {
-  if (challenges.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <div className="flex flex-col items-center">
-          <Search className="h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-medium">No challenges found</h3>
-          <p className="text-muted-foreground mt-1">Try adjusting your search or filters</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {challenges.map(challenge => (
-          <Card key={challenge.id} className={`cursor-pointer hover:shadow-md transition-shadow ${challenge.premium && userSubscription !== "premium" ? "opacity-70" : ""}`} onClick={() => handleOpenChallenge(challenge)}>
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle>{challenge.title}</CardTitle>
-                  <CardDescription className="mt-1.5">{challenge.description}</CardDescription>
-                </div>
-                {challenge.premium && (
-                  <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
-                    PRO
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="pb-2">
-              <div className="flex flex-wrap gap-1.5">
-                <Badge className={getLevelColor(challenge.level)}>
-                  {challenge.level.charAt(0).toUpperCase() + challenge.level.slice(1)}
-                </Badge>
-                {challenge.tags.map(tag => (
-                  <Badge key={tag} variant="outline">{tag}</Badge>
-                ))}
-              </div>
-            </CardContent>
-            <CardFooter className="flex justify-between pt-2">
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Zap className="mr-1 h-4 w-4 text-yellow-500" />
-                {challenge.xpReward} XP
-              </div>
-              <Button 
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenChallenge(challenge);
-                }}
-                disabled={challenge.premium && userSubscription !== "premium"}
-              >
-                {challenge.premium && userSubscription !== "premium" ? (
-                  <>
-                    <Lock className="mr-1 h-3.5 w-3.5" />
-                    Premium
-                  </>
-                ) : (
-                  "Start Challenge"
-                )}
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-      
-      {totalPages > 1 && (
-        <div className="mt-8">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious 
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                />
-              </PaginationItem>
-              
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                let pageNum;
-                if (totalPages <= 5) {
-                  pageNum = i + 1;
-                } else if (currentPage <= 3) {
-                  pageNum = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  pageNum = totalPages - 4 + i;
-                } else {
-                  pageNum = currentPage - 2 + i;
-                }
-                
-                return (
-                  <PaginationItem key={i}>
-                    <PaginationLink
-                      onClick={() => setCurrentPage(pageNum)}
-                      isActive={pageNum === currentPage}
-                      className="cursor-pointer"
-                    >
-                      {pageNum}
-                    </PaginationLink>
-                  </PaginationItem>
-                );
-              })}
-              
-              <PaginationItem>
-                <PaginationNext 
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      )}
-    </>
   );
 };
 

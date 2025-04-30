@@ -97,7 +97,7 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           navigate('/learn');
           return;
         } else {
-          setLesson(lessonData);
+          setLesson(lessonData as Lesson);
           // Set initial code example if available
           if (lessonData.code_example) {
             setCode(lessonData.code_example);

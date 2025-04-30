@@ -1,8 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Sun, Moon, Menu, X, User, LogOut } from "lucide-react";
+import { Sun, Moon, Menu, X, User, LogOut, Code } from "lucide-react";
 import { isLoggedInSync } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import Logo from "./Logo";
@@ -12,12 +13,14 @@ interface NavLink {
   name: string;
   path: string;
   requiresAuth?: boolean;
+  hideWhenAuth?: boolean;
 }
 
 const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(isLoggedInSync());
+  const [username, setUsername] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -27,6 +30,19 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     const checkAuth = async () => {
       const { data } = await supabase.auth.getSession();
       setIsLoggedIn(!!data.session);
+      
+      if (data.session) {
+        // Get user data from localStorage or Supabase
+        try {
+          const userData = localStorage.getItem("codemia_user");
+          if (userData) {
+            const parsedData = JSON.parse(userData);
+            setUsername(parsedData.name || "Student");
+          }
+        } catch (error) {
+          console.error("Error getting user data:", error);
+        }
+      }
     };
     
     checkAuth();
@@ -34,6 +50,18 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       console.log("Auth state changed:", event, !!session);
       setIsLoggedIn(!!session);
+      
+      if (session) {
+        try {
+          const userData = localStorage.getItem("codemia_user");
+          if (userData) {
+            const parsedData = JSON.parse(userData);
+            setUsername(parsedData.name || "Student");
+          }
+        } catch (error) {
+          console.error("Error getting user data:", error);
+        }
+      }
     });
     
     return () => {
@@ -75,16 +103,18 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   };
 
   const navLinks: NavLink[] = [
-    { name: "Home", path: "/" },
+    { name: "Home", path: "/", hideWhenAuth: true },
+    { name: "Dashboard", path: "/dashboard", requiresAuth: true },
     { name: "Learn", path: "/learn", requiresAuth: true },
     { name: "Practice", path: "/practice", requiresAuth: true },
-    { name: "Challenges", path: "/challenges", requiresAuth: true },
+    { name: "Code Challenges", path: "/challenges", requiresAuth: true },
     { name: "About", path: "/about" },
   ];
 
   // Filter nav links based on auth status
   const filteredNavLinks = navLinks.filter(link => {
     if (link.requiresAuth && !isLoggedIn) return false;
+    if (link.hideWhenAuth && isLoggedIn) return false;
     return true;
   });
 
@@ -106,7 +136,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     >
       <div className="container px-4 md:px-6 flex items-center justify-between">
         <Link 
-          to="/" 
+          to={isLoggedIn ? "/dashboard" : "/"} 
           className="flex items-center transition-all-200 hover:opacity-80"
         >
           <Logo size="md" />
@@ -141,6 +171,9 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           
           {isLoggedIn ? (
             <div className="flex items-center space-x-2">
+              <div className="text-sm font-medium mr-2">
+                Welcome, {username}
+              </div>
               <Link to="/profile">
                 <Button variant="outline" size="sm" className="rounded-md flex items-center gap-2">
                   <User size={16} />
@@ -203,6 +236,12 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         } transition-all duration-300 ease-in-out`}
       >
         <div className="container px-4 py-4 flex flex-col space-y-3">
+          {isLoggedIn && (
+            <div className="px-4 py-2 border-b border-border mb-2">
+              <div className="font-medium">Welcome, {username}</div>
+            </div>
+          )}
+          
           {filteredNavLinks.map((link) => (
             <Link
               key={link.path}

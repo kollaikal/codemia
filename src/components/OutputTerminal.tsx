@@ -3,21 +3,26 @@ import { Loader2 } from "lucide-react";
 
 interface OutputTerminalProps {
   output: string;
-  isLoading: boolean;
+  isRunning?: boolean;
   error?: boolean;
   height?: string;
   errorType?: "runtime" | "syntax" | "type" | "general" | "sql";
   language?: "python" | "sql";
+  hasError?: boolean;
 }
 
 const OutputTerminal = ({ 
   output, 
-  isLoading, 
-  error = false, 
+  isRunning = false, 
+  error = false,
+  hasError = false,
   height = "200px",
   errorType = "general",
   language = "python"
 }: OutputTerminalProps) => {
+  // Use either error or hasError prop
+  const isError = error || hasError;
+  
   const getErrorPrefix = () => {
     switch (errorType) {
       case "syntax":
@@ -34,12 +39,12 @@ const OutputTerminal = ({
   };
 
   const formatErrorOutput = () => {
-    if (!error) return output;
+    if (!isError) return output;
     return `${getErrorPrefix()}${output}`;
   };
 
   const getOutputDisplay = () => {
-    if (language === "sql" && !error && output) {
+    if (language === "sql" && !isError && output) {
       try {
         // Try to parse output as JSON for SQL table results
         const results = JSON.parse(output);
@@ -80,8 +85,8 @@ const OutputTerminal = ({
     }
 
     return (
-      <pre className={`whitespace-pre-wrap ${error ? "text-red-500" : "text-green-500"}`}>
-        {error ? formatErrorOutput() : output}
+      <pre className={`whitespace-pre-wrap ${isError ? "text-red-500" : "text-green-500"}`}>
+        {isError ? formatErrorOutput() : output}
       </pre>
     );
   };
@@ -91,7 +96,7 @@ const OutputTerminal = ({
       className={`bg-black text-green-500 font-mono text-sm p-4 rounded-md overflow-auto`}
       style={{ height }}
     >
-      {isLoading ? (
+      {isRunning ? (
         <div className="flex items-center justify-center h-full">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           <span className="ml-2 text-muted-foreground">Executing code...</span>
