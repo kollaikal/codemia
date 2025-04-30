@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 interface OutputTerminalProps {
   output: string;
   isRunning?: boolean;
+  isLoading?: boolean; // Added to support both property names
   error?: boolean;
   height?: string;
   errorType?: "runtime" | "syntax" | "type" | "general" | "sql";
@@ -14,12 +15,16 @@ interface OutputTerminalProps {
 const OutputTerminal = ({ 
   output, 
   isRunning = false, 
+  isLoading = false, // Support both property names
   error = false,
   hasError = false,
   height = "200px",
   errorType = "general",
   language = "python"
 }: OutputTerminalProps) => {
+  // Use either isRunning or isLoading (for backward compatibility)
+  const isProcessing = isRunning || isLoading;
+  
   // Use either error or hasError prop
   const isError = error || hasError;
   
@@ -96,7 +101,7 @@ const OutputTerminal = ({
       className={`bg-black text-green-500 font-mono text-sm p-4 rounded-md overflow-auto`}
       style={{ height }}
     >
-      {isRunning ? (
+      {isProcessing ? (
         <div className="flex items-center justify-center h-full">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           <span className="ml-2 text-muted-foreground">Executing code...</span>

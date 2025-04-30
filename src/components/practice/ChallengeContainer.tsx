@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCw, Trophy } from "lucide-react";
+import { Play, RotateCw } from "lucide-react";
 import CodeEditor from "@/components/CodeEditor";
 import ChallengeInstructions from "./ChallengeInstructions";
 import ChallengeSettings from "./ChallengeSettings";
@@ -17,13 +17,11 @@ interface ChallengeContainerProps {
   isRunning: boolean;
   output: string;
   hasError: boolean;
-  challengeCompleted: boolean;
   onLanguageChange: (language: "python" | "sql") => void;
   onDifficultyChange: (difficulty: "easy" | "medium" | "hard") => void;
   onCodeChange: (code: string) => void;
   onRunCode: () => void;
   onLoadNewChallenge: () => void;
-  onShowCertificate: () => void;
 }
 
 const ChallengeContainer = ({
@@ -34,13 +32,11 @@ const ChallengeContainer = ({
   isRunning,
   output,
   hasError,
-  challengeCompleted,
   onLanguageChange,
   onDifficultyChange,
   onCodeChange,
   onRunCode,
   onLoadNewChallenge,
-  onShowCertificate,
 }: ChallengeContainerProps) => {
   const [showAIFeedback, setShowAIFeedback] = useState(true);
 
@@ -74,16 +70,6 @@ const ChallengeContainer = ({
               <ChallengeInstructions challenge={currentChallenge} />
             </CardContent>
           </Card>
-
-          {challengeCompleted && (
-            <Button
-              onClick={onShowCertificate}
-              className="mt-6 w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700"
-            >
-              <Trophy className="mr-2 h-4 w-4" />
-              View Certificate
-            </Button>
-          )}
         </div>
 
         <div className="md:col-span-2">
@@ -122,7 +108,6 @@ const ChallengeContainer = ({
                   output={output}
                   isRunning={isRunning}
                   hasError={hasError}
-                  challengeCompleted={challengeCompleted}
                 />
                 
                 {showAIFeedback && (
@@ -132,7 +117,7 @@ const ChallengeContainer = ({
                     output={output}
                     hasError={hasError}
                     isRunning={isRunning}
-                    testsPassed={challengeCompleted}
+                    testsPassed={false}
                     currentChallenge={currentChallenge}
                   />
                 )}

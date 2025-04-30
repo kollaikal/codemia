@@ -98,19 +98,22 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           return;
         } else {
           setLesson(lessonData as Lesson);
-          // Set initial code example if available
+          // Set initial code example
+          let initialCode = '# Write your code here';
+          
+          // Check if code_example exists in the lesson data
           if (lessonData.code_example) {
-            setCode(lessonData.code_example);
+            initialCode = lessonData.code_example;
           } else {
             // Default code based on category
             if (lessonData.category?.toLowerCase().includes('python')) {
-              setCode('# Try your Python code here\nprint("Hello, world!")');
+              initialCode = '# Try your Python code here\nprint("Hello, world!")';
             } else if (lessonData.category?.toLowerCase().includes('sql')) {
-              setCode('-- Try your SQL query here\nSELECT * FROM users LIMIT 5;');
-            } else {
-              setCode('# Write your code here');
+              initialCode = '-- Try your SQL query here\nSELECT * FROM users LIMIT 5;';
             }
           }
+          
+          setCode(initialCode);
         }
 
         // Fetch user progress

@@ -213,3 +213,34 @@ export function getLevelXP(level: string): number {
 export function uniqueId(): string {
   return Math.random().toString(36).substring(2) + Date.now().toString(36);
 }
+
+// Function to create SQL migrations
+export const createDatabaseTables = async () => {
+  const { error } = await supabase.rpc('create_app_tables');
+  if (error) {
+    console.error('Error creating tables:', error);
+    return false;
+  }
+  return true;
+};
+
+// Function to get challenges from local data if DB fails
+export const getFallbackChallenges = () => {
+  return [{
+    id: "1",
+    title: "Hello World",
+    description: "Write a function that prints 'Hello, World!'",
+    language: "python",
+    difficulty: "easy",
+    estimatedTime: "5 min",
+    xp: 10
+  }, {
+    id: "2", 
+    title: "Sum of Numbers",
+    description: "Write a function that returns the sum of two numbers",
+    language: "python",
+    difficulty: "easy",
+    estimatedTime: "10 min",
+    xp: 15
+  }];
+};
