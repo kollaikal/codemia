@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Book, Edit, Trash2, CheckCircle, Loader2 } from 'lucide-react';
+import { Book, Edit, Trash2, CheckCircle, Loader2, Play, Code } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,13 +17,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useCodeExecution } from "@/hooks/use-code-execution";
 import { addUserXP } from '@/lib/utils';
 import { DarkModeProps } from '@/types/common';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import CodeEditor from '@/components/CodeEditor';
+import OutputTerminal from '@/components/OutputTerminal';
 
 interface Lesson {
   id: number;
@@ -35,6 +39,7 @@ interface Lesson {
   category: string;
   sort_order: number;
   video_url?: string;
+  code_example?: string;
 }
 
 interface UserProgress {
@@ -50,9 +55,18 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [userProgress, setUserProgress] = useState<UserProgress | null>(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState("content");
+  const [code, setCode] = useState("");
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  
+  const { 
+    isRunning, 
+    output, 
+    hasError, 
+    runCode 
+  } = useCodeExecution();
 
   useEffect(() => {
     const fetchLesson = async () => {
@@ -84,6 +98,19 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           return;
         } else {
           setLesson(lessonData);
+          // Set initial code example if available
+          if (lessonData.code_example) {
+            setCode(lessonData.code_example);
+          } else {
+            // Default code based on category
+            if (lessonData.category?.toLowerCase().includes('python')) {
+              setCode('# Try your Python code here\nprint("Hello, world!")');
+            } else if (lessonData.category?.toLowerCase().includes('sql')) {
+              setCode('-- Try your SQL query here\nSELECT * FROM users LIMIT 5;');
+            } else {
+              setCode('# Write your code here');
+            }
+          }
         }
 
         // Fetch user progress
@@ -120,6 +147,15 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
     fetchLesson();
   }, [lessonId, toast, navigate, user]);
+
+  const handleCodeChange = (newCode: string) => {
+    setCode(newCode);
+  };
+
+  const handleRunCode = () => {
+    const language = lesson?.category?.toLowerCase().includes('sql') ? 'sql' : 'python';
+    runCode(code, language, null);
+  };
 
   const markAsComplete = async () => {
     if (!user || !lesson) return;
@@ -289,57 +325,128 @@ const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
                 )}
               </div>
 
-              <Card>
+              <Card className="mb-6">
                 <CardHeader>
                   <CardTitle>{lesson?.title}</CardTitle>
                   <CardDescription>{lesson?.description}</CardDescription>
+                  <div className="mt-2">
+                    <Badge variant="outline" className="mr-2">
+                      Level: {lesson?.level}
+                    </Badge>
+                    <Badge variant="outline" className="mr-2">
+                      XP: {lesson?.xp}
+                    </Badge>
+                    <Badge variant="outline">
+                      Category: {lesson?.category}
+                    </Badge>
+                  </div>
                 </CardHeader>
-                <CardContent>
-                  {lesson?.video_url && (
-                    <div className="aspect-w-16 aspect-h-9 mb-4">
-                      <iframe
-                        src={lesson.video_url}
-                        title="Lesson Video"
-                        allowFullScreen
-                      ></iframe>
-                    </div>
-                  )}
-                  <div dangerouslySetInnerHTML={{ __html: lesson?.content || '' }} />
-                </CardContent>
-                <CardFooter className="flex justify-between items-center">
-                  <div>
-                    {completed ? (
-                      <Badge variant="outline">
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Completed
-                      </Badge>
-                    ) : (
-                      <Button onClick={() => setShowConfirmation(true)} disabled={isSaving}>
-                        {isSaving ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Saving...
-                          </>
-                        ) : (
-                          "Mark as Complete"
-                        )}
-                      </Button>
-                    )}
-                  </div>
-                  <div className="space-x-2">
-                    <Link to={`/learn/lesson/${lessonId}/quiz`}>
-                      <Button variant="secondary" size="sm">
-                        Take Quiz
-                      </Button>
-                    </Link>
-                    <Link to={`/learn/lesson/${lessonId}/feedback`}>
-                      <Button variant="secondary" size="sm">
-                        Give Feedback
-                      </Button>
-                    </Link>
-                  </div>
-                </CardFooter>
               </Card>
+
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-6">
+                  <TabsTrigger value="content">
+                    <Book className="mr-2 h-4 w-4" />
+                    Lesson Content
+                  </TabsTrigger>
+                  <TabsTrigger value="practice">
+                    <Code className="mr-2 h-4 w-4" />
+                    Practice Coding
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="content" className="mt-0">
+                  <Card>
+                    <CardContent className="pt-6">
+                      {lesson?.video_url && (
+                        <div className="aspect-w-16 aspect-h-9 mb-4">
+                          <iframe
+                            src={lesson.video_url}
+                            title="Lesson Video"
+                            allowFullScreen
+                            className="rounded-md w-full h-[400px]"
+                          ></iframe>
+                        </div>
+                      )}
+                      <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson?.content || '' }} />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="practice" className="mt-0">
+                  <div className="grid gap-6 md:grid-cols-1">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <Code className="mr-2 h-5 w-5" />
+                          Practice Area
+                        </CardTitle>
+                        <CardDescription>
+                          Try out the concepts you've learned in this interactive coding environment
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <CodeEditor
+                            language={lesson?.category?.toLowerCase().includes('sql') ? 'sql' : 'python'}
+                            code={code}
+                            onChange={handleCodeChange}
+                            height="300px"
+                          />
+                          <div className="flex justify-end">
+                            <Button onClick={handleRunCode} disabled={isRunning}>
+                              {isRunning ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              ) : (
+                                <Play className="mr-2 h-4 w-4" />
+                              )}
+                              Run Code
+                            </Button>
+                          </div>
+                          <OutputTerminal 
+                            output={output} 
+                            isRunning={isRunning} 
+                            hasError={hasError}
+                          />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex justify-between items-center mt-6">
+                <div>
+                  {completed ? (
+                    <Badge variant="outline" className="flex items-center">
+                      <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                      Completed
+                    </Badge>
+                  ) : (
+                    <Button onClick={() => setShowConfirmation(true)} disabled={isSaving}>
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        "Mark as Complete"
+                      )}
+                    </Button>
+                  )}
+                </div>
+                <div className="space-x-2">
+                  <Link to={`/learn/lesson/${lessonId}/quiz`}>
+                    <Button variant="secondary" size="sm">
+                      Take Quiz
+                    </Button>
+                  </Link>
+                  <Link to={`/learn/lesson/${lessonId}/feedback`}>
+                    <Button variant="outline" size="sm">
+                      Give Feedback
+                    </Button>
+                  </Link>
+                </div>
+              </div>
 
               <AlertDialog open={showConfirmation} onOpenChange={setShowConfirmation}>
                 <AlertDialogContent>
