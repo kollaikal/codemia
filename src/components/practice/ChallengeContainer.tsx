@@ -17,11 +17,13 @@ interface ChallengeContainerProps {
   isRunning: boolean;
   output: string;
   hasError: boolean;
+  challengeCompleted?: boolean; // Added optional prop
   onLanguageChange: (language: "python" | "sql") => void;
   onDifficultyChange: (difficulty: "easy" | "medium" | "hard") => void;
   onCodeChange: (code: string) => void;
   onRunCode: () => void;
   onLoadNewChallenge: () => void;
+  onShowCertificate?: () => void; // Added optional prop
 }
 
 const ChallengeContainer = ({
@@ -32,11 +34,13 @@ const ChallengeContainer = ({
   isRunning,
   output,
   hasError,
+  challengeCompleted = false,
   onLanguageChange,
   onDifficultyChange,
   onCodeChange,
   onRunCode,
   onLoadNewChallenge,
+  onShowCertificate,
 }: ChallengeContainerProps) => {
   const [showAIFeedback, setShowAIFeedback] = useState(true);
 
@@ -117,7 +121,7 @@ const ChallengeContainer = ({
                     output={output}
                     hasError={hasError}
                     isRunning={isRunning}
-                    testsPassed={false}
+                    testsPassed={challengeCompleted || false}
                     currentChallenge={currentChallenge}
                   />
                 )}

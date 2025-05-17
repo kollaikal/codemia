@@ -1,16 +1,15 @@
+
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
 const HeroSection = () => {
-  const {
-    user
-  } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+  
   const handleStartPracticing = () => {
     if (!user) {
       toast({
@@ -27,7 +26,9 @@ const HeroSection = () => {
       navigate("/practice");
     }
   };
-  return <section className="relative bg-background py-24 md:py-32 overflow-hidden">
+  
+  return (
+    <section className="relative bg-background py-24 md:py-32 overflow-hidden">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]"></div>
       <div className="absolute top-0 w-full h-[100px] bg-gradient-to-b from-background to-transparent" aria-hidden="true"></div>
       
@@ -71,6 +72,8 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
-    </section>;
+    </section>
+  );
 };
+
 export default HeroSection;

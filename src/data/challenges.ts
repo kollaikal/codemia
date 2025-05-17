@@ -1,4 +1,3 @@
-
 import { uniqueId } from "@/lib/utils";
 
 export interface TestCase {
@@ -21,6 +20,21 @@ export interface Challenge {
   database?: string;
   exampleInput?: string;
   exampleOutput?: string;
+}
+
+export interface ChallengeData {
+  id: string;
+  title: string;
+  description: string;
+  language: "python" | "sql";
+  difficulty: "easy" | "medium" | "hard";
+  initialCode: string;
+  testCases: TestCase[];
+  hints?: string[];
+  examples?: string;
+  solution?: string;
+  isPremium: boolean;
+  type?: "weekly" | "competitive" | "interview";
 }
 
 // Define challenge templates

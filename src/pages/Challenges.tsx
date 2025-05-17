@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +11,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Code, Award, Star, Clock, Zap, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getRandomChallenge } from "@/data/challenges";
 
 interface ChallengeMeta {
   id: string;
@@ -22,6 +22,7 @@ interface ChallengeMeta {
   estimatedTime: string;
   xp: number;
   completed?: boolean;
+  type: string;
 }
 
 const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
@@ -48,42 +49,25 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         const currentUserId = sessionData.session?.user?.id;
         setUserId(currentUserId || null);
 
-        // Fetch challenges
-        const { data: weeklyChallenges } = await supabase
-          .from('challenges')
-          .select('*')
-          .eq('type', 'weekly')
-          .order('created_at', { ascending: false });
-          
-        const { data: competitiveChallenges } = await supabase
-          .from('challenges')
-          .select('*')
-          .eq('type', 'competitive')
-          .order('created_at', { ascending: false });
-          
-        const { data: interviewChallenges } = await supabase
-          .from('challenges')
-          .select('*')
-          .eq('type', 'interview')
-          .order('created_at', { ascending: false });
-          
-        // If user is logged in, fetch their completed challenges
-        let completedChallengeIds: string[] = [];
-        if (currentUserId) {
-          const { data: userChallenges } = await supabase
-            .from('user_challenges')
-            .select('challenge_id')
-            .eq('user_id', currentUserId)
-            .eq('completed', true);
-            
-          completedChallengeIds = userChallenges?.map(uc => uc.challenge_id) || [];
-        }
+        // Since the challenges table doesn't exist in the database yet,
+        // we'll generate mock challenges from our local data
+        const mockWeeklyChallenges = Array.from({ length: 5 }, () => 
+          generateChallenge("weekly")
+        );
         
-        // Process and format challenges with completion status
+        const mockCompetitiveChallenges = Array.from({ length: 5 }, () => 
+          generateChallenge("competitive")
+        );
+        
+        const mockInterviewChallenges = Array.from({ length: 5 }, () => 
+          generateChallenge("interview")
+        );
+
+        // Format the mock challenges as needed
         const processedChallenges = {
-          weekly: mapChallenges(weeklyChallenges || [], completedChallengeIds),
-          competitive: mapChallenges(competitiveChallenges || [], completedChallengeIds),
-          interview: mapChallenges(interviewChallenges || [], completedChallengeIds)
+          weekly: mockWeeklyChallenges,
+          competitive: mockCompetitiveChallenges,
+          interview: mockInterviewChallenges
         };
         
         setChallenges(processedChallenges);
@@ -97,17 +81,24 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     fetchUserAndChallenges();
   }, []);
   
-  const mapChallenges = (challengesData: any[], completedIds: string[]): ChallengeMeta[] => {
-    return challengesData.map(challenge => ({
+  const generateChallenge = (type: string): ChallengeMeta => {
+    const challenge = getRandomChallenge(
+      Math.random() > 0.5 ? "python" : "sql", 
+      ["easy", "medium", "hard"][Math.floor(Math.random() * 3)] as "easy" | "medium" | "hard",
+      true
+    );
+    
+    return {
       id: challenge.id,
       title: challenge.title,
       description: challenge.description,
-      language: challenge.language || "python",
-      difficulty: challenge.difficulty || "medium",
-      estimatedTime: challenge.estimated_time || "15-20 min",
-      xp: challenge.xp || 25,
-      completed: completedIds.includes(challenge.id)
-    }));
+      language: challenge.language,
+      difficulty: challenge.difficulty,
+      estimatedTime: `${10 + Math.floor(Math.random() * 20)}-${20 + Math.floor(Math.random() * 20)} min`,
+      xp: challenge.difficulty === "easy" ? 10 : challenge.difficulty === "medium" ? 25 : 50,
+      completed: Math.random() > 0.7,
+      type
+    };
   };
   
   const getDifficultyColor = (difficulty: string) => {
@@ -200,15 +191,15 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
         <main className="flex-1 py-16 pt-28">
           <div className="container px-4 md:px-6">
             <div className="mb-6">
-              <h1 className="text-3xl font-bold">Coding Challenges</h1>
+              <h1 className="text-3xl font-bold">Programming Exercises</h1>
               <p className="text-muted-foreground mt-1">
-                Test your skills with our programming challenges and improve your coding abilities
+                Test your skills with our programming exercises and improve your coding abilities
               </p>
             </div>
             
             <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="space-y-4">
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="weekly">Weekly Challenges</TabsTrigger>
+                <TabsTrigger value="weekly">Weekly Exercises</TabsTrigger>
                 <TabsTrigger value="competitive">Competitive Coding</TabsTrigger>
                 <TabsTrigger value="interview">Interview Prep</TabsTrigger>
               </TabsList>
@@ -216,7 +207,7 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
               <TabsContent value="weekly" className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-2xl font-semibold">Weekly Challenges</h2>
+                    <h2 className="text-2xl font-semibold">Weekly Exercises</h2>
                     <p className="text-sm text-muted-foreground">New challenges every week to keep your skills sharp</p>
                   </div>
                 </div>

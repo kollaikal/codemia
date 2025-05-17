@@ -39,7 +39,7 @@ interface Lesson {
   category: string;
   sort_order: number;
   video_url?: string;
-  code_example?: string;
+  code_example?: string; // Added this property to match the type
 }
 
 interface UserProgress {

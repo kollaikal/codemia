@@ -92,18 +92,51 @@ export function getUserXP(): number {
   return 0;
 }
 
-export function addUserXP(amount: number): void {
-  const storedUser = localStorage.getItem("codemia_user");
-  if (storedUser) {
-    try {
-      const user = JSON.parse(storedUser);
-      user.xp = (user.xp || 0) + amount;
-      localStorage.setItem("codemia_user", JSON.stringify(user));
-    } catch (e) {
-      console.error("Error updating user XP:", e);
+/**
+ * Add XP points to the user's profile
+ * @param xp - The amount of XP to add
+ */
+export const addUserXP = async (xp: number): Promise<void> => {
+  try {
+    const session = await supabase.auth.getSession();
+    const userId = session?.data?.session?.user?.id;
+    
+    if (!userId) {
+      console.error("Cannot add XP: User is not authenticated");
+      return;
     }
+    
+    // First get the user's current XP
+    const { data: userData, error: fetchError } = await supabase
+      .from('profiles')
+      .select('xp')
+      .eq('id', userId)
+      .single();
+    
+    if (fetchError) {
+      console.error("Error fetching user XP:", fetchError);
+      return;
+    }
+    
+    const currentXP = userData?.xp || 0;
+    const newXP = currentXP + xp;
+    
+    // Update the user's XP
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ xp: newXP })
+      .eq('id', userId);
+    
+    if (updateError) {
+      console.error("Error updating user XP:", updateError);
+      return;
+    }
+    
+    console.log(`Successfully added ${xp} XP. New total: ${newXP}`);
+  } catch (error) {
+    console.error("Unexpected error adding XP:", error);
   }
-}
+};
 
 export function getUserSubscriptionStatus(): "free" | "premium" {
   const storedUser = localStorage.getItem("codemia_user");

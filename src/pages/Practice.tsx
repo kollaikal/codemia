@@ -1,9 +1,8 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { isLoggedInSync } from "@/lib/utils";
-import CertificateDialog from "@/components/CertificateDialog";
 import { DarkModeProps } from "@/types/common";
 import { useChallenge } from "@/hooks/use-challenge";
 import { useCodeExecution } from "@/hooks/use-code-execution";
@@ -19,7 +18,6 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const [showCertificate, setShowCertificate] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [challengeId, setChallengeId] = useState<string | null>(null);
   
@@ -128,14 +126,6 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
           onCodeChange={setCode}
           onRunCode={handleRunCode}
           onLoadNewChallenge={loadRandomChallenge}
-          onShowCertificate={() => setShowCertificate(true)}
-        />
-        
-        <CertificateDialog 
-          isOpen={showCertificate}
-          onOpenChange={setShowCertificate}
-          courseName={`${language.toUpperCase()} Programming`}
-          difficulty={difficulty}
         />
         
         {/* Success Celebration Dialog */}
@@ -160,14 +150,6 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-center mt-4 space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => setShowCertificate(true)}
-                className="flex items-center gap-2 border-indigo-300 dark:border-indigo-700"
-              >
-                <Trophy className="h-4 w-4 text-yellow-500" />
-                View Certificate
-              </Button>
               <Button 
                 onClick={handleNextChallenge}
                 className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
