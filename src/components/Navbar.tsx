@@ -130,8 +130,8 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         isScrolled
-          ? "py-3 glass shadow-sm"
-          : "py-5 bg-transparent"
+          ? "py-3 glass shadow-sm bg-background/95 backdrop-blur-md"
+          : "py-5 bg-background"
       }`}
     >
       <div className="container px-4 md:px-6 flex items-center justify-between">
@@ -231,7 +231,7 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       </div>
 
       <div
-        className={`md:hidden absolute w-full bg-card/95 backdrop-blur-md border-b border-border ${
+        className={`md:hidden absolute w-full bg-card/95 backdrop-blur-md border-b border-border z-40 ${
           mobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
         } transition-all duration-300 ease-in-out`}
       >

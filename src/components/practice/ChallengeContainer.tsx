@@ -23,7 +23,6 @@ interface ChallengeContainerProps {
   onCodeChange: (code: string) => void;
   onRunCode: () => void;
   onLoadNewChallenge: () => void;
-  onShowCertificate?: () => void; // Added optional prop
 }
 
 const ChallengeContainer = ({
@@ -40,7 +39,6 @@ const ChallengeContainer = ({
   onCodeChange,
   onRunCode,
   onLoadNewChallenge,
-  onShowCertificate,
 }: ChallengeContainerProps) => {
   const [showAIFeedback, setShowAIFeedback] = useState(true);
 
