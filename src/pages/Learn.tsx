@@ -25,6 +25,12 @@ const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
 
   console.log("Learn page rendered with darkMode:", finalIsDarkMode);
   
+  // Create props object to pass to all components
+  const darkModeProps = { 
+    toggleDarkMode: finalToggleDarkMode, 
+    isDarkMode: finalIsDarkMode 
+  };
+  
   return (
     <AuthGuard>
       <div className="min-h-screen flex flex-col">
@@ -32,14 +38,14 @@ const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
         
         <div className="flex-grow w-full pt-20">
           <Routes>
-            <Route path="/" element={<CourseOverview />} />
-            <Route path="/category/:categoryId" element={<CategoryView />} />
-            <Route path="/lesson/:lessonId" element={<LessonView />} />
-            <Route path="/lesson/:lessonId/quiz" element={<QuizView />} />
-            <Route path="/lesson/:lessonId/feedback" element={<FeedbackView />} />
-            <Route path="/create" element={<CreateLesson />} />
-            <Route path="/edit/:lessonId" element={<EditLesson />} />
-            <Route path="/manage" element={<ManageLessons />} />
+            <Route path="/" element={<CourseOverview {...darkModeProps} />} />
+            <Route path="/category/:categoryId" element={<CategoryView {...darkModeProps} />} />
+            <Route path="/lesson/:lessonId" element={<LessonView {...darkModeProps} />} />
+            <Route path="/lesson/:lessonId/quiz" element={<QuizView {...darkModeProps} />} />
+            <Route path="/lesson/:lessonId/feedback" element={<FeedbackView {...darkModeProps} />} />
+            <Route path="/create" element={<CreateLesson {...darkModeProps} />} />
+            <Route path="/edit/:lessonId" element={<EditLesson {...darkModeProps} />} />
+            <Route path="/manage" element={<ManageLessons {...darkModeProps} />} />
             <Route path="*" element={<Navigate to="/learn" replace />} />
           </Routes>
         </div>

@@ -83,7 +83,7 @@ export function addUserXP(userId: string, amount: number): Promise<void> {
   return Promise.resolve();
 }
 
-export function getUserXP(userId: string): Promise<number> {
+export async function getUserXP(userId: string): Promise<number> {
   // This would normally fetch from Supabase
   return Promise.resolve(250);
 }
@@ -94,7 +94,7 @@ export function getLevelXP(level: number): number {
 }
 
 // Subscription related utilities
-export function getUserSubscriptionStatus(userId: string): Promise<string> {
+export async function getUserSubscriptionStatus(userId: string): Promise<string> {
   // This would normally fetch from Supabase
   return Promise.resolve('free');
 }
@@ -118,4 +118,12 @@ export function checkLoginRequired(): boolean {
     return false;
   }
   return true;
+}
+
+// Helper to convert Promise<number> to number safely for comparisons
+export async function resolvePromiseValue<T>(promise: Promise<T> | T): Promise<T> {
+  if (promise instanceof Promise) {
+    return await promise;
+  }
+  return promise;
 }
