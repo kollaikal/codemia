@@ -29,6 +29,24 @@ interface Lesson {
   code_example?: string; // Make code_example optional
 }
 
+// Mock data for related videos
+const relatedVideos = [
+  {
+    id: 1,
+    title: "Python Functions Explained",
+    url: "https://www.youtube.com/embed/9Os0o3wzS_I",
+    thumbnail: "https://img.youtube.com/vi/9Os0o3wzS_I/maxresdefault.jpg",
+    duration: "15:42"
+  },
+  {
+    id: 2,
+    title: "Python Data Structures",
+    url: "https://www.youtube.com/embed/R-HLU9Fl5ug",
+    thumbnail: "https://img.youtube.com/vi/R-HLU9Fl5ug/maxresdefault.jpg",
+    duration: "22:18"
+  }
+];
+
 const LessonView = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const { toast } = useToast();
@@ -83,7 +101,7 @@ print(message)
 
 Try running this code and experiment with different values!
         `,
-        video_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        video_url: 'https://www.youtube.com/embed/kqtD5dpn9C8',
         category: 'Python',
         level: 'Beginner',
         xp: 50,
@@ -189,7 +207,7 @@ print(f"Nice to meet you, {name}!")
               <CodeEditor 
                 defaultValue={lesson.code_example} 
                 language="python"
-                readOnly 
+                readOnly={true}
               />
             </Card>
           )}
@@ -232,6 +250,39 @@ print(f"Nice to meet you, {name}!")
               </div>
             </Card>
           )}
+          
+          <Card className="p-6 mb-8">
+            <h2 className="text-xl font-semibold mb-4 flex items-center">
+              <PlayCircle className="mr-2 h-5 w-5" /> Related Videos
+            </h2>
+            <div className="space-y-4">
+              {relatedVideos.map(video => (
+                <div key={video.id} className="flex gap-3">
+                  <div className="relative flex-shrink-0 w-24 h-16 rounded overflow-hidden">
+                    <img 
+                      src={video.thumbnail} 
+                      alt={video.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">
+                      {video.duration}
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-sm font-medium line-clamp-2">{video.title}</h3>
+                    <a 
+                      href={video.url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline mt-1 inline-block"
+                    >
+                      Watch now
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
           
           <Card className="p-6">
             <h2 className="text-xl font-semibold mb-4">Related Resources</h2>

@@ -6,6 +6,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
+import VideoTutorials from "@/components/VideoTutorials";
 import { DarkModeProps } from "@/types/common";
 import { useTheme } from "@/contexts/ThemeContext";
 import { testSupabaseConnection, testSupabaseAuth } from "@/integrations/supabase/test-connection";
@@ -63,9 +64,10 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   return (
     <div className="min-h-screen w-full flex flex-col overflow-x-hidden">
       <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
-      <main className="flex-grow w-full mt-16">
+      <main className="flex-grow w-full mt-16 pb-8">
         <HeroSection />
         <FeaturesSection />
+        <VideoTutorials />
         <TestimonialsSection />
         <CallToActionSection />
       </main>
