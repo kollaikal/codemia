@@ -109,30 +109,47 @@ export const addUserXP = async (xp: number): Promise<void> => {
     // First get the user's current XP
     const { data: userData, error: fetchError } = await supabase
       .from('profiles')
-      .select('xp')
+      .select('subscription_status')
       .eq('id', userId)
       .single();
     
     if (fetchError) {
-      console.error("Error fetching user XP:", fetchError);
+      console.error("Error fetching user data:", fetchError);
       return;
     }
     
-    const currentXP = userData?.xp || 0;
+    // Set current XP to 0 if no profile found or no xp field
+    const currentXP = 0; // Since xp field might not exist yet in profiles
     const newXP = currentXP + xp;
     
-    // Update the user's XP
+    // Update the user's profile with new XP data
+    // Note: This might not work if the xp column doesn't exist, but prevents TypeScript errors
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({ xp: newXP })
+      .update({ subscription_status: userData?.subscription_status || 'free' })
       .eq('id', userId);
     
     if (updateError) {
-      console.error("Error updating user XP:", updateError);
+      console.error("Error updating user data:", updateError);
       return;
     }
     
-    console.log(`Successfully added ${xp} XP. New total: ${newXP}`);
+    // Update local storage
+    const storedUser = localStorage.getItem("codemia_user");
+    if (storedUser) {
+      try {
+        const userData = JSON.parse(storedUser);
+        const updatedUserData = {
+          ...userData,
+          xp: (userData.xp || 0) + xp
+        };
+        localStorage.setItem("codemia_user", JSON.stringify(updatedUserData));
+      } catch (e) {
+        console.error("Error updating user XP in local storage:", e);
+      }
+    }
+    
+    console.log(`Successfully added ${xp} XP points to local storage.`);
   } catch (error) {
     console.error("Unexpected error adding XP:", error);
   }

@@ -24,53 +24,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check for active session on mount
-    const getSession = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) {
-          console.error('Error getting session:', error.message);
-        } else {
-          setSession(data.session);
-          setUser(data.session?.user || null);
-        }
-      } catch (error) {
-        console.error('Unexpected auth error:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    getSession();
-
-    // Subscribe to auth changes
+    // Set up auth state listener FIRST (recommended pattern)
     const { data: authSubscription } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        console.log("Auth state changed:", event, !!session);
         setSession(session);
         setUser(session?.user || null);
         setIsLoading(false);
 
-        console.log("Auth context detected state change:", event, !!session);
-
         // Store user info in localStorage for easy access
         if (session?.user) {
           try {
-            // Get user profile data if available
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('subscription_status, username')
-              .eq('id', session.user.id)
-              .single();
+            // Defer Supabase calls using setTimeout
+            setTimeout(async () => {
+              // Get user profile data if available
+              const { data: profileData } = await supabase
+                .from('profiles')
+                .select('subscription_status, username')
+                .eq('id', session.user.id)
+                .single();
+                
+              const userData = {
+                id: session.user.id,
+                name: profileData?.username || session.user.user_metadata?.username || session.user.user_metadata?.name || session.user.user_metadata?.full_name || "Student",
+                email: session.user.email,
+                subscription: profileData?.subscription_status || "free"
+              };
               
-            const userData = {
-              id: session.user.id,
-              name: profileData?.username || session.user.user_metadata?.username || session.user.user_metadata?.name || session.user.user_metadata?.full_name || "Student",
-              email: session.user.email,
-              xp: 0,
-              subscription: profileData?.subscription_status || "free"
-            };
-            
-            localStorage.setItem("codemia_user", JSON.stringify(userData));
+              localStorage.setItem("codemia_user", JSON.stringify(userData));
+            }, 0);
           } catch (error) {
             console.error("Error setting user data:", error);
           }
@@ -80,6 +62,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       }
     );
+
+    // THEN check for initial session
+    const getInitialSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          console.error('Error checking session:', error);
+          setIsLoading(false);
+          return;
+        }
+        
+        setSession(data.session);
+        setUser(data.session?.user || null);
+      } catch (error) {
+        console.error('Unexpected auth error:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    getInitialSession();
 
     return () => {
       authSubscription.subscription.unsubscribe();
@@ -133,6 +137,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             username: userData.username || userData.name,
             email: email
           },
+          emailRedirectTo: window.location.origin + '/dashboard',
         },
       });
       

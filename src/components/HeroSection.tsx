@@ -62,13 +62,8 @@ const HeroSection = () => {
             </Button>
           </div>
 
-          <div className="px-4 py-2 bg-muted/60 text-muted-foreground rounded-full text-sm">
-            Join 10,000+ students already learning Python and SQL
-          </div>
-
           <div className="relative w-full max-w-5xl overflow-hidden rounded-xl border shadow-xl">
-            
-            
+            {/* Placeholder for screenshot or demo */}
           </div>
         </div>
       </div>

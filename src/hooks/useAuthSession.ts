@@ -41,6 +41,12 @@ export function useAuthSession() {
           console.log("Initial session fetched", data.session ? "authenticated" : "unauthenticated");
           setSession(data.session);
           setLoading(false);
+          
+          // If authenticated, redirect from login/register pages to dashboard
+          if (data.session && (window.location.pathname === '/login' || window.location.pathname === '/register')) {
+            console.log("User is already logged in, redirecting to dashboard");
+            window.location.href = '/dashboard';
+          }
         }
       } catch (err) {
         console.error("Unexpected auth error:", err);

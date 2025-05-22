@@ -22,6 +22,7 @@ import About from './pages/About';
 import NotFound from './pages/NotFound';
 import Learn from './pages/Learn';
 import Profile from './pages/Profile';
+import { useAuth } from './contexts/AuthContext';
 
 function App() {
   return (

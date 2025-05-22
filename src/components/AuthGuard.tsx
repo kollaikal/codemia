@@ -1,44 +1,29 @@
 
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthSession } from '@/hooks/useAuthSession';
+import { useAuth } from '@/contexts/AuthContext';
 import { Skeleton } from './ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Loader2 } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 const AuthGuard = ({ children }: { children: React.ReactNode }) => {
-  const { session, loading, error } = useAuthSession();
+  const { user, session, isLoading } = useAuth();
   const { toast } = useToast();
   const location = useLocation();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Add some logging to help debug authentication issues
   useEffect(() => {
-    if (loading) {
+    if (isLoading) {
       console.log("AuthGuard: Loading session...");
-    } else if (error) {
-      console.error("AuthGuard: Error loading session", error);
     } else {
       console.log("AuthGuard: Session loaded", session ? "authenticated" : "not authenticated");
     }
-  }, [loading, session, error]);
-
-  // Show auth error toast only once
-  useEffect(() => {
-    if (error) {
-      console.error("Authentication error:", error);
-      toast({
-        title: "Authentication Error",
-        description: "There was a problem verifying your authentication. Please try logging in again.",
-        variant: "destructive",
-      });
-      setIsRedirecting(true);
-    }
-  }, [error, toast]);
+  }, [isLoading, session]);
 
   // Show session expired toast
   useEffect(() => {
-    if (!loading && !error && !session) {
+    if (!isLoading && !session && !isRedirecting) {
       console.log("AuthGuard: User not authenticated, redirecting to login");
       toast({
         title: "Authentication Required",
@@ -47,9 +32,9 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
       });
       setIsRedirecting(true);
     }
-  }, [loading, error, session, toast]);
+  }, [isLoading, session, toast, isRedirecting]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-md space-y-6 text-center">
@@ -68,7 +53,7 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  if (error || !session) {
+  if (!session) {
     // Ensure we include the current path as a redirect parameter
     const currentPath = encodeURIComponent(location.pathname + location.search);
     return (

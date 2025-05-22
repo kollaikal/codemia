@@ -60,42 +60,56 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     }
   }, [toast, location.search]);
 
+  // Check if user is already logged in
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        // User is already logged in, redirect to dashboard
+        handleSuccessfulAuth();
+      }
+    };
+    
+    checkSession();
+  }, []);
+
   // Listen for auth state changes
   useEffect(() => {
     console.log("Setting up auth listener");
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log("Auth state changed:", event);
-      if (event === 'SIGNED_IN' && session) {
+      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session) {
         console.log("User signed in:", session.user.id);
         // Store user info in localStorage for easy access
-        try {
-          const { data: { user } } = await supabase.auth.getUser();
-          
-          // Get user profile from database to check subscription status
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('subscription_status')
-            .eq('id', user?.id)
-            .maybeSingle();
-          
-          // Get user metadata or set defaults
-          const userData = {
-            id: user?.id,
-            name: user?.user_metadata?.username || user?.user_metadata?.name || user?.user_metadata?.full_name || name || "Student",
-            email: user?.email || email,
-            xp: 0,
-            subscription: profileData?.subscription_status || "free"
-          };
-          
-          // Save to localStorage
-          localStorage.setItem("codemia_user", JSON.stringify(userData));
-          
-          // Handle successful login
-          handleSuccessfulAuth();
-        } catch (error) {
-          console.error("Error setting user data:", error);
-          handleSuccessfulAuth(); // Still redirect even if there's an error
-        }
+        setTimeout(async () => {
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            
+            // Get user profile from database to check subscription status
+            const { data: profileData } = await supabase
+              .from('profiles')
+              .select('subscription_status')
+              .eq('id', user?.id)
+              .maybeSingle();
+            
+            // Get user metadata or set defaults
+            const userData = {
+              id: user?.id,
+              name: user?.user_metadata?.username || user?.user_metadata?.name || user?.user_metadata?.full_name || name || "Student",
+              email: user?.email || email,
+              subscription: profileData?.subscription_status || "free"
+            };
+            
+            // Save to localStorage
+            localStorage.setItem("codemia_user", JSON.stringify(userData));
+            
+            // Handle successful login
+            handleSuccessfulAuth();
+          } catch (error) {
+            console.error("Error setting user data:", error);
+            handleSuccessfulAuth(); // Still redirect even if there's an error
+          }
+        }, 0);
       }
     });
     
@@ -150,6 +164,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
               username: name,
               email: email
             },
+            emailRedirectTo: window.location.origin + '/dashboard',
           },
         });
         
