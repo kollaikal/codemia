@@ -34,7 +34,9 @@ const ChallengeCompletedDialog = ({
   useEffect(() => {
     if (isOpen) {
       const xpAmount = getLevelXP(difficulty);
-      addUserXP(xpAmount);
+      if (typeof xpAmount === 'number') {
+        addUserXP(xpAmount);
+      }
     }
   }, [isOpen, difficulty]);
 

@@ -188,46 +188,57 @@ const Leaderboard = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
 
   // Check if current user should be on leaderboard
   useEffect(() => {
-    const currentUserXP = getUserXP();
-    const username = getUsername();
+    const loadUserData = async () => {
+      try {
+        const userXP = await getUserXP();
+        if (!userXP) return;
+        
+        const currentUserXP = typeof userXP === 'number' ? userXP : 0;
+        const username = await getUsername() || "User";
+        
+        if (currentUserXP > 0) {
+          // Create user entry
+          const userEntry = {
+            id: 999, // Temporary ID
+            name: username,
+            username: username.toLowerCase().replace(/\s+/g, '_'),
+            xp: currentUserXP,
+            completedLessons: Math.floor(currentUserXP / 300), // Estimate based on XP
+            pythonLevel: currentUserXP > 10000 ? "advanced" : currentUserXP > 5000 ? "intermediate" : "beginner",
+            sqlLevel: currentUserXP > 8000 ? "advanced" : currentUserXP > 4000 ? "intermediate" : "beginner",
+            badge: currentUserXP > 10000 ? "Coding Champion" : "Learner",
+            streak: Math.floor(currentUserXP / 1000) + 1,
+            avatarUrl: "" // Will use initials fallback
+          };
 
-    if (currentUserXP > 0) {
-      // Create user entry
-      const userEntry = {
-        id: 999, // Temporary ID
-        name: username,
-        username: username.toLowerCase().replace(/\s+/g, '_'),
-        xp: currentUserXP,
-        completedLessons: Math.floor(currentUserXP / 300), // Estimate based on XP
-        pythonLevel: currentUserXP > 10000 ? "advanced" : currentUserXP > 5000 ? "intermediate" : "beginner",
-        sqlLevel: currentUserXP > 8000 ? "advanced" : currentUserXP > 4000 ? "intermediate" : "beginner",
-        badge: currentUserXP > 10000 ? "Coding Champion" : "Learner",
-        streak: Math.floor(currentUserXP / 1000) + 1,
-        avatarUrl: "" // Will use initials fallback
-      };
-
-      // Check if user should be on leaderboard
-      const lowestXpOnBoard = Math.min(...leaderboardData.map(user => user.xp));
-      if (currentUserXP > lowestXpOnBoard || leaderboardData.length < 10) {
-        // Remove user if already on leaderboard (prevents duplicates)
-        const filteredLeaderboard = leaderboardData.filter(entry => 
-          entry.name !== username && entry.username !== userEntry.username
-        );
-        
-        // Add user and sort by XP
-        const newLeaderboard = [...filteredLeaderboard, userEntry]
-          .sort((a, b) => b.xp - a.xp)
-          .slice(0, 10); // Keep only top 10
-        
-        // Update ranks
-        const rankedLeaderboard = newLeaderboard.map((user, index) => ({
-          ...user,
-          rank: index + 1
-        }));
-        
-        setLeaderboardData(rankedLeaderboard);
+          // Check if user should be on leaderboard
+          const lowestXpOnBoard = Math.min(...leaderboardData.map(user => user.xp));
+          if (currentUserXP > lowestXpOnBoard || leaderboardData.length < 10) {
+            // Remove user if already on leaderboard (prevents duplicates)
+            const filteredLeaderboard = leaderboardData.filter(entry => 
+              entry.name !== username && entry.username !== userEntry.username
+            );
+            
+            // Add user and sort by XP
+            const newLeaderboard = [...filteredLeaderboard, userEntry]
+              .sort((a, b) => b.xp - a.xp)
+              .slice(0, 10); // Keep only top 10
+            
+            // Update ranks
+            const rankedLeaderboard = newLeaderboard.map((user, index) => ({
+              ...user,
+              rank: index + 1
+            }));
+            
+            setLeaderboardData(rankedLeaderboard);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user data for leaderboard:", error);
       }
-    }
+    };
+    
+    loadUserData();
   }, []);
 
   const handleSort = (column: string) => {

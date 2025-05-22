@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Check } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { isLoggedInSync, updateUserSubscription, createSubscriptionRecord } from "@/lib/utils";
 
 const PricingSection = () => {
@@ -35,10 +35,10 @@ const PricingSection = () => {
         const amount = isAnnual ? 99.99 : 9.99;
         
         // Create subscription record
-        await createSubscriptionRecord("premium", amount);
+        await createSubscriptionRecord(planType, amount.toString());
         
         // Update user profile
-        const success = await updateUserSubscription("premium");
+        const success = await updateUserSubscription(planType);
         
         if (success) {
           toast({
@@ -52,8 +52,10 @@ const PricingSection = () => {
         }
       } else {
         // For free plan
-        await updateUserSubscription("free");
-        navigate("/dashboard");
+        const result = await updateUserSubscription("free");
+        if (result) {
+          navigate("/dashboard");
+        }
       }
     } catch (error) {
       console.error("Subscription error:", error);

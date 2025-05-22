@@ -29,7 +29,7 @@ const Certificate = ({ userName, courseName, difficulty, completionDate }: Certi
       const image = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.href = image;
-      link.download = `codemia-${difficulty}-certificate-${formatDate(completionDate, "yyyy-MM-dd")}.png`;
+      link.download = `codemia-${difficulty}-certificate-${formatDate(completionDate)}`;
       link.click();
     } catch (error) {
       console.error("Error generating certificate:", error);
@@ -73,7 +73,7 @@ const Certificate = ({ userName, courseName, difficulty, completionDate }: Certi
           
           <div className="my-6 text-md">
             <Award className="inline mr-2 text-yellow-500" size={24} />
-            Completed on {formatDate(completionDate, "MMMM dd, yyyy")}
+            Completed on {formatDate(completionDate)}
           </div>
           
           <div className="flex justify-between w-full mt-8 pt-6 border-t border-gray-200">
