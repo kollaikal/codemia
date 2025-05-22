@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -293,6 +292,8 @@ const Navbar = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
           </div>
         </div>
       </div>
+
+      <div className="pt-16 md:pt-20"></div>
     </nav>
   );
 };

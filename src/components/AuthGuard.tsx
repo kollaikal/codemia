@@ -21,7 +21,7 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     }
   }, [isLoading, session]);
 
-  // Show session expired toast
+  // Show session expired toast only once
   useEffect(() => {
     if (!isLoading && !session && !isRedirecting) {
       console.log("AuthGuard: User not authenticated, redirecting to login");

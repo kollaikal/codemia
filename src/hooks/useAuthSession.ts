@@ -18,6 +18,20 @@ export function useAuthSession() {
           console.log("Auth state changed", session ? "authenticated" : "unauthenticated");
           setSession(session);
           setLoading(false);
+          
+          // If authentication was successful and there's a redirect parameter
+          if (session) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const redirectTo = urlParams.get('redirect');
+            
+            if (redirectTo) {
+              console.log("Redirecting to:", decodeURIComponent(redirectTo));
+              window.location.href = decodeURIComponent(redirectTo);
+            } else if (window.location.pathname === '/login' || window.location.pathname === '/register') {
+              console.log("User is logged in, redirecting to dashboard");
+              window.location.href = '/dashboard';
+            }
+          }
         }
       }
     );

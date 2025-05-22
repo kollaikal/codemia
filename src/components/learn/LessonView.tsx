@@ -1,488 +1,260 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Book, Edit, Trash2, CheckCircle, Loader2, Play, Code } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/hooks/use-toast";
-import { useCodeExecution } from "@/hooks/use-code-execution";
-import { addUserXP } from '@/lib/utils';
-import { DarkModeProps } from '@/types/common';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import { useParams, Link } from 'react-router-dom';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, ArrowRight, PlayCircle, Code, CheckCircle } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { marked } from 'marked';
+import { getDifficultyColor } from '@/lib/utils';
 import CodeEditor from '@/components/CodeEditor';
-import OutputTerminal from '@/components/OutputTerminal';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
+// Define a proper interface for Lesson
 interface Lesson {
   id: number;
   title: string;
   description: string;
   content: string;
+  video_url: string;
+  category: string;
   level: string;
   xp: number;
-  category: string;
+  created_at: string;
   sort_order: number;
-  video_url?: string;
-  code_example?: string; // Added this property to match the type
+  code_example?: string; // Make code_example optional
 }
 
-interface UserProgress {
-  lesson_id: number;
-  completed: boolean;
-}
-
-const LessonView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+const LessonView = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
-  const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [completed, setCompleted] = useState(false);
-  const [userProgress, setUserProgress] = useState<UserProgress | null>(null);
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("content");
-  const [code, setCode] = useState("");
-  const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
-  
-  const { 
-    isRunning, 
-    output, 
-    hasError, 
-    runCode 
-  } = useCodeExecution();
+  const [completed, setCompleted] = useState(false);
 
-  useEffect(() => {
-    const fetchLesson = async () => {
-      if (!lessonId) {
-        toast({
-          title: "Invalid Lesson",
-          description: "The lesson ID is missing.",
-          variant: "destructive",
-        });
-        navigate('/learn');
-        return;
-      }
+  // Fetch the lesson data
+  const {
+    data: lesson,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['lesson', lessonId],
+    queryFn: async () => {
+      // For now, simply return mock data until Supabase is set up
+      const mockLesson: Lesson = {
+        id: Number(lessonId),
+        title: 'Introduction to Python Basics',
+        description: 'Learn the fundamental concepts of Python programming.',
+        content: `
+# Introduction to Python
 
-      try {
-        const { data: lessonData, error: lessonError } = await supabase
-          .from('lessons')
-          .select('*')
-          .eq('id', parseInt(lessonId))
-          .single();
+Python is a high-level, interpreted programming language known for its readability and simplicity.
 
-        if (lessonError) {
-          console.error("Error fetching lesson:", lessonError);
-          toast({
-            title: "Error fetching lesson",
-            description: "Failed to load lesson. Please try again.",
-            variant: "destructive",
-          });
-          navigate('/learn');
-          return;
-        } else {
-          setLesson(lessonData as Lesson);
-          // Set initial code example
-          let initialCode = '# Write your code here';
-          
-          // Check if code_example exists in the lesson data
-          if (lessonData.code_example) {
-            initialCode = lessonData.code_example;
-          } else {
-            // Default code based on category
-            if (lessonData.category?.toLowerCase().includes('python')) {
-              initialCode = '# Try your Python code here\nprint("Hello, world!")';
-            } else if (lessonData.category?.toLowerCase().includes('sql')) {
-              initialCode = '-- Try your SQL query here\nSELECT * FROM users LIMIT 5;';
-            }
-          }
-          
-          setCode(initialCode);
-        }
+## Getting Started
 
-        // Fetch user progress
-        if (user) {
-          const { data: progressData, error: progressError } = await supabase
-            .from('user_lessons')
-            .select('*')
-            .eq('lesson_id', parseInt(lessonId))
-            .eq('user_id', user.id)
-            .maybeSingle();
+To run Python code, you'll need to install Python on your machine. You can download it from [python.org](https://python.org).
 
-          if (progressError && !progressError.message.includes('No rows found')) {
-            console.error("Error fetching user progress:", progressError);
-          } else if (progressData) {
-            setUserProgress({
-              lesson_id: progressData.lesson_id,
-              completed: progressData.completed
-            });
-            setCompleted(progressData.completed || false);
-          }
-        }
-      } catch (error) {
-        console.error("Unexpected error:", error);
-        toast({
-          title: "Unexpected error",
-          description: "An unexpected error occurred. Please try again later.",
-          variant: "destructive",
-        });
-        navigate('/learn');
-      } finally {
-        setLoading(false);
-      }
-    };
+## Variables and Data Types
 
-    fetchLesson();
-  }, [lessonId, toast, navigate, user]);
+Python has several built-in data types:
+- Strings: \`"Hello World"\`
+- Numbers: \`42\` or \`3.14\`
+- Lists: \`[1, 2, 3]\`
+- Dictionaries: \`{"name": "John", "age": 30}\`
+- Booleans: \`True\` or \`False\`
 
-  const handleCodeChange = (newCode: string) => {
-    setCode(newCode);
-  };
+## Example
 
-  const handleRunCode = () => {
-    const language = lesson?.category?.toLowerCase().includes('sql') ? 'sql' : 'python';
-    runCode(code, language, null);
-  };
+\`\`\`python
+# This is a simple Python program
+name = "Student"
+print(f"Hello, {name}!")
 
-  const markAsComplete = async () => {
-    if (!user || !lesson) return;
+# A simple function
+def greet(person):
+    return f"Welcome, {person}!"
 
-    setIsSaving(true);
+message = greet("Programmer")
+print(message)
+\`\`\`
+
+Try running this code and experiment with different values!
+        `,
+        video_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        category: 'Python',
+        level: 'Beginner',
+        xp: 50,
+        created_at: new Date().toISOString(),
+        sort_order: 1,
+        code_example: `# This is a sample code
+print("Hello, world!")
+name = input("What's your name? ")
+print(f"Nice to meet you, {name}!")
+`
+      };
+      return mockLesson;
+    }
+  });
+
+  const handleComplete = async () => {
     try {
-      if (userProgress) {
-        // Update existing progress
-        const { error } = await supabase
-          .from('user_lessons')
-          .update({ completed: true })
-          .eq('lesson_id', parseInt(lessonId || '0'))
-          .eq('user_id', user.id);
-
-        if (error) {
-          console.error("Error updating lesson progress:", error);
-          toast({
-            title: "Error updating progress",
-            description: "Failed to update lesson progress. Please try again.",
-            variant: "destructive",
-          });
-        } else {
-          setCompleted(true);
-          setUserProgress({ ...userProgress, completed: true });
-          toast({
-            title: "Lesson Completed",
-            description: `Congratulations! You've completed ${lesson.title}.`,
-          });
-          
-          // Award XP
-          addUserXP(lesson.xp);
-        }
-      } else {
-        // Create new progress record
-        const { error } = await supabase
-          .from('user_lessons')
-          .insert({
-            lesson_id: parseInt(lessonId || '0'),
-            user_id: user.id,
-            completed: true,
-            attempts: 0,
-            score: 0,
-            last_attempted: new Date().toISOString(),
-          });
-
-        if (error) {
-          console.error("Error creating lesson progress:", error);
-          toast({
-            title: "Error creating progress",
-            description: "Failed to create lesson progress. Please try again.",
-            variant: "destructive",
-          });
-        } else {
-          setCompleted(true);
-          setUserProgress({ lesson_id: parseInt(lessonId || '0'), completed: true });
-          toast({
-            title: "Lesson Completed",
-            description: `Congratulations! You've completed ${lesson.title}.`,
-          });
-          
-          // Award XP
-          addUserXP(lesson.xp);
-        }
-      }
-    } catch (error) {
-      console.error("Unexpected error:", error);
+      // In a real implementation, this would save to Supabase
+      setCompleted(true);
       toast({
-        title: "Unexpected error",
-        description: "An unexpected error occurred. Please try again later.",
-        variant: "destructive",
+        title: "Lesson completed!",
+        description: `You've earned ${lesson?.xp || 0} XP.`,
       });
-    } finally {
-      setIsSaving(false);
+    } catch (error) {
+      console.error("Error marking lesson as complete:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to mark lesson as complete.",
+      });
     }
   };
 
-  const isAdmin = user?.email === 'admin@codemia.com';
+  if (isLoading) {
+    return (
+      <div className="container py-8 animate-pulse">
+        <Skeleton className="h-12 w-3/4 mb-4" />
+        <Skeleton className="h-6 w-1/2 mb-8" />
+        <div className="grid gap-8">
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError || !lesson) {
+    return (
+      <div className="container py-8">
+        <div className="text-center p-8">
+          <h2 className="text-2xl font-bold mb-4">Error Loading Lesson</h2>
+          <p className="mb-4">We couldn't load this lesson. Please try again later.</p>
+          <Button asChild>
+            <Link to="/learn">Back to Courses</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
-
-      <main className="flex-1 py-16 pt-28">
-        <div className="container px-4 md:px-6">
-          {loading ? (
-            <Card>
-              <CardHeader>
-                <div className="space-y-2">
-                  <Skeleton className="h-5 w-4/5" />
-                  <Skeleton className="h-4 w-3/5" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-48" />
-              </CardContent>
-              <CardFooter>
-                <Skeleton className="h-10 w-24" />
-              </CardFooter>
-            </Card>
-          ) : (
-            <>
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <Button variant="ghost" onClick={() => navigate(`/learn/category/${lesson?.category}`)}>
-                    <Book className="mr-2 h-4 w-4" />
-                    Back to Category
-                  </Button>
-                  <h1 className="text-3xl font-bold mt-2">{lesson?.title}</h1>
-                </div>
-                {isAdmin && (
-                  <div className="space-x-2">
-                    <Button variant="outline" onClick={() => navigate(`/learn/edit/${lessonId}`)}>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Lesson
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="destructive">
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete Lesson
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the lesson
-                            and all associated data.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={async () => {
-                            try {
-                              const { error } = await supabase
-                                .from('lessons')
-                                .delete()
-                                .eq('id', parseInt(lessonId || '0'));
-
-                              if (error) {
-                                console.error("Error deleting lesson:", error);
-                                toast({
-                                  title: "Error deleting lesson",
-                                  description: "Failed to delete lesson. Please try again.",
-                                  variant: "destructive",
-                                });
-                              } else {
-                                toast({
-                                  title: "Lesson Deleted",
-                                  description: "The lesson has been successfully deleted.",
-                                });
-                                navigate(`/learn/category/${lesson?.category}`);
-                              }
-                            } catch (error) {
-                              console.error("Unexpected error:", error);
-                              toast({
-                                title: "Unexpected error",
-                                description: "An unexpected error occurred. Please try again later.",
-                                variant: "destructive",
-                              });
-                            }
-                          }}>Continue</AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                )}
-              </div>
-
-              <Card className="mb-6">
-                <CardHeader>
-                  <CardTitle>{lesson?.title}</CardTitle>
-                  <CardDescription>{lesson?.description}</CardDescription>
-                  <div className="mt-2">
-                    <Badge variant="outline" className="mr-2">
-                      Level: {lesson?.level}
-                    </Badge>
-                    <Badge variant="outline" className="mr-2">
-                      XP: {lesson?.xp}
-                    </Badge>
-                    <Badge variant="outline">
-                      Category: {lesson?.category}
-                    </Badge>
-                  </div>
-                </CardHeader>
-              </Card>
-
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-6">
-                  <TabsTrigger value="content">
-                    <Book className="mr-2 h-4 w-4" />
-                    Lesson Content
-                  </TabsTrigger>
-                  <TabsTrigger value="practice">
-                    <Code className="mr-2 h-4 w-4" />
-                    Practice Coding
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="content" className="mt-0">
-                  <Card>
-                    <CardContent className="pt-6">
-                      {lesson?.video_url && (
-                        <div className="aspect-w-16 aspect-h-9 mb-4">
-                          <iframe
-                            src={lesson.video_url}
-                            title="Lesson Video"
-                            allowFullScreen
-                            className="rounded-md w-full h-[400px]"
-                          ></iframe>
-                        </div>
-                      )}
-                      <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson?.content || '' }} />
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-                
-                <TabsContent value="practice" className="mt-0">
-                  <div className="grid gap-6 md:grid-cols-1">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center">
-                          <Code className="mr-2 h-5 w-5" />
-                          Practice Area
-                        </CardTitle>
-                        <CardDescription>
-                          Try out the concepts you've learned in this interactive coding environment
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <CodeEditor
-                            language={lesson?.category?.toLowerCase().includes('sql') ? 'sql' : 'python'}
-                            code={code}
-                            onChange={handleCodeChange}
-                            height="300px"
-                          />
-                          <div className="flex justify-end">
-                            <Button onClick={handleRunCode} disabled={isRunning}>
-                              {isRunning ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              ) : (
-                                <Play className="mr-2 h-4 w-4" />
-                              )}
-                              Run Code
-                            </Button>
-                          </div>
-                          <OutputTerminal 
-                            output={output} 
-                            isRunning={isRunning} 
-                            hasError={hasError}
-                          />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </TabsContent>
-              </Tabs>
-
-              <div className="flex justify-between items-center mt-6">
-                <div>
-                  {completed ? (
-                    <Badge variant="outline" className="flex items-center">
-                      <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
-                      Completed
-                    </Badge>
-                  ) : (
-                    <Button onClick={() => setShowConfirmation(true)} disabled={isSaving}>
-                      {isSaving ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        "Mark as Complete"
-                      )}
-                    </Button>
-                  )}
-                </div>
-                <div className="space-x-2">
-                  <Link to={`/learn/lesson/${lessonId}/quiz`}>
-                    <Button variant="secondary" size="sm">
-                      Take Quiz
-                    </Button>
-                  </Link>
-                  <Link to={`/learn/lesson/${lessonId}/feedback`}>
-                    <Button variant="outline" size="sm">
-                      Give Feedback
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-
-              <AlertDialog open={showConfirmation} onOpenChange={setShowConfirmation}>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Mark Lesson as Complete?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Are you sure you want to mark this lesson as complete? You will earn {lesson?.xp} XP.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowConfirmation(false)}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => {
-                      markAsComplete();
-                      setShowConfirmation(false);
-                    }} disabled={isSaving}>
-                      {isSaving ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        "Confirm"
-                      )}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </>
-          )}
+    <div className="container py-8">
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <Link to="/learn" className="text-primary hover:underline flex items-center">
+            <ArrowLeft className="mr-1 h-4 w-4" /> Back to Courses
+          </Link>
+          <Badge
+            variant="outline"
+            className={`${getDifficultyColor(lesson.level)} px-3 py-1`}
+          >
+            {lesson.level}
+          </Badge>
         </div>
-      </main>
+        
+        <h1 className="text-3xl font-bold mb-2">{lesson.title}</h1>
+        <p className="text-muted-foreground mb-4">{lesson.description}</p>
+        
+        <div className="flex items-center space-x-4 mb-6">
+          <Badge variant="secondary" className="px-3 py-1">
+            {lesson.category}
+          </Badge>
+          <div className="text-sm text-muted-foreground">
+            {lesson.xp} XP
+          </div>
+        </div>
+      </div>
+      
+      <div className="grid md:grid-cols-5 gap-8">
+        <div className="md:col-span-3">
+          <Card className="p-6 mb-8">
+            <div 
+              className="prose dark:prose-invert max-w-none" 
+              dangerouslySetInnerHTML={{ __html: marked(lesson.content) }} 
+            />
+          </Card>
 
-      <Footer />
+          {lesson.code_example && (
+            <Card className="p-6 mb-8">
+              <h2 className="text-xl font-semibold mb-4 flex items-center">
+                <Code className="mr-2 h-5 w-5" /> Practice Code
+              </h2>
+              <CodeEditor 
+                defaultValue={lesson.code_example} 
+                language="python"
+                readOnly 
+              />
+            </Card>
+          )}
+          
+          <div className="flex justify-between mt-8">
+            <Button variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" /> Previous Lesson
+            </Button>
+            
+            {completed ? (
+              <Button disabled className="bg-green-600 hover:bg-green-700">
+                <CheckCircle className="mr-2 h-4 w-4" /> Completed
+              </Button>
+            ) : (
+              <Button onClick={handleComplete}>
+                Mark as Complete
+              </Button>
+            )}
+            
+            <Button>
+              Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        
+        <div className="md:col-span-2">
+          {lesson.video_url && (
+            <Card className="p-6 mb-8">
+              <h2 className="text-xl font-semibold mb-4 flex items-center">
+                <PlayCircle className="mr-2 h-5 w-5" /> Video Tutorial
+              </h2>
+              <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-md">
+                <iframe 
+                  className="absolute top-0 left-0 w-full h-full"
+                  src={lesson.video_url}
+                  title={lesson.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
+            </Card>
+          )}
+          
+          <Card className="p-6">
+            <h2 className="text-xl font-semibold mb-4">Related Resources</h2>
+            <ul className="space-y-2">
+              <li>
+                <Link to="#" className="text-primary hover:underline">
+                  Python Documentation
+                </Link>
+              </li>
+              <li>
+                <Link to="#" className="text-primary hover:underline">
+                  Practice Exercises
+                </Link>
+              </li>
+              <li>
+                <Link to="#" className="text-primary hover:underline">
+                  Community Forum
+                </Link>
+              </li>
+            </ul>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 };

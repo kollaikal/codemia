@@ -164,7 +164,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
               username: name,
               email: email
             },
-            emailRedirectTo: window.location.origin + '/dashboard',
+            emailRedirectTo: `${window.location.origin}/dashboard`,
           },
         });
         
@@ -207,7 +207,11 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/dashboard?from=${encodeURIComponent(redirectPath)}`,
+          redirectTo: `${window.location.origin}/dashboard?redirect=${encodeURIComponent(redirectPath)}`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent'
+          }
         },
       });
       

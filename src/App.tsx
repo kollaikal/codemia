@@ -22,7 +22,7 @@ import About from './pages/About';
 import NotFound from './pages/NotFound';
 import Learn from './pages/Learn';
 import Profile from './pages/Profile';
-import { useAuth } from './contexts/AuthContext';
+import AuthGuard from './components/AuthGuard';
 
 function App() {
   return (
@@ -49,17 +49,59 @@ const AppRoutes = () => {
       <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
+            {/* Public routes */}
             <Route path="/" element={<Home toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/update-profile" element={<UpdateProfile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/dashboard" element={<Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/practice" element={<Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/challenges" element={<Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/learn/*" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/profile" element={<Profile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            
+            {/* Protected routes - require authentication */}
+            <Route 
+              path="/update-profile" 
+              element={
+                <AuthGuard>
+                  <UpdateProfile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+                </AuthGuard>
+              } 
+            />
+            <Route 
+              path="/dashboard" 
+              element={
+                <AuthGuard>
+                  <Dashboard toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+                </AuthGuard>
+              } 
+            />
+            <Route 
+              path="/practice" 
+              element={
+                <AuthGuard>
+                  <Practice toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+                </AuthGuard>
+              } 
+            />
+            <Route 
+              path="/challenges" 
+              element={
+                <AuthGuard>
+                  <Challenges toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+                </AuthGuard>
+              } 
+            />
+            <Route 
+              path="/profile" 
+              element={
+                <AuthGuard>
+                  <Profile toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+                </AuthGuard>
+              } 
+            />
+            
+            {/* Learn routes with AuthGuard in the Learn component */}
+            <Route path="/learn/*" element={<Learn toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
+            
+            {/* Fallback route */}
             <Route path="*" element={<NotFound toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
           </Routes>
         </Suspense>
