@@ -1,14 +1,15 @@
 
 import { useState, useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { checkLoginRequired } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Play, Sparkles, BookOpen, Code as CodeIcon, Info } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface CodeEditorProps {
   language: "python" | "sql";
-  code: string;
-  onChange: (code: string) => void;
+  defaultValue?: string; // Add defaultValue prop
+  code?: string;
+  onChange?: (code: string) => void;
   placeholder?: string;
   height?: string;
   readOnly?: boolean;
@@ -19,8 +20,9 @@ interface CodeEditorProps {
 
 const CodeEditor = ({ 
   language, 
-  code, 
-  onChange, 
+  defaultValue,
+  code = "",
+  onChange = () => {}, 
   placeholder,
   height = "400px",
   readOnly = false,
@@ -28,14 +30,15 @@ const CodeEditor = ({
   onRun,
   autoRun = false
 }: CodeEditorProps) => {
-  const [value, setValue] = useState(code);
-  const [lastRunValue, setLastRunValue] = useState(code);
+  const { user } = useAuth();
+  const [value, setValue] = useState(defaultValue || code);
+  const [lastRunValue, setLastRunValue] = useState(defaultValue || code);
   const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
   const [showHints, setShowHints] = useState(false);
 
   useEffect(() => {
-    setValue(code);
-  }, [code]);
+    setValue(defaultValue || code);
+  }, [defaultValue, code]);
 
   useEffect(() => {
     // Auto-run functionality: Run code after user stops typing for 1.5 seconds
@@ -57,7 +60,7 @@ const CodeEditor = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     // Check if user is logged in before allowing changes
-    if (!checkLoginRequired()) return;
+    if (!user && !readOnly) return;
     
     const newValue = e.target.value;
     setValue(newValue);
