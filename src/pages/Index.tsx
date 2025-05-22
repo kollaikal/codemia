@@ -54,16 +54,16 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   
   if (isLoading) {
     return (
-      <div className="h-screen flex items-center justify-center">
+      <div className="h-screen w-full flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
   }
   
   return (
-    <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
+    <div className="min-h-screen w-full flex flex-col overflow-x-hidden">
       <Navbar toggleDarkMode={finalToggleDarkMode} isDarkMode={finalIsDarkMode} />
-      <main className="flex-grow w-full">
+      <main className="flex-grow w-full mt-16">
         <HeroSection />
         <FeaturesSection />
         <TestimonialsSection />

@@ -94,7 +94,7 @@ export function getLevelXP(level: number): number {
 }
 
 // Subscription related utilities
-export async function getUserSubscriptionStatus(userId: string): Promise<string> {
+export async function getUserSubscriptionStatus(userId?: string): Promise<string> {
   // This would normally fetch from Supabase
   return Promise.resolve('free');
 }

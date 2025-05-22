@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { getRandomChallenge, getChallengeStats } from "@/data/challenges";
 import { getUserSubscriptionStatus } from "@/lib/utils";
@@ -30,9 +31,13 @@ export const useChallenge = (
 
   // Check if user is premium
   useEffect(() => {
-    const subscription = getUserSubscriptionStatus();
-    setIsPremiumUser(subscription === "premium");
-    setStats(getChallengeStats(subscription === "premium"));
+    const checkSubscription = async () => {
+      const subscription = await getUserSubscriptionStatus();
+      setIsPremiumUser(subscription === "premium");
+      setStats(getChallengeStats(subscription === "premium"));
+    };
+    
+    checkSubscription();
   }, []);
 
   // Load a random challenge based on language and difficulty
