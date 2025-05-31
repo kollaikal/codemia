@@ -1,3 +1,4 @@
+
 import { type ClassValue, clsx } from "clsx";
 import { format } from "date-fns";
 import { twMerge } from "tailwind-merge";
@@ -9,6 +10,11 @@ export function cn(...inputs: ClassValue[]) {
 // Format date using the date-fns library
 export function formatDate(date: Date, formatStr: string = "MMMM dd, yyyy"): string {
   return format(date, formatStr);
+}
+
+// Generate unique ID
+export function uniqueId(): string {
+  return Math.random().toString(36).substr(2, 9);
 }
 
 // Get user XP from local storage or return zero if not found
@@ -64,6 +70,57 @@ export const getUsername = async (): Promise<string> => {
 // Check if user is logged in synchronously
 export const isLoggedInSync = (): boolean => {
   return !!localStorage.getItem("loggedIn");
+};
+
+// Check if user is logged in
+export const isLoggedIn = (): boolean => {
+  return !!localStorage.getItem("codemia_user");
+};
+
+// Get current user from localStorage
+export const getCurrentUser = async () => {
+  try {
+    const userData = localStorage.getItem("codemia_user");
+    if (userData) {
+      return JSON.parse(userData);
+    }
+    return null;
+  } catch (error) {
+    console.error("Error getting current user:", error);
+    return null;
+  }
+};
+
+// Get user subscription status
+export const getUserSubscriptionStatus = (): string => {
+  try {
+    return localStorage.getItem("subscription") || "free";
+  } catch (error) {
+    console.error("Error getting subscription status:", error);
+    return "free";
+  }
+};
+
+// Get level color based on difficulty
+export const getLevelColor = (level: string): string => {
+  switch(level.toLowerCase()) {
+    case "beginner":
+    case "easy":
+      return "text-green-600 bg-green-100";
+    case "intermediate":
+    case "medium":
+      return "text-yellow-600 bg-yellow-100";
+    case "advanced":
+    case "hard":
+      return "text-red-600 bg-red-100";
+    default:
+      return "text-gray-600 bg-gray-100";
+  }
+};
+
+// Get difficulty color
+export const getDifficultyColor = (difficulty: string): string => {
+  return getLevelColor(difficulty);
 };
 
 // Update user subscription type
