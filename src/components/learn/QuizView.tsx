@@ -35,7 +35,9 @@ interface QuizQuestion {
   lesson_id: number;
 }
 
-const QuizView = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
+interface QuizViewProps extends DarkModeProps {}
+
+const QuizView = ({ toggleDarkMode, isDarkMode }: QuizViewProps) => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading] = useState(true);

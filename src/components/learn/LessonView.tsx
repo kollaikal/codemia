@@ -47,7 +47,12 @@ const relatedVideos = [
   }
 ];
 
-const LessonView = () => {
+interface LessonViewProps {
+  toggleDarkMode?: () => void;
+  isDarkMode?: boolean;
+}
+
+const LessonView = ({ toggleDarkMode, isDarkMode }: LessonViewProps = {}) => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const { toast } = useToast();
   const { user } = useAuth();

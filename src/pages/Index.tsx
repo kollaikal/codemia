@@ -6,7 +6,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import CallToActionSection from "@/components/CallToActionSection";
 import Footer from "@/components/Footer";
-import VideoTutorials from "@/components/VideoTutorials";
+import InternalTutorials from "@/components/InternalTutorials";
 import { DarkModeProps } from "@/types/common";
 import { useTheme } from "@/contexts/ThemeContext";
 import { testSupabaseConnection, testSupabaseAuth } from "@/integrations/supabase/test-connection";
@@ -67,7 +67,7 @@ const Index = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
       <main className="flex-grow w-full mt-16 pb-8">
         <HeroSection />
         <FeaturesSection />
-        <VideoTutorials />
+        <InternalTutorials />
         <TestimonialsSection />
         <CallToActionSection />
       </main>

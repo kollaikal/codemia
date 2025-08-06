@@ -62,6 +62,36 @@ export type Database = {
         }
         Relationships: []
       }
+      curriculum_paths: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: number
+          language: string
+          lessons_order: number[] | null
+          level: string
+          path_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: number
+          language: string
+          lessons_order?: number[] | null
+          level: string
+          path_name: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: number
+          language?: string
+          lessons_order?: number[] | null
+          level?: string
+          path_name?: string
+        }
+        Relationships: []
+      }
       lesson_feedback: {
         Row: {
           comment: string | null
@@ -104,6 +134,7 @@ export type Database = {
           created_at: string
           description: string
           id: number
+          language: string | null
           level: string
           sort_order: number
           title: string
@@ -116,6 +147,7 @@ export type Database = {
           created_at?: string
           description: string
           id?: number
+          language?: string | null
           level: string
           sort_order?: number
           title: string
@@ -128,6 +160,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: number
+          language?: string | null
           level?: string
           sort_order?: number
           title?: string
@@ -204,6 +237,45 @@ export type Database = {
           },
         ]
       }
+      real_world_applications: {
+        Row: {
+          created_at: string | null
+          description: string
+          difficulty_level: string
+          id: number
+          industry: string | null
+          language: string
+          learning_objectives: string[] | null
+          sample_code: string | null
+          title: string
+          use_case: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          difficulty_level: string
+          id?: number
+          industry?: string | null
+          language: string
+          learning_objectives?: string[] | null
+          sample_code?: string | null
+          title: string
+          use_case?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          difficulty_level?: string
+          id?: number
+          industry?: string | null
+          language?: string
+          learning_objectives?: string[] | null
+          sample_code?: string | null
+          title?: string
+          use_case?: string | null
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           amount: number | null
@@ -236,6 +308,36 @@ export type Database = {
           start_date?: string
           status?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_ai_feedback: {
+        Row: {
+          ai_model: string | null
+          created_at: string | null
+          feedback_text: string
+          feedback_type: string
+          id: number
+          lesson_id: number
+          user_id: string
+        }
+        Insert: {
+          ai_model?: string | null
+          created_at?: string | null
+          feedback_text: string
+          feedback_type: string
+          id?: number
+          lesson_id: number
+          user_id: string
+        }
+        Update: {
+          ai_model?: string | null
+          created_at?: string | null
+          feedback_text?: string
+          feedback_type?: string
+          id?: number
+          lesson_id?: number
           user_id?: string
         }
         Relationships: []
