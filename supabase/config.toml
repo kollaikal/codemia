@@ -1,1 +1,7 @@
 project_id = "wcpcfqqdaeaifnaylidg"
+
+[functions.ai-coding-tutor]
+verify_jwt = false
+
+[functions.ai-feedback-poll]
+verify_jwt = false

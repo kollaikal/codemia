@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Play, Save, Download, Cpu, Database, BarChart3, Globe } from 'lucide-react';
 import CodeEditor from './CodeEditor';
 import OutputTerminal from './OutputTerminal';
+import AIFeedbackIntegration from '@/components/enhanced/AIFeedbackIntegration';
 
 interface IDEEnvironmentProps {
   language: 'python' | 'sql' | 'r' | 'typescript';
@@ -147,6 +148,12 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
                 hasError={hasError}
                 language={language === 'r' ? 'python' : language === 'typescript' ? 'python' : language}
                 height="400px"
+              />
+              
+              <AIFeedbackIntegration
+                code={code}
+                language={language}
+                lessonId={lesson?.id}
               />
               
               {lesson && (
