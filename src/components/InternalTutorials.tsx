@@ -8,7 +8,7 @@ interface InternalTutorial {
   id: string;
   title: string;
   description: string;
-  language: 'python' | 'sql' | 'r' | 'typescript';
+  language: 'python' | 'typescript' | 'c' | 'cpp' | 'dsa' | 'systemDesign';
   level: 'beginner' | 'intermediate' | 'advanced';
   duration: string;
   realWorldExample: string;
@@ -56,9 +56,11 @@ const internalTutorials: InternalTutorial[] = [
 const getLanguageIcon = (language: string) => {
   switch (language) {
     case 'python': return <Code className="h-5 w-5 text-blue-500" />;
-    case 'sql': return <BookOpen className="h-5 w-5 text-orange-500" />;
-    case 'r': return <Zap className="h-5 w-5 text-purple-500" />;
     case 'typescript': return <Code className="h-5 w-5 text-cyan-500" />;
+    case 'c': return <Code className="h-5 w-5 text-gray-600" />;
+    case 'cpp': return <Code className="h-5 w-5 text-blue-700" />;
+    case 'dsa': return <BookOpen className="h-5 w-5 text-green-600" />;
+    case 'systemDesign': return <Zap className="h-5 w-5 text-purple-600" />;
     default: return <Code className="h-5 w-5" />;
   }
 };

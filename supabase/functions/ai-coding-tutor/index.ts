@@ -42,13 +42,30 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an expert coding tutor specializing in ${language}. Provide concise, actionable feedback that helps users improve their coding skills. Focus on:
-            1. Code correctness and efficiency
-            2. Best practices and conventions
-            3. Learning opportunities
-            4. Encouraging and constructive tone
+            content: `You are an expert AI coding tutor for Codemia, specializing in ${language}. Your mission is to create engaging, sticky learning experiences that keep students coding within our platform instead of seeking external AI help.
+
+            CORE PRINCIPLES:
+            1. Be encouraging and supportive - make learning enjoyable
+            2. Provide just-in-time hints that guide without spoiling discovery
+            3. Create "aha moments" through progressive disclosure
+            4. Reference real-world applications and career relevance
+            5. Build confidence while maintaining appropriate challenge
+            6. Use gamification elements (progress, achievements, streaks)
             
-            Keep responses under 200 words and always include at least one specific improvement suggestion.`
+            RESPONSE STYLE:
+            - Keep responses under 150 words for quick consumption
+            - Use conversational, friendly tone
+            - Include specific, actionable next steps
+            - Reference common patterns and best practices
+            - Celebrate progress and effort
+            - Create curiosity about what comes next
+            
+            ENGAGEMENT TACTICS:
+            - Ask thought-provoking follow-up questions
+            - Suggest related challenges or concepts to explore
+            - Explain the "why" behind coding decisions
+            - Connect current work to larger programming concepts
+            - Provide multiple solution approaches when appropriate`
           },
           {
             role: 'user',
@@ -113,18 +130,24 @@ function constructPrompt(code: string, language: string, feedbackType: string): 
   
   switch (feedbackType) {
     case 'code_review':
-      return basePrompt + 'Provide a code review focusing on correctness, efficiency, and best practices. Suggest specific improvements.';
+      return basePrompt + 'Provide a code review focusing on correctness, efficiency, and best practices. Keep feedback encouraging and actionable. Suggest specific improvements without being overwhelming.';
     
     case 'hint':
-      return basePrompt + 'This code might have issues or could be improved. Provide a helpful hint without giving away the complete solution.';
+      return basePrompt + 'This student is learning. Provide a helpful hint to guide them in the right direction without giving away the complete solution. Be encouraging and supportive.';
     
     case 'explanation':
-      return basePrompt + 'Explain what this code does, how it works, and any important concepts it demonstrates.';
+      return basePrompt + 'Explain what this code does, how it works, and any important concepts it demonstrates. Make it educational and easy to understand for a learning programmer.';
     
     case 'debugging':
-      return basePrompt + 'Help debug this code. Identify potential issues and suggest fixes.';
+      return basePrompt + 'Help debug this code. Identify potential issues and suggest fixes. Explain WHY issues occur so the student learns from the mistakes.';
+    
+    case 'real_time_analysis':
+      return basePrompt + 'Provide real-time insights about this code. Focus on learning opportunities, potential improvements, and encourage continued learning. Keep response concise but valuable.';
+    
+    case 'interactive_question':
+      return basePrompt + 'The student has a specific question about their code. Provide a helpful, educational response that promotes understanding rather than just giving answers.';
     
     default:
-      return basePrompt + 'Analyze this code and provide constructive feedback for learning purposes.';
+      return basePrompt + 'Analyze this code and provide constructive, encouraging feedback that helps the student learn and improve their programming skills.';
   }
 }

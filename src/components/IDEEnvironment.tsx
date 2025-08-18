@@ -6,9 +6,10 @@ import { Play, Save, Download, Cpu, Database, BarChart3, Globe } from 'lucide-re
 import CodeEditor from './CodeEditor';
 import OutputTerminal from './OutputTerminal';
 import AIFeedbackIntegration from '@/components/enhanced/AIFeedbackIntegration';
+import RealTimeTutor from '@/components/enhanced/RealTimeTutor';
 
 interface IDEEnvironmentProps {
-  language: 'python' | 'sql' | 'r' | 'typescript';
+  language: 'python' | 'typescript' | 'c' | 'cpp' | 'javascript';
   initialCode?: string;
   lesson?: any;
 }
@@ -31,23 +32,29 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
           placeholder: '# Python code editor\nprint("Hello, Python!")',
           features: ['Data Analysis', 'Machine Learning', 'Web Development', 'Automation']
         };
-      case 'sql':
-        return {
-          icon: <Database className="h-4 w-4" />,
-          placeholder: '-- SQL query editor\nSELECT * FROM users LIMIT 10;',
-          features: ['Database Queries', 'Data Manipulation', 'Analytics', 'Reporting']
-        };
-      case 'r':
-        return {
-          icon: <BarChart3 className="h-4 w-4" />,
-          placeholder: '# R programming environment\ndata <- c(1, 2, 3, 4, 5)\nmean(data)',
-          features: ['Statistical Analysis', 'Data Visualization', 'Research', 'Modeling']
-        };
       case 'typescript':
         return {
           icon: <Globe className="h-4 w-4" />,
           placeholder: '// TypeScript development\ninterface User {\n  name: string;\n  age: number;\n}\n\nconst user: User = { name: "Alice", age: 30 };',
           features: ['Web Applications', 'Type Safety', 'API Development', 'Frontend/Backend']
+        };
+      case 'c':
+        return {
+          icon: <Cpu className="h-4 w-4" />,
+          placeholder: '#include <stdio.h>\n\nint main() {\n    printf("Hello, C!");\n    return 0;\n}',
+          features: ['System Programming', 'Memory Management', 'Performance', 'Embedded Systems']
+        };
+      case 'cpp':
+        return {
+          icon: <Cpu className="h-4 w-4" />,
+          placeholder: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, C++!" << std::endl;\n    return 0;\n}',
+          features: ['OOP', 'Game Development', 'System Programming', 'Performance']
+        };
+      case 'javascript':
+        return {
+          icon: <Globe className="h-4 w-4" />,
+          placeholder: '// JavaScript development\nconst message = "Hello, JavaScript!";\nconsole.log(message);',
+          features: ['Web Development', 'Node.js', 'React', 'Full-Stack']
         };
       default:
         return {
@@ -75,12 +82,14 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
         } else {
           setOutput('Code executed successfully');
         }
-      } else if (language === 'sql') {
-        setOutput('Query executed: 3 rows returned');
-      } else if (language === 'r') {
-        setOutput('[1] 3.0');
       } else if (language === 'typescript') {
-        setOutput('Compiled successfully');
+        setOutput('TypeScript compiled successfully');
+      } else if (language === 'c') {
+        setOutput('C program compiled and executed');
+      } else if (language === 'cpp') {
+        setOutput('C++ program compiled and executed');
+      } else if (language === 'javascript') {
+        setOutput('JavaScript executed successfully');
       }
     } catch (error) {
       setHasError(true);
@@ -116,7 +125,7 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
             <TabsContent value="editor" className="space-y-4">
               <div className="relative">
                 <CodeEditor
-                  language={language === 'r' ? 'python' : language === 'typescript' ? 'python' : language}
+                  language={language === 'c' ? 'python' : language === 'cpp' ? 'python' : language}
                   code={code}
                   onChange={setCode}
                   placeholder={config.placeholder}
@@ -146,15 +155,23 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
                 output={output}
                 isRunning={isRunning}
                 hasError={hasError}
-                language={language === 'r' ? 'python' : language === 'typescript' ? 'python' : language}
+                language={language === 'c' ? 'python' : language === 'cpp' ? 'python' : language}
                 height="400px"
               />
               
-              <AIFeedbackIntegration
-                code={code}
-                language={language}
-                lessonId={lesson?.id}
-              />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <AIFeedbackIntegration
+                  code={code}
+                  language={language}
+                  lessonId={lesson?.id}
+                />
+                <RealTimeTutor
+                  code={code}
+                  language={language}
+                  lessonId={lesson?.id}
+                  onEngagementIncrease={() => console.log('User engaged!')}
+                />
+              </div>
               
               {lesson && (
                 <Card className="bg-muted/20">

@@ -211,7 +211,7 @@ const CustomCurriculum = () => {
   };
 
   const filteredTopics = availableTopics.filter(topic => 
-    (language === 'all' || (language === 'python' && topic.id.startsWith('py')) || (language === 'sql' && topic.id.startsWith('sql'))) &&
+    (language === 'all' || (language === 'python' && topic.id.startsWith('py'))) &&
     (level === 'all' || topic.level === level)
   );
 
@@ -271,7 +271,11 @@ const CustomCurriculum = () => {
                         <SelectLabel>Languages</SelectLabel>
                         <SelectItem value="all">All Languages</SelectItem>
                         <SelectItem value="python">Python</SelectItem>
-                        <SelectItem value="sql">SQL</SelectItem>
+                        <SelectItem value="typescript">TypeScript</SelectItem>
+                        <SelectItem value="c">C Programming</SelectItem>
+                        <SelectItem value="cpp">C++</SelectItem>
+                        <SelectItem value="dsa">Data Structures & Algorithms</SelectItem>
+                        <SelectItem value="systemDesign">System Design</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -334,7 +338,12 @@ const CustomCurriculum = () => {
                             {topic.level}
                           </Badge>
                           <Badge variant="outline" className="capitalize">
-                            {topic.id.startsWith('py') ? 'Python' : 'SQL'}
+                            {topic.id.startsWith('py') ? 'Python' : 
+                             topic.id.startsWith('ts') ? 'TypeScript' :
+                             topic.id.startsWith('c_') ? 'C' :
+                             topic.id.startsWith('cpp') ? 'C++' :
+                             topic.id.startsWith('dsa') ? 'DSA' :
+                             topic.id.startsWith('sys') ? 'System Design' : 'General'}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">{topic.description}</p>

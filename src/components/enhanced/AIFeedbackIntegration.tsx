@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface AIFeedbackIntegrationProps {
   code: string;
-  language: 'python' | 'sql' | 'r' | 'typescript';
+  language: 'python' | 'typescript' | 'c' | 'cpp' | 'javascript';
   lessonId?: number;
 }
 

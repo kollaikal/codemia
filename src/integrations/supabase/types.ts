@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_learning_analytics: {
+        Row: {
+          id: number
+          last_updated: string | null
+          learning_pattern: Json | null
+          recommended_focus: string[] | null
+          strong_areas: string[] | null
+          study_session_duration: unknown | null
+          user_id: string
+          weak_areas: string[] | null
+        }
+        Insert: {
+          id?: number
+          last_updated?: string | null
+          learning_pattern?: Json | null
+          recommended_focus?: string[] | null
+          strong_areas?: string[] | null
+          study_session_duration?: unknown | null
+          user_id: string
+          weak_areas?: string[] | null
+        }
+        Update: {
+          id?: number
+          last_updated?: string | null
+          learning_pattern?: Json | null
+          recommended_focus?: string[] | null
+          strong_areas?: string[] | null
+          study_session_duration?: unknown | null
+          user_id?: string
+          weak_areas?: string[] | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -62,6 +95,51 @@ export type Database = {
         }
         Relationships: []
       }
+      coding_challenges: {
+        Row: {
+          created_at: string | null
+          description: string
+          difficulty: string
+          hints: Json | null
+          id: number
+          language: string
+          related_concepts: string[] | null
+          solution_code: string | null
+          starter_code: string | null
+          test_cases: Json
+          title: string
+          topic_tags: string[] | null
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          difficulty: string
+          hints?: Json | null
+          id?: number
+          language: string
+          related_concepts?: string[] | null
+          solution_code?: string | null
+          starter_code?: string | null
+          test_cases: Json
+          title: string
+          topic_tags?: string[] | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          difficulty?: string
+          hints?: Json | null
+          id?: number
+          language?: string
+          related_concepts?: string[] | null
+          solution_code?: string | null
+          starter_code?: string | null
+          test_cases?: Json
+          title?: string
+          topic_tags?: string[] | null
+        }
+        Relationships: []
+      }
       curriculum_paths: {
         Row: {
           created_at: string | null
@@ -89,6 +167,45 @@ export type Database = {
           lessons_order?: number[] | null
           level?: string
           path_name?: string
+        }
+        Relationships: []
+      }
+      learning_paths: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          difficulty_level: string
+          estimated_hours: number | null
+          id: number
+          language: string
+          lesson_order: number[] | null
+          prerequisite_paths: number[] | null
+          title: string
+          topic_category: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          difficulty_level: string
+          estimated_hours?: number | null
+          id?: number
+          language: string
+          lesson_order?: number[] | null
+          prerequisite_paths?: number[] | null
+          title: string
+          topic_category: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          difficulty_level?: string
+          estimated_hours?: number | null
+          id?: number
+          language?: string
+          lesson_order?: number[] | null
+          prerequisite_paths?: number[] | null
+          title?: string
+          topic_category?: string
         }
         Relationships: []
       }
@@ -315,28 +432,40 @@ export type Database = {
       user_ai_feedback: {
         Row: {
           ai_model: string | null
+          code_snapshot: string | null
+          concept_mastery: Json | null
           created_at: string | null
           feedback_text: string
           feedback_type: string
+          follow_up_questions: string[] | null
           id: number
+          improvement_suggestions: Json | null
           lesson_id: number
           user_id: string
         }
         Insert: {
           ai_model?: string | null
+          code_snapshot?: string | null
+          concept_mastery?: Json | null
           created_at?: string | null
           feedback_text: string
           feedback_type: string
+          follow_up_questions?: string[] | null
           id?: number
+          improvement_suggestions?: Json | null
           lesson_id: number
           user_id: string
         }
         Update: {
           ai_model?: string | null
+          code_snapshot?: string | null
+          concept_mastery?: Json | null
           created_at?: string | null
           feedback_text?: string
           feedback_type?: string
+          follow_up_questions?: string[] | null
           id?: number
+          improvement_suggestions?: Json | null
           lesson_id?: number
           user_id?: string
         }
@@ -379,6 +508,59 @@ export type Database = {
             columns: ["lesson_id"]
             isOneToOne: false
             referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_progress: {
+        Row: {
+          ai_interactions: number | null
+          completion_time: unknown | null
+          created_at: string | null
+          current_code: string | null
+          hints_used: number | null
+          id: number
+          last_active: string | null
+          lesson_id: number
+          mastery_level: number | null
+          path_id: number | null
+          struggle_points: Json | null
+          user_id: string
+        }
+        Insert: {
+          ai_interactions?: number | null
+          completion_time?: unknown | null
+          created_at?: string | null
+          current_code?: string | null
+          hints_used?: number | null
+          id?: number
+          last_active?: string | null
+          lesson_id: number
+          mastery_level?: number | null
+          path_id?: number | null
+          struggle_points?: Json | null
+          user_id: string
+        }
+        Update: {
+          ai_interactions?: number | null
+          completion_time?: unknown | null
+          created_at?: string | null
+          current_code?: string | null
+          hints_used?: number | null
+          id?: number
+          last_active?: string | null
+          lesson_id?: number
+          mastery_level?: number | null
+          path_id?: number | null
+          struggle_points?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_progress_path_id_fkey"
+            columns: ["path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
             referencedColumns: ["id"]
           },
         ]
