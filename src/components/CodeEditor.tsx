@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Play, Sparkles, BookOpen, Code as CodeIcon, Info } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface CodeEditorProps {
   language: "python" | "typescript" | "c" | "cpp" | "javascript";
@@ -29,13 +30,17 @@ const CodeEditor = ({
   readOnly = false,
   premium = false,
   onRun,
-  autoRun = false
+  autoRun = false,
+  inlineAI = false
 }: CodeEditorProps) => {
   const { user } = useAuth();
   const [value, setValue] = useState(defaultValue || code);
   const [lastRunValue, setLastRunValue] = useState(defaultValue || code);
   const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
   const [showHints, setShowHints] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState("");
+  const [showAiSuggestion, setShowAiSuggestion] = useState(false);
+  const [cursorPosition, setCursorPosition] = useState(0);
 
   useEffect(() => {
     setValue(defaultValue || code);
@@ -53,22 +58,82 @@ const CodeEditor = ({
       
       setTypingTimeout(timeout);
     }
+
+    // AI suggestion functionality: Get AI suggestions after user stops typing for 800ms
+    if (inlineAI && user && value && value !== lastRunValue) {
+      if (typingTimeout) clearTimeout(typingTimeout);
+      
+      const aiTimeout = setTimeout(() => {
+        getAiSuggestion(value, cursorPosition);
+      }, 800);
+      
+      setTypingTimeout(aiTimeout);
+    }
     
     return () => {
       if (typingTimeout) clearTimeout(typingTimeout);
     };
-  }, [value, autoRun, onRun, lastRunValue]);
+  }, [value, autoRun, onRun, lastRunValue, inlineAI, user, cursorPosition]);
+
+  // AI Suggestion functionality
+  const getAiSuggestion = async (currentCode: string, cursor: number) => {
+    if (!user || !inlineAI) return;
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-inline-assistant', {
+        body: {
+          code: currentCode,
+          language,
+          cursorPosition: cursor
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.suggestion && data.suggestion.length > 0) {
+        setAiSuggestion(data.suggestion);
+        setShowAiSuggestion(true);
+      }
+    } catch (error) {
+      console.error('AI suggestion error:', error);
+    }
+  };
+
+  // Handle cursor position tracking
+  const handleTextareaClick = (e: React.MouseEvent<HTMLTextAreaElement>) => {
+    const textarea = e.currentTarget;
+    setCursorPosition(textarea.selectionStart);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     // Check if user is logged in before allowing changes
     if (!user && !readOnly) return;
     
     const newValue = e.target.value;
+    const cursor = e.currentTarget.selectionStart;
     setValue(newValue);
     onChange(newValue);
+    setCursorPosition(cursor);
+    setShowAiSuggestion(false); // Hide suggestion when typing
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Accept AI suggestion with Tab
+    if (e.key === 'Tab' && showAiSuggestion) {
+      e.preventDefault();
+      const newValue = value + aiSuggestion;
+      setValue(newValue);
+      onChange(newValue);
+      setShowAiSuggestion(false);
+      return;
+    }
+    
+    // Dismiss AI suggestion with Escape
+    if (e.key === 'Escape' && showAiSuggestion) {
+      setShowAiSuggestion(false);
+      return;
+    }
+    
     // Handle tab key to insert spaces instead of changing focus
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -157,25 +222,47 @@ const CodeEditor = ({
             </Button>
           </div>
         </div>
-        <Textarea
-          value={value}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          className="font-mono text-sm resize-none p-4 pt-10 rounded-md focus-visible:ring-1 focus-visible:ring-primary min-h-[150px]"
-          style={{ height }}
-          placeholder={placeholder || defaultPlaceholder}
-          readOnly={readOnly}
-        />
+        <div className="relative">
+          <Textarea
+            value={value}
+            onChange={handleChange}
+            onClick={handleTextareaClick}
+            onKeyDown={handleKeyDown}
+            className="font-mono text-sm resize-none p-4 pt-10 rounded-md focus-visible:ring-1 focus-visible:ring-primary min-h-[150px]"
+            style={{ height }}
+            placeholder={placeholder || defaultPlaceholder}
+            readOnly={readOnly}
+          />
+          {showAiSuggestion && aiSuggestion && (
+            <div 
+              className="absolute pointer-events-none font-mono text-sm text-muted-foreground/50 whitespace-pre-wrap"
+              style={{
+                top: '40px',
+                left: '16px',
+                right: '16px',
+                zIndex: 1
+              }}
+            >
+              {value}
+              <span className="bg-muted/30 px-1 rounded">{aiSuggestion}</span>
+            </div>
+          )}
+        </div>
       </div>
       
       {showHints && renderHints()}
       
       {onRun && (
         <div className="flex justify-between items-center">
-          <div className="text-xs text-muted-foreground">
+          <div className="flex gap-2 text-xs text-muted-foreground">
             <span className="bg-muted px-2 py-1 rounded-full inline-flex items-center">
               <BookOpen className="h-3 w-3 mr-1" /> Tip: Ctrl+Enter to run
             </span>
+            {inlineAI && (
+              <span className="bg-muted px-2 py-1 rounded-full inline-flex items-center">
+                <Sparkles className="h-3 w-3 mr-1" /> Tab to accept AI suggestions
+              </span>
+            )}
           </div>
           <Button 
             onClick={handleRunClick} 
@@ -183,7 +270,7 @@ const CodeEditor = ({
             className="gap-1"
           >
             <Play className="h-4 w-4" /> 
-            Run {language === "python" ? "Code" : "Query"}
+            Run Code
           </Button>
         </div>
       )}

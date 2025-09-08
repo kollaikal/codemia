@@ -131,6 +131,7 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
                   placeholder={config.placeholder}
                   height="400px"
                   onRun={handleRunCode}
+                  inlineAI={true}
                 />
               </div>
               
@@ -155,7 +156,7 @@ const IDEEnvironment: React.FC<IDEEnvironmentProps> = ({
                 output={output}
                 isRunning={isRunning}
                 hasError={hasError}
-                language={language === 'c' ? 'python' : language === 'cpp' ? 'python' : language}
+                language={language}
                 height="400px"
               />
               

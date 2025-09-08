@@ -28,8 +28,8 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
     const diffParam = params.get('difficulty');
     const idParam = params.get('challengeId');
     
-    if (langParam && (langParam === 'python' || langParam === 'sql')) {
-      setInitialLanguage(langParam as "python" | "sql");
+    if (langParam && (langParam === 'python' || langParam === 'typescript' || langParam === 'c' || langParam === 'cpp' || langParam === 'javascript')) {
+      setInitialLanguage(langParam as "python" | "typescript" | "c" | "cpp" | "javascript");
     }
     
     if (diffParam && (diffParam === 'easy' || diffParam === 'medium' || diffParam === 'hard')) {
@@ -42,7 +42,7 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   }, [location]);
 
   // Initial state for language and difficulty
-  const [initialLanguage, setInitialLanguage] = useState<"python" | "sql">("python");
+  const [initialLanguage, setInitialLanguage] = useState<"python" | "typescript" | "c" | "cpp" | "javascript">("python");
   const [initialDifficulty, setInitialDifficulty] = useState<"easy" | "medium" | "hard">("easy");
 
   // Use our custom hooks
@@ -77,7 +77,7 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
   });
 
   // Update URL when language or difficulty changes
-  const handleLanguageChange = (value: "python" | "sql") => {
+  const handleLanguageChange = (value: "python" | "typescript" | "c" | "cpp" | "javascript") => {
     console.log(`Practice component: Language changed to ${value}`);
     const params = new URLSearchParams(location.search);
     params.set('language', value);

@@ -11,7 +11,7 @@ export interface Challenge {
   title: string;
   description: string;
   difficulty: "easy" | "medium" | "hard";
-  language: "python" | "sql";
+  language: "python" | "typescript" | "c" | "cpp" | "javascript";
   category?: string;
   initialCode: string;
   testCases: TestCase[];

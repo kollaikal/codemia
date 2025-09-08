@@ -8,7 +8,7 @@ interface OutputTerminalProps {
   error?: boolean;
   height?: string;
   errorType?: "runtime" | "syntax" | "type" | "general" | "sql";
-  language?: "python" | "sql";
+  language?: "python" | "typescript" | "c" | "cpp" | "javascript";
   hasError?: boolean;
 }
 
@@ -49,46 +49,6 @@ const OutputTerminal = ({
   };
 
   const getOutputDisplay = () => {
-    if (language === "sql" && !isError && output) {
-      try {
-        // Try to parse output as JSON for SQL table results
-        const results = JSON.parse(output);
-        if (Array.isArray(results) && results.length > 0) {
-          return (
-            <div className="overflow-x-auto">
-              <table className="min-w-full bg-gray-800 text-white border border-gray-700">
-                <thead>
-                  <tr>
-                    {Object.keys(results[0]).map((key) => (
-                      <th key={key} className="px-4 py-2 border-b border-gray-700 text-left">{key}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.map((row, rowIndex) => (
-                    <tr key={rowIndex} className={rowIndex % 2 === 0 ? "bg-gray-900" : "bg-gray-800"}>
-                      {Object.values(row).map((value: any, cellIndex) => (
-                        <td key={cellIndex} className="px-4 py-2 border-b border-gray-700">
-                          {value === null ? 'NULL' : String(value)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          );
-        }
-      } catch (e) {
-        // If not valid JSON, display as text
-        return (
-          <pre className={`whitespace-pre-wrap text-green-500`}>
-            {output}
-          </pre>
-        );
-      }
-    }
-
     return (
       <pre className={`whitespace-pre-wrap ${isError ? "text-red-500" : "text-green-500"}`}>
         {isError ? formatErrorOutput() : output}
@@ -110,9 +70,7 @@ const OutputTerminal = ({
         getOutputDisplay()
       ) : (
         <div className="text-muted-foreground italic">
-          {language === "sql" 
-            ? "SQL query results will appear here" 
-            : "Output will appear here after running your code"}
+          Output will appear here after running your code
         </div>
       )}
     </div>

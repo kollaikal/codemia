@@ -11,11 +11,11 @@ export interface ChallengeStats {
 }
 
 export const useChallenge = (
-  initialLanguage: "python" | "sql",
+  initialLanguage: "python" | "typescript" | "c" | "cpp" | "javascript",
   initialDifficulty: "easy" | "medium" | "hard",
   challengeId: string | null
 ) => {
-  const [language, setLanguage] = useState<"python" | "sql">(initialLanguage);
+  const [language, setLanguage] = useState<"python" | "typescript" | "c" | "cpp" | "javascript">(initialLanguage);
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">(initialDifficulty);
   const [currentChallenge, setCurrentChallenge] = useState<any>(null);
   const [code, setCode] = useState("");

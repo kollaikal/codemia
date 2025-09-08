@@ -7,9 +7,9 @@ import Logo from "@/components/Logo";
 import { Badge } from "@/components/ui/badge";
 
 interface ChallengeSettingsProps {
-  language: "python" | "sql";
+  language: "python" | "typescript" | "c" | "cpp" | "javascript";
   difficulty: "easy" | "medium" | "hard";
-  onLanguageChange: (value: "python" | "sql") => void;
+  onLanguageChange: (value: "python" | "typescript" | "c" | "cpp" | "javascript") => void;
   onDifficultyChange: (value: "easy" | "medium" | "hard") => void;
 }
 
@@ -20,7 +20,7 @@ const ChallengeSettings = ({
   onDifficultyChange,
 }: ChallengeSettingsProps) => {
   // Log when settings change
-  const handleLanguageChange = (value: "python" | "sql") => {
+  const handleLanguageChange = (value: "python" | "typescript" | "c" | "cpp" | "javascript") => {
     console.log(`Changing language to: ${value}`);
     onLanguageChange(value);
   };
@@ -44,15 +44,19 @@ const ChallengeSettings = ({
       <CardContent className="space-y-5">
         <div className="space-y-3">
           <label className="text-sm font-medium">Programming Language</label>
-          <Tabs defaultValue={language} onValueChange={(value) => handleLanguageChange(value as "python" | "sql")} className="w-full">
-            <TabsList className="grid grid-cols-2 w-full">
+          <Tabs defaultValue={language} onValueChange={(value) => handleLanguageChange(value as "python" | "typescript" | "c" | "cpp" | "javascript")} className="w-full">
+            <TabsList className="grid grid-cols-3 w-full">
               <TabsTrigger value="python" className="flex items-center gap-1 transition-all">
                 <Code className="h-4 w-4" />
                 Python
               </TabsTrigger>
-              <TabsTrigger value="sql" className="flex items-center gap-1 transition-all">
-                <Database className="h-4 w-4" />
-                SQL
+              <TabsTrigger value="typescript" className="flex items-center gap-1 transition-all">
+                <Code className="h-4 w-4" />
+                TypeScript
+              </TabsTrigger>
+              <TabsTrigger value="javascript" className="flex items-center gap-1 transition-all">
+                <Code className="h-4 w-4" />
+                JavaScript
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -94,9 +98,7 @@ const ChallengeSettings = ({
           <div className="rounded-md bg-muted p-3">
             <div className="text-xs font-medium mb-2">Tip of the Day:</div>
             <p className="text-xs text-muted-foreground">
-              {language === "python" 
-                ? "Use list comprehensions for cleaner and more efficient Python code!" 
-                : "Use JOINs to combine data from multiple tables in SQL queries."}
+              Use modern language features and best practices for cleaner code!
             </p>
           </div>
         </div>

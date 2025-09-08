@@ -27,7 +27,7 @@ interface ChallengeCardProps {
     database?: string;
   };
   difficulty: "easy" | "medium" | "hard";
-  language: "python" | "sql";
+  language: "python" | "typescript" | "c" | "cpp" | "javascript";
   code: string;
   onCodeChange: (code: string) => void;
   onRun?: () => void;
@@ -159,9 +159,8 @@ const ChallengeCard = ({
           premium={false}
           onRun={onRun}
           autoRun={false}
-          placeholder={language === "python" 
-            ? "# Write your Python solution here" 
-            : "-- Write your SQL query here"}
+          inlineAI={true}
+          placeholder={`# Write your ${language} solution here`}
         />
       </CardContent>
     </Card>

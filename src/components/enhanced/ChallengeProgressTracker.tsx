@@ -73,7 +73,13 @@ const ChallengeProgressTracker: React.FC<ChallengeProgressTrackerProps> = ({
       const { data, error } = await query.order('difficulty').limit(20);
 
       if (error) throw error;
-      setChallenges(data || []);
+      setChallenges(data?.map(challenge => ({
+        ...challenge,
+        difficulty: challenge.difficulty as "easy" | "medium" | "hard",
+        hints: Array.isArray(challenge.hints) ? challenge.hints.map(String) : 
+               typeof challenge.hints === 'string' ? [challenge.hints] : 
+               challenge.hints ? Object.values(challenge.hints as any).filter(h => typeof h === 'string').map(String) : []
+      })) || []);
     } catch (error) {
       console.error('Error loading challenges:', error);
     }

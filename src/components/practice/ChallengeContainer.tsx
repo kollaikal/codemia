@@ -10,7 +10,7 @@ import AIFeedback from "./AIFeedback";
 import OutputCard from "./OutputCard";
 
 interface ChallengeContainerProps {
-  language: "python" | "sql";
+  language: "python" | "typescript" | "c" | "cpp" | "javascript";
   difficulty: "easy" | "medium" | "hard";
   currentChallenge: any;
   code: string;
@@ -18,7 +18,7 @@ interface ChallengeContainerProps {
   output: string;
   hasError: boolean;
   challengeCompleted?: boolean; // Added optional prop
-  onLanguageChange: (language: "python" | "sql") => void;
+  onLanguageChange: (language: "python" | "typescript" | "c" | "cpp" | "javascript") => void;
   onDifficultyChange: (difficulty: "easy" | "medium" | "hard") => void;
   onCodeChange: (code: string) => void;
   onRunCode: () => void;
@@ -86,6 +86,7 @@ const ChallengeContainer = ({
                   code={code}
                   onChange={onCodeChange}
                   height="350px"
+                  inlineAI={true}
                 />
 
                 <Button

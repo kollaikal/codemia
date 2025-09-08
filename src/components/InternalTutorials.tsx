@@ -25,31 +25,49 @@ const internalTutorials: InternalTutorial[] = [
     realWorldExample: 'Build a data processing script for e-commerce analytics'
   },
   {
-    id: 'sql-mastery',
-    title: 'SQL Database Operations',
-    description: 'Learn SQL through interactive database challenges with instant AI guidance.',
-    language: 'sql',
-    level: 'intermediate',
-    duration: '1.5 hours',
-    realWorldExample: 'Design queries for a customer relationship management system'
-  },
-  {
-    id: 'r-analytics',
-    title: 'R for Data Science',
-    description: 'Explore statistical computing and data visualization with R programming.',
-    language: 'r',
-    level: 'beginner',
-    duration: '3 hours',
-    realWorldExample: 'Analyze marketing campaign performance data'
-  },
-  {
     id: 'typescript-development',
     title: 'TypeScript Development',
     description: 'Build type-safe applications with modern TypeScript techniques.',
     language: 'typescript',
     level: 'intermediate',
     duration: '2.5 hours',
-    realWorldExample: 'Create a scalable web application API'
+    realWorldExample: 'Create a scalable web application with type safety'
+  },
+  {
+    id: 'c-programming',
+    title: 'C Programming Mastery',
+    description: 'Learn system programming and memory management with C.',
+    language: 'c',
+    level: 'intermediate',
+    duration: '3 hours',
+    realWorldExample: 'Build a file system utility'
+  },
+  {
+    id: 'cpp-development',
+    title: 'C++ Object-Oriented Programming',
+    description: 'Master object-oriented programming with modern C++.',
+    language: 'cpp',
+    level: 'advanced',
+    duration: '4 hours',
+    realWorldExample: 'Create a game engine architecture'
+  },
+  {
+    id: 'dsa-mastery',
+    title: 'Data Structures & Algorithms',
+    description: 'Master algorithmic thinking and problem-solving techniques.',
+    language: 'dsa',
+    level: 'intermediate',
+    duration: '5 hours',
+    realWorldExample: 'Optimize a search and recommendation system'
+  },
+  {
+    id: 'system-design',
+    title: 'System Design Principles',
+    description: 'Learn to design scalable and resilient distributed systems.',
+    language: 'systemDesign',
+    level: 'advanced',
+    duration: '3 hours',
+    realWorldExample: 'Design a social media platform architecture'
   }
 ];
 
