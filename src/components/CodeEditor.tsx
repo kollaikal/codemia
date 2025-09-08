@@ -6,8 +6,8 @@ import { Play, Sparkles, BookOpen, Code as CodeIcon, Info } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface CodeEditorProps {
-  language: "python" | "sql";
-  defaultValue?: string; // Add defaultValue prop
+  language: "python" | "typescript" | "c" | "cpp" | "javascript";
+  defaultValue?: string;
   code?: string;
   onChange?: (code: string) => void;
   placeholder?: string;
@@ -16,6 +16,7 @@ interface CodeEditorProps {
   premium?: boolean;
   onRun?: () => void;
   autoRun?: boolean;
+  inlineAI?: boolean;
 }
 
 const CodeEditor = ({ 
