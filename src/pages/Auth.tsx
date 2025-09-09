@@ -73,53 +73,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     checkSession();
   }, []);
 
-  // Listen for auth state changes
-  useEffect(() => {
-    console.log("Setting up auth listener");
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state changed:", event);
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session) {
-        console.log("User signed in:", session.user.id);
-        // Store user info in localStorage for easy access
-        setTimeout(async () => {
-          try {
-            const { data: { user } } = await supabase.auth.getUser();
-            
-            // Get user profile from database to check subscription status
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('subscription_status')
-              .eq('id', user?.id)
-              .maybeSingle();
-            
-            // Get user metadata or set defaults
-            const userData = {
-              id: user?.id,
-              name: user?.user_metadata?.username || user?.user_metadata?.name || user?.user_metadata?.full_name || name || "Student",
-              email: user?.email || email,
-              subscription: profileData?.subscription_status || "free"
-            };
-            
-            // Save to localStorage
-            localStorage.setItem("codemia_user", JSON.stringify(userData));
-            
-            // Handle successful login
-            handleSuccessfulAuth();
-          } catch (error) {
-            console.error("Error setting user data:", error);
-            handleSuccessfulAuth(); // Still redirect even if there's an error
-          }
-        }, 0);
-      }
-    });
-    
-    return () => {
-      // Clean up subscription
-      if (authListener && authListener.subscription) {
-        authListener.subscription.unsubscribe();
-      }
-    };
-  }, []);
+  // Auth state is handled by AuthContext - no duplicate listeners needed
 
   const handleSuccessfulAuth = () => {
     console.log("Handling successful auth");
@@ -202,12 +156,11 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
     setOauthError("");
     try {
       console.log(`Attempting to sign in with ${provider}`);
-      const redirectPath = getRedirectPath();
       
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/dashboard?redirect=${encodeURIComponent(redirectPath)}`,
+          redirectTo: `${window.location.origin}/dashboard`,
           queryParams: {
             access_type: 'offline',
             prompt: 'consent'
@@ -219,7 +172,7 @@ const Auth = ({ toggleDarkMode, isDarkMode, type }: AuthProps) => {
         throw error;
       }
       
-      // The redirect will happen automatically
+      // The redirect will happen automatically via AuthContext
     } catch (error: any) {
       console.error(`${provider} login error:`, error);
       setOauthError(error.message || `Failed to authenticate with ${provider}.`);

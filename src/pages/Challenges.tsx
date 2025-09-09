@@ -83,7 +83,7 @@ const Challenges = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   
   const generateChallenge = (type: string): ChallengeMeta => {
     const challenge = getRandomChallenge(
-      Math.random() > 0.5 ? "python" : "sql", 
+      "python", // Only Python challenges supported now
       ["easy", "medium", "hard"][Math.floor(Math.random() * 3)] as "easy" | "medium" | "hard",
       true
     );

@@ -169,136 +169,16 @@ const pythonChallenges: Challenge[] = [
   }
 ];
 
-const sqlChallenges: Challenge[] = [
-  {
-    id: uniqueId(),
-    title: "Basic SELECT Query",
-    description: "Write a SQL query to select all employees from the 'employees' table who earn more than $50,000 per year.",
-    difficulty: "easy",
-    language: "sql",
-    category: "Basic Queries",
-    database: "company_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "employees table with columns: id, name, salary", 
-        expectedOutput: "All employees with salary > 50000" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 10,
-    exampleInput: "employees table with columns: id, name, salary",
-    exampleOutput: "SELECT * FROM employees WHERE salary > 50000;"
-  },
-  {
-    id: uniqueId(),
-    title: "ORDER BY Clause",
-    description: "Write a SQL query to select all products from the 'products' table and sort them by price in descending order.",
-    difficulty: "easy",
-    language: "sql",
-    category: "Sorting",
-    database: "store_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "products table with columns: id, name, price, category", 
-        expectedOutput: "All products sorted by price in descending order" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 10,
-    exampleInput: "products table with columns: id, name, price, category",
-    exampleOutput: "SELECT * FROM products ORDER BY price DESC;"
-  },
-  {
-    id: uniqueId(),
-    title: "JOIN Operation",
-    description: "Write a SQL query to join the 'orders' and 'customers' tables to find all orders with customer information. Match orders.customer_id with customers.id.",
-    difficulty: "medium",
-    language: "sql",
-    category: "Joins",
-    database: "store_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "orders table (id, customer_id, order_date, total) and customers table (id, name, email)", 
-        expectedOutput: "Joined results with order and customer information" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 25,
-    exampleInput: "orders table (id, customer_id, order_date, total) and customers table (id, name, email)",
-    exampleOutput: "SELECT o.*, c.name, c.email FROM orders o JOIN customers c ON o.customer_id = c.id;"
-  },
-  {
-    id: uniqueId(),
-    title: "GROUP BY with Aggregation",
-    description: "Write a SQL query to find the average order value per product category from the 'orders' table, showing only categories with more than 5 orders.",
-    difficulty: "medium",
-    language: "sql",
-    category: "Aggregation",
-    database: "store_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "orders table with columns: id, category, order_value", 
-        expectedOutput: "Average order value by category for categories with >5 orders" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 25,
-    exampleInput: "orders table with columns: id, category, order_value",
-    exampleOutput: "SELECT category, AVG(order_value) as average_value FROM orders GROUP BY category HAVING COUNT(*) > 5;"
-  },
-  {
-    id: uniqueId(),
-    title: "Subqueries",
-    description: "Write a SQL query to find all employees who earn more than the average salary using a subquery.",
-    difficulty: "hard",
-    language: "sql",
-    category: "Subqueries",
-    database: "company_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "employees table with columns: id, name, salary, department", 
-        expectedOutput: "Employees with salary > average salary" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 50,
-    exampleInput: "employees table with columns: id, name, salary, department",
-    exampleOutput: "SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);"
-  },
-  {
-    id: uniqueId(),
-    title: "Window Functions",
-    description: "Write a SQL query to rank employees within each department based on their salary using window functions.",
-    difficulty: "hard",
-    language: "sql",
-    category: "Window Functions",
-    database: "company_db",
-    initialCode: "-- Write your SQL query here\n",
-    testCases: [
-      { 
-        input: "employees table with columns: id, name, salary, department", 
-        expectedOutput: "Employee rankings within each department" 
-      }
-    ],
-    isPremium: false,
-    xpReward: 50,
-    exampleInput: "employees table with columns: id, name, salary, department",
-    exampleOutput: "SELECT name, department, salary, RANK() OVER (PARTITION BY department ORDER BY salary DESC) as rank FROM employees;"
-  }
-];
+// SQL challenges removed - system now focuses on programming languages
+const sqlChallenges: Challenge[] = [];
 
 // Generate more challenges by combining templates with variations
 export const getRandomChallenge = (
-  language: "python" | "sql", 
+  language: "python" | "typescript" | "c" | "cpp" | "javascript", 
   difficulty: "easy" | "medium" | "hard", 
   includesPremium: boolean = false
 ): Challenge => {
-  const challengePool = language === "python" ? pythonChallenges : sqlChallenges;
+  const challengePool = pythonChallenges; // Only Python challenges for now
   
   // Filter challenges by difficulty
   const filteredChallenges = challengePool.filter(c => 
@@ -328,7 +208,7 @@ export const getChallengeStats = (isPremium: boolean): {
   freeCount: number; 
   premiumCount: number; 
 } => {
-  const allChallenges = [...pythonChallenges, ...sqlChallenges];
+  const allChallenges = pythonChallenges; // Only Python challenges for now
   const freeCount = allChallenges.filter(c => !c.isPremium).length;
   const premiumCount = allChallenges.filter(c => c.isPremium).length;
   

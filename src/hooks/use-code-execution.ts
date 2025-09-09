@@ -35,7 +35,7 @@ export const useCodeExecution = ({ onComplete }: UseCodeExecutionProps = {}) => 
     return true; // All test cases passed
   };
 
-  const runCode = async (code: string, language: "python" | "sql", currentChallenge: any) => {
+  const runCode = async (code: string, language: "python" | "typescript" | "c" | "cpp" | "javascript", currentChallenge: any) => {
     if (!currentChallenge) {
       console.error("No challenge provided to runCode");
       return;
@@ -52,9 +52,8 @@ export const useCodeExecution = ({ onComplete }: UseCodeExecutionProps = {}) => 
       console.log("Challenge ID:", currentChallenge?.id);
       console.log("Test cases:", currentChallenge?.testCases);
       
-      const result = language === "python" 
-        ? await runPythonCode(code)
-        : await runSQLQuery(code);
+      // For now, only Python is supported for execution
+      const result = await runPythonCode(code);
       
       console.log("Execution result:", result);
       setOutput(result.output);
