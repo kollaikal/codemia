@@ -5,13 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Book, BookOpen, Code, Database, Star, CircleCheck, CheckCircle } from 'lucide-react';
+import { Book, BookOpen, Code, Database, Star, CircleCheck, CheckCircle, Sparkles, Wand2, Brain } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { DarkModeProps } from '@/types/common';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import AILessonGenerator from './AILessonGenerator';
 
 // Enhanced learning modules with more realistic content
 const learningModules = [
@@ -218,6 +217,8 @@ const learningModules = [
 const CourseOverview = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
   const [loading, setLoading] = useState(true);
   const [userCompletedLessons, setUserCompletedLessons] = useState<number[]>([]);
+  const [showAIGenerator, setShowAIGenerator] = useState(false);
+  const [generatedLesson, setGeneratedLesson] = useState(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -281,17 +282,112 @@ const CourseOverview = ({ toggleDarkMode, isDarkMode }: DarkModeProps) => {
     return userCompletedLessons.includes(moduleId);
   };
 
+  const handleLessonGenerated = (lesson: any) => {
+    setGeneratedLesson(lesson);
+    setShowAIGenerator(false);
+    // Navigate to a custom lesson view or store the lesson for viewing
+    toast({
+      title: "✨ AI Lesson Ready!",
+      description: "Your personalized lesson has been generated and is ready to explore.",
+    });
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1 py-16 pt-10">
         <div className="container px-4 md:px-6">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-3xl font-bold">Learning Path</h1>
-              <p className="text-muted-foreground mt-2">
-                Start your journey from beginner to pro with our structured learning path
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                AI-Powered Learning
+              </h1>
+              <p className="text-muted-foreground mt-2 text-lg">
+                Experience personalized, interactive lessons crafted by AI for your unique learning style
               </p>
             </div>
+            <Button 
+              onClick={() => setShowAIGenerator(true)}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+            >
+              <Sparkles className="h-4 w-4 mr-2" />
+              Generate AI Lesson
+            </Button>
+          </div>
+
+          {/* AI Lesson Generator Modal */}
+          {showAIGenerator && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <AILessonGenerator onLessonGenerated={handleLessonGenerated} />
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowAIGenerator(false)}
+                  className="w-full mt-4"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Generated Lesson Preview */}
+          {generatedLesson && (
+            <Card className="mb-8 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 border-blue-200 dark:border-blue-800">
+              <CardHeader>
+                <div className="flex items-center gap-2 mb-2">
+                  <Brain className="h-5 w-5 text-purple-500" />
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                    AI Generated
+                  </Badge>
+                </div>
+                <CardTitle className="text-xl">{generatedLesson.title}</CardTitle>
+                <CardDescription>{generatedLesson.description}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-4 mb-4">
+                  <Badge variant="outline">{generatedLesson.level}</Badge>
+                  <span className="text-sm text-muted-foreground">{generatedLesson.estimatedTime}</span>
+                  <span className="text-sm text-muted-foreground">{generatedLesson.xp} XP</span>
+                </div>
+                <Button className="w-full">
+                  Start AI Lesson
+                  <Wand2 className="h-4 w-4 ml-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Feature Highlights */}
+          <div className="grid md:grid-cols-3 gap-6 mb-12">
+            <Card className="text-center p-6 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 border-blue-200 dark:border-blue-800">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-500 rounded-full mb-4">
+                <Sparkles className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-semibold mb-2">AI-Generated Content</h3>
+              <p className="text-sm text-muted-foreground">
+                Every lesson is uniquely crafted by AI to match your learning pace and style
+              </p>
+            </Card>
+            
+            <Card className="text-center p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200 dark:border-green-800">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-green-500 rounded-full mb-4">
+                <Code className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-semibold mb-2">Interactive Coding</h3>
+              <p className="text-sm text-muted-foreground">
+                Practice with live code editors, instant feedback, and step-by-step guidance
+              </p>
+            </Card>
+            
+            <Card className="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 border-purple-200 dark:border-purple-800">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-purple-500 rounded-full mb-4">
+                <Brain className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="font-semibold mb-2">Adaptive Learning</h3>
+              <p className="text-sm text-muted-foreground">
+                Lessons adapt to your progress with personalized hints and challenges
+              </p>
+            </Card>
           </div>
 
           {loading ? (
