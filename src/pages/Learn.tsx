@@ -6,6 +6,7 @@ import { DarkModeProps } from '@/types/common';
 import { useTheme } from '@/contexts/ThemeContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import FloatingAITutor from '@/components/floating/FloatingAITutor';
 
 // Import components directly instead of lazy loading for faster initial load
 import CourseOverview from '@/components/learn/CourseOverview';
@@ -43,6 +44,15 @@ const Learn: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
             <Route path="*" element={<Navigate to="/learn" replace />} />
           </Routes>
         </div>
+        
+        {/* Floating AI Tutor - Available throughout the learning experience */}
+        <FloatingAITutor
+          code={"// Learning mode - Ask me anything about coding!"}
+          language="javascript"
+          onHelp={() => {
+            console.log("AI Help requested in Learning mode");
+          }}
+        />
         
         <Footer />
       </div>

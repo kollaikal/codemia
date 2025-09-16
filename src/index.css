@@ -34,6 +34,11 @@
     --ring: 222.2 84% 4.9%;
  
     --radius: 0.5rem;
+
+    /* Floating AI Tutor specific colors */
+    --tutor-glass: 255 255 255 / 0.1;
+    --tutor-border: 255 255 255 / 0.2;
+    --tutor-backdrop: 255 255 255 / 0.05;
   }
  
   .dark {
@@ -64,6 +69,11 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+
+    /* Dark mode floating AI Tutor colors */
+    --tutor-glass: 255 255 255 / 0.05;
+    --tutor-border: 255 255 255 / 0.1;
+    --tutor-backdrop: 0 0 0 / 0.2;
   }
 }
  
@@ -74,6 +84,18 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Glassmorphism effect for floating components */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .clip-diagonal {

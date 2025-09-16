@@ -9,6 +9,7 @@ import { useCodeExecution } from "@/hooks/use-code-execution";
 import PracticeLayout from "@/components/practice/PracticeLayout";
 import PracticeHeader from "@/components/practice/PracticeHeader";
 import ChallengeContainer from "@/components/practice/ChallengeContainer";
+import FloatingAITutor from "@/components/floating/FloatingAITutor";
 import AuthGuard from "@/components/AuthGuard";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,18 @@ const Practice: React.FC<DarkModeProps> = ({ toggleDarkMode, isDarkMode }) => {
           onCodeChange={setCode}
           onRunCode={handleRunCode}
           onLoadNewChallenge={loadRandomChallenge}
+        />
+        
+        {/* Floating AI Tutor */}
+        <FloatingAITutor
+          code={code}
+          language={language}
+          onHelp={() => {
+            toast({
+              title: "AI Help",
+              description: "AI tutor is analyzing your code...",
+            });
+          }}
         />
         
         {/* Success Celebration Dialog */}
