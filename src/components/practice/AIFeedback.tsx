@@ -70,6 +70,7 @@ const AIFeedback = ({
   }, [code, output, hasError, isRunning]);
 
   const requestAIFeedback = async () => {
+    if (!code.trim()) return;
     setLoading(true);
     setError(null);
 
@@ -93,54 +94,25 @@ const AIFeedback = ({
       });
 
       if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
       
       if (data.error) {
-        setError(data.error);
-      } else {
-        // Handle Replicate API response format
-        if (data.status === 'starting' || data.status === 'processing') {
-          setFeedback("AI is analyzing your code, please wait...");
-          // Poll for results
-          pollForResults(data.id);
-        } else if (data.output) {
-          setFeedback(data.output);
-        } else {
-          setFeedback("Sorry, I couldn't analyze your code at this time.");
-        }
+        throw new Error(data.error);
       }
-    } catch (err) {
+
+      if (data.feedback) {
+        setFeedback(data.feedback);
+      } else {
+        throw new Error("No feedback received");
+      }
+    } catch (err: any) {
       console.error("Error getting AI feedback:", err);
       setError("Failed to get AI feedback. Please try again later.");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const pollForResults = async (predictionId: string) => {
-    try {
-      const response = await fetch(`https://wcpcfqqdaeaifnaylidg.supabase.co/functions/v1/ai-feedback-poll?id=${predictionId}`);
-      
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      
-      if (data.status === 'succeeded' && data.output) {
-        setFeedback(data.output);
-      } else if (data.status === 'failed') {
-        setError("AI feedback generation failed. Please try again.");
-      } else {
-        // Still processing, poll again after a delay
-        setTimeout(() => pollForResults(predictionId), 1000);
-      }
-    } catch (err) {
-      console.error("Error polling for AI feedback:", err);
-      setError("Failed to get AI feedback. Please try again later.");
     }
   };
 

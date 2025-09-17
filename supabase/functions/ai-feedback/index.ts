@@ -14,9 +14,9 @@ serve(async (req) => {
   }
 
   try {
-    const REPLICATE_API_KEY = Deno.env.get('REPLICATE_API_KEY')
-    if (!REPLICATE_API_KEY) {
-      throw new Error('REPLICATE_API_KEY is not set')
+    const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY')
+    if (!OPENROUTER_API_KEY) {
+      throw new Error('OPENROUTER_API_KEY is not set')
     }
     
     const { code, language, challenge, output } = await req.json()
@@ -52,30 +52,41 @@ Provide feedback on:
 
 Keep your feedback concise, helpful, and educational.`
 
-    console.log("Sending request to Replicate API with prompt:", prompt)
+    console.log("Sending request to OpenRouter API with prompt:", prompt)
     
-    const response = await fetch("https://api.replicate.com/v1/predictions", {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Token ${REPLICATE_API_KEY}`,
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
+        "HTTP-Referer": "https://wcpcfqqdaeaifnaylidg.supabase.co",
+        "X-Title": "Codemia AI Feedback"
       },
       body: JSON.stringify({
-        version: "2facb4a474a0462c15041b78b1ad70952ea46b5ec6ad29583c0b29dbd4249591", // meta-llama/Llama-3.1-8B-Instruct model
-        input: {
-          prompt,
-          max_tokens: 1024,
-          temperature: 0.3,
-          top_p: 0.9,
-        },
+        model: "anthropic/claude-3.5-sonnet:beta",
+        messages: [
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 1024,
+        temperature: 0.3
       }),
     })
     
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`OpenRouter API error: ${response.status} ${errorText}`)
+    }
+    
     const responseJson = await response.json()
-    console.log("Replicate API response:", responseJson)
+    console.log("OpenRouter API response:", responseJson)
+    
+    const feedback = responseJson.choices?.[0]?.message?.content || "Unable to generate feedback at this time."
     
     return new Response(
-      JSON.stringify(responseJson),
+      JSON.stringify({ feedback }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200

@@ -41,5 +41,3 @@ verify_jwt = false
 [functions.send-contact-email]
 verify_jwt = false
 
-[functions.ai-feedback-poll]
-verify_jwt = false
