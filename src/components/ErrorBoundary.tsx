@@ -71,7 +71,7 @@ class ErrorBoundary extends Component<Props, State> {
                 </button>
               </div>
 
-              {process.env.NODE_ENV === 'development' && this.state.errorInfo && (
+              {import.meta.env.DEV && this.state.errorInfo && (
                 <div className="mt-6 text-left w-full">
                   <p className="font-semibold mb-2">Stack trace:</p>
                   <pre className="bg-muted p-3 rounded text-xs overflow-x-auto">

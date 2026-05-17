@@ -65,7 +65,7 @@ const FloatingAITutor: React.FC<FloatingAITutorProps> = ({
   const { toast } = useToast();
   const nodeRef = useRef(null);
   const lastCodeRef = useRef(code);
-  const inactivityTimer = useRef<NodeJS.Timeout>();
+  const inactivityTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Load saved position from localStorage
   useEffect(() => {
