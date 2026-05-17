@@ -11,20 +11,7 @@ const HeroSection = () => {
   const { toast } = useToast();
   
   const handleStartPracticing = () => {
-    if (!user) {
-      toast({
-        title: "Login Required",
-        description: "Please sign in to start practicing.",
-        variant: "default"
-      });
-      navigate("/login", {
-        state: {
-          from: "/practice"
-        }
-      });
-    } else {
-      navigate("/practice");
-    }
+    navigate("/practice");
   };
   
   return (

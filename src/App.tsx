@@ -11,9 +11,6 @@ import { QueryClientProvider } from './providers/QueryClientProvider';
 
 // Import pages directly instead of using lazy loading
 import Home from './pages/Index';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
 import UpdateProfile from './pages/UpdateProfile';
 import Dashboard from './pages/Dashboard';
 import Practice from './pages/Practice';
@@ -49,11 +46,11 @@ const AppRoutes = () => {
       <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
-            {/* Public routes */}
+            {/* Public routes — auth removed */}
             <Route path="/" element={<Home toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/register" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/forgot-password" element={<Navigate to="/dashboard" replace />} />
             <Route path="/about" element={<About toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />} />
             
             {/* Protected routes - require authentication */}
