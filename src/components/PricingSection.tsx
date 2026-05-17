@@ -18,13 +18,6 @@ const PricingSection = () => {
   };
 
   const handleSubscription = async (planType: "free" | "premium") => {
-    if (!isLoggedInSync()) {
-      // Store plan selection for after login
-      localStorage.setItem("selected_plan", planType);
-      navigate("/login?redirect=pricing");
-      return;
-    }
-
     setIsLoading(true);
     
     try {
