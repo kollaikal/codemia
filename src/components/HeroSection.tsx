@@ -21,21 +21,25 @@ const HeroSection = () => {
       
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center text-center space-y-8">
-          <div className="space-y-4 max-w-3xl">
+          <div className="space-y-4 max-w-4xl">
+            <span className="inline-block px-3 py-1 text-xs font-medium tracking-wide uppercase rounded-full bg-primary/10 text-primary">
+              AI-Powered Adaptive Learning
+            </span>
             <h1 className="text-4xl font-bold tracking-tighter md:text-5xl lg:text-6xl">
-              Master{" "}
+              The{" "}
               <span className="bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
-                Python
+                AI-Powered
               </span>{" "}
-              and{" "}
+              Technical Education &amp;{" "}
               <span className="bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
-                SQL
+                Assessment
               </span>{" "}
-              with Interactive Challenges
+              Platform
             </h1>
-            <p className="mx-auto max-w-[700px] text-lg text-muted-foreground md:text-xl">
-              Build real-world programming skills through hands-on practice,
-              interactive lessons, and AI-powered feedback on your code.
+            <p className="mx-auto max-w-[750px] text-lg text-muted-foreground md:text-xl">
+              Codemia combines interactive coding workflows with automated, AI-driven
+              feedback systems — adapting to every learner to deliver real-world
+              technical mastery and reliable skill assessment.
             </p>
           </div>
 
